@@ -83,6 +83,8 @@ import type { Transition, ValueAnimationTransition } from "framer-motion";
 import { Tour } from "@/components/member/Tour";
 import { FeedLoading } from "@/components/member/FeedLoading";
 import { placeFromUrl, usePlaceHistory, type Place } from "@/lib/placeHistory";
+import { useReturnPrompt } from "@/lib/useReturnPrompt";
+import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
 
 /* The top card's shadow lives on its turn wrapper (not on FeedCard), so a
    turn can deepen it as the card lifts and let it fade as the card goes back
@@ -907,6 +909,9 @@ export function EventsView({
   // "Register for …?" — the event waiting on the member's confirm.
   const [registerFor, setRegisterFor] = useState<Event | null>(null);
 
+  // Back from an organizer's registration page: offer to save it too.
+  const { arm: armReturn, returned: returnedFrom, clear: clearReturn } =
+    useReturnPrompt<Event>();
   const openRegistration = useCallback((ev: Event) => {
     if (!ev.registration_url) return;
     window.open(ev.registration_url, "_blank", "noopener,noreferrer");
@@ -1360,6 +1365,21 @@ export function EventsView({
   const flyToDropRef = useRef(flyToDrop);
   flyToDropRef.current = flyToDrop;
   const saveFromButton = useCallback(() => void flyToDropRef.current(), []);
+
+  // Saving a registered event: the card on screen flies to the board,
+  // anything else (the dialog, a list card, another card) saves in place.
+  const detailForRef = useRef(detailFor);
+  detailForRef.current = detailFor;
+  const saveRegistered = useCallback(
+    (ev: Event) => {
+      if (viewModeRef.current === "card" && !detailForRef.current && currentIdRef.current === ev.id) {
+        void flyToDropRef.current();
+      } else {
+        void attend(ev);
+      }
+    },
+    [attend],
+  );
 
   // ---- browser history: Back returns to the place before ----
   const authOpenRef = useRef(authOpen);
@@ -2430,17 +2450,27 @@ export function EventsView({
           onConfirm={() => {
             const ev = registerFor;
             setRegisterFor(null);
-            // The organizer's own page, when registering happens there.
+            // The organizer's own page, when registering happens there: off
+            // they go, and when they come back to this tab they're asked
+            // whether to save it too (SaveAfterRegister) — not saved for them.
             if (ev.registration_mode === "external" && ev.registration_url) {
               openRegistration(ev);
+              armReturn(ev);
+              return;
             }
-            // Registered means saved: the card on screen flies to the board,
-            // anything else (the dialog over another card) saves in place.
-            if (viewMode === "card" && !detailFor && current?.id === ev.id) {
-              void flyToDrop();
-            } else {
-              void attend(ev);
-            }
+            saveRegistered(ev);
+          }}
+        />
+      )}
+
+      {returnedFrom && !saved.has(returnedFrom.id) && (
+        <SaveAfterRegister
+          event={returnedFrom}
+          onClose={clearReturn}
+          onSave={() => {
+            const ev = returnedFrom;
+            clearReturn();
+            saveRegistered(ev);
           }}
         />
       )}

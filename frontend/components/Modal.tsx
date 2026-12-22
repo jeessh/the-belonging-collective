@@ -42,7 +42,16 @@ export function Modal({
   snug = false,
   sheet = false,
   closeOnBackdrop = true,
+  showClose = true,
+  closeTile = false,
 }: {
+  /** The × on its own white tile at every size (a phone always has it): for
+      a dialog whose picture runs into the top right corner, so the × floats
+      over it without taking any room (the event dialog). */
+  closeTile?: boolean;
+  /** False hides the × (the event dialog, for now): Escape and a click
+      outside still close it. */
+  showClose?: boolean;
   /** False for a dialog that holds work in progress (sign-up): a click
       outside it doesn't close it — only × , Cancel / Back or Escape do. */
   closeOnBackdrop?: boolean;
@@ -219,6 +228,7 @@ export function Modal({
           {children}
           </div>
           {/* Centred on the padding corner, as the sheet draws the ×. */}
+          {showClose && (
           <button
             type="button"
             onClick={onClose}
@@ -226,6 +236,8 @@ export function Modal({
             // On a phone the picture runs under the ×, so it sits on its own
             // white tile with a soft edge, readable over any photo.
             className={`absolute right-4 top-4 z-20 grid size-11 place-items-center rounded-control text-fg-icon hover:bg-surface-subtle max-sm:border max-sm:border-line max-sm:bg-surface max-sm:shadow-[0_2px_8px_rgba(0,0,0,0.15)] sm:right-[26px] sm:top-[26px] ${
+              closeTile ? "border border-line bg-surface shadow-[0_2px_8px_rgba(0,0,0,0.15)] hover:bg-surface-subtle" : ""
+            } ${
               closeOutside && !sheet
                 ? "xl:-right-[76px] xl:top-0 xl:size-[52px] xl:rounded-full xl:border xl:border-line xl:bg-surface"
                 : ""
@@ -233,6 +245,7 @@ export function Modal({
           >
             <X aria-hidden="true" className="size-7" />
           </button>
+          )}
         </motion.div>
       </div>
     </AnimatePresence>

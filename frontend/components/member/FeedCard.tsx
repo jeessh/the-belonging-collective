@@ -1,9 +1,7 @@
 "use client";
 
-import { memo, useState } from "react";
-import { Bookmark, ClipboardPen, MoveRight, Send } from "lucide-react";
-import { publicEventUrl } from "@/lib/share";
-import { ShareModal } from "@/components/member/ShareModal";
+import { memo } from "react";
+import { Bookmark, BookmarkCheck, ClipboardPen, MoveRight } from "lucide-react";
 import { WaitlistAction, waitlistState } from "@/components/member/WaitlistAction";
 import type { Event } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
@@ -109,7 +107,6 @@ export function FeedCardActions({
   onLeaveWaitlist?: () => void;
 }) {
   const stop = (e: React.PointerEvent) => e.stopPropagation();
-  const [sharing, setSharing] = useState(false);
   // The admin set "needs registration": Register (with a confirm), not Save.
   const register = !!onRegister && event.requires_signup && !saved;
   // A phone-width card is narrower than the design's 20px labels, and two
@@ -160,19 +157,19 @@ export function FeedCardActions({
         Register
       </Button>
     ) : saved ? (
-      // Saved: sharing it is the next thing to do (un-saving is in
-      // More information and on the saved page).
+      // Saved: the button stays where it was, disabled, saying so — the
+      // same as the event page's (un-saving is in More information and on
+      // the saved page).
       <Button
-        variant="primary"
+        variant="secondary"
         size="lg"
         className={size}
-        onClick={() => setSharing(true)}
+        disabled
         onPointerDown={stop}
-        trailingIcon={<Send />}
+        trailingIcon={<BookmarkCheck />}
         data-tour="save"
-        aria-label={`Share ${event.title}`}
       >
-        Share event
+        Event saved
       </Button>
     ) : (
       <Button
@@ -193,14 +190,6 @@ export function FeedCardActions({
       {!moreLast && more}
       {main}
       {moreLast && more}
-      {sharing && (
-        <ShareModal
-          title="Share this event?"
-          eventIds={[event.id]}
-          link={{ getUrl: async () => publicEventUrl(event.id) }}
-          onClose={() => setSharing(false)}
-        />
-      )}
     </>
   );
 }

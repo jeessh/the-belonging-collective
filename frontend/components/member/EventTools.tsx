@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Printer, Send } from "lucide-react";
 import type { Event } from "@/lib/api";
 import { publicEventUrl } from "@/lib/share";
@@ -16,7 +16,11 @@ export function EventTools({
   event,
   lead = false,
   printLeads = false,
+  before,
 }: {
+  /** Drawn first in the row, before Share (the dialog's Un-Save, always
+      the leftmost button). */
+  before?: ReactNode;
   event: Event;
   /** A shared list's dialog, where nothing can be saved: Print is the
       primary button at the very right, Share secondary beside it. */
@@ -39,6 +43,7 @@ export function EventTools({
           printLeads ? "[&>*:first-child]:order-2" : ""
         }`}
       >
+        {before}
         <Button
           variant={lead ? "primary" : printLeads ? "secondary" : "ghost"}
           // Save Event's size, ghost or not.

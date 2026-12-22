@@ -126,16 +126,17 @@ export default async function EventPage({ params }: Params) {
               </Suspense>
             }
           />
-
-          <p className="mt-8 text-center text-lg">
-            <Link
-              href="/"
-              className="inline-flex min-h-11 items-center text-fg underline underline-offset-4"
-            >
-              See more programs
-            </Link>
-          </p>
         </article>
+
+        {/* Under the card, on the page itself: a way on to the rest. */}
+        <p className="mt-6 text-center text-lg">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center text-fg underline underline-offset-4"
+          >
+            See more programs
+          </Link>
+        </p>
       </main>
     </div>
   );

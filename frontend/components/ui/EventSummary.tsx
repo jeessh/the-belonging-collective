@@ -1,11 +1,10 @@
 import { placeLabel } from "@/lib/place";
 import { mapsUrl } from "@/lib/share";
 import { PostedBy } from "@/components/host/PostedBy";
-import { buttonClass } from "@/components/ui/Button";
-import { GoogleMapsIcon } from "@/components/ui/GoogleMapsIcon";
 import type { ReactNode } from "react";
 import {
   CalendarDays,
+  ExternalLink,
   MapPin,
 } from "lucide-react";
 import type { Event } from "@/lib/api";
@@ -114,6 +113,8 @@ export function EventSummary({
   className = "",
   aboveTitle,
   headingInset = false,
+  body: detailBody,
+  side,
 }: {
   /** Above the title in the text column (the event dialog's Google
       Calendar / Share / Print). */
@@ -126,6 +127,12 @@ export function EventSummary({
   actions?: ReactNode;
   /** Keep the title row clear of a dialog's top-right ×. */
   headingInset?: boolean;
+  /** `detail` only: what follows the facts in the left column (the
+      description, poster, links), so it runs beside the picture column. */
+  body?: ReactNode;
+  /** `detail` only: under the picture and its tags, in the right column
+      (the event's other details at a glance). */
+  side?: ReactNode;
   /** The page's own heading where the summary is the page (or the dialog). */
   titleAs?: "h1" | "h2" | "h3";
   titleId?: string;
@@ -211,12 +218,16 @@ export function EventSummary({
       {/* In a dialog, the title row keeps clear of the × in its corner. */}
       <div
         className={`flex flex-col items-start gap-2 ${
-          headingInset ? "pr-12 sm:pr-14" : ""
+          headingInset && !detail ? "pr-12 sm:pr-14" : ""
         }`}
       >
         {title}
         {/* The feed card and the details show their tags over the picture. */}
-        {!(feed || detail) && tags}
+        {!(feed || detail) && (
+          // Always one row under the title, never wrapped or stacked; on a
+          // screen too narrow for them, the row scrolls sideways.
+          <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">{tags}</div>
+        )}
       </div>
       {/* Who posted it, as the console shows it: the organization and its
           logo (members never see which person on a team posted it). */}
@@ -257,23 +268,26 @@ export function EventSummary({
           aria-hidden="true"
           className={`mt-0.5 shrink-0 text-fg-muted ${icon}`}
         />
-        {/* On the event's dialog and page, a small "See on Map" button
-            sits under the place; cards open the details instead. */}
-        <div className="flex min-w-0 flex-col items-start gap-2">
+        {/* On the event's dialog and page the address itself is the link
+            to Google Maps, with an external-link icon (no separate See on
+            Map button); cards open the details instead. */}
+        {mapLink ? (
+          <a
+            href={mapLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group min-w-0 rounded-control text-fg underline decoration-line decoration-1 underline-offset-4 transition-colors hover:text-link hover:decoration-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-border"
+          >
+            {where}
+            <ExternalLink
+              aria-hidden="true"
+              className="ml-2 inline size-5 -translate-y-0.5 text-fg-muted transition-colors group-hover:text-link"
+            />
+            <span className="sr-only"> (opens Google Maps)</span>
+          </a>
+        ) : (
           <p className="min-w-0 text-fg">{where}</p>
-          {mapLink && (
-            <a
-              href={mapLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClass("secondary", "md", "!min-h-9 !px-3 !py-1 !text-base")}
-            >
-              <GoogleMapsIcon className="size-5" />
-              See on Map
-              <span className="sr-only"> (opens Google Maps)</span>
-            </a>
-          )}
-        </div>
+        )}
       </div>
       {/* Only three facts on any summary: when, where and the saved
           count. Cost and registration are the tags beside the title. */}
@@ -312,35 +326,52 @@ export function EventSummary({
             stretches taller when the text beside it is. */}
         <div
           className={`flex flex-col ${
-            feed ? "sm:flex-row gap-4 sm:gap-6" : "sm:flex-row gap-6"
+            feed
+              ? "sm:flex-row gap-4 sm:gap-6"
+              : // The details (dialog, event page, print): text and the
+                // facts on the left, the picture on the right. A phone
+                // still stacks the picture on top.
+                detail
+                ? "sm:flex-row-reverse gap-6"
+                : "sm:flex-row gap-6"
           }`}
         >
+          {/* The details: the picture (its tags over it, top left) with the
+              links under it, in a column of their own. */}
           <div
-            className={`relative w-full shrink-0 overflow-hidden rounded-control bg-surface-subtle ${
-              // A wider, shorter picture on a phone feed card keeps its
-              // buttons on the first screen.
-              // (On a phone the picture keeps 88px so its two tags, stacked,
-              // are not cut off.)
-              feed ? "aspect-[7/2] max-sm:min-h-[88px]" : "aspect-[2/1]"
-            } ${
+            className={`flex shrink-0 flex-col gap-3 ${
               detail
-                ? "sm:aspect-square sm:w-[30%]"
-                : "sm:aspect-[324/292] sm:w-[43%]"
+                ? // In a dialog the × sits in the top right corner, now over
+                  // the picture: start the picture below it.
+                  `w-full sm:w-[30%] ${headingInset ? "sm:mt-12" : ""}`
+                : "contents"
             }`}
           >
-            {img}
-            {/* The feed card's and the details' tags hover over the
-                picture, top left. */}
-            {(feed || detail) && (
-              <div className="absolute left-3 top-3 right-3 flex flex-wrap items-start gap-2">
-                {tags}
-              </div>
-            )}
+            <div
+              className={`relative w-full shrink-0 overflow-hidden rounded-control bg-surface-subtle ${
+                // A wider, shorter picture on a phone feed card keeps its
+                // buttons on the first screen.
+                // (On a phone the picture keeps 88px so its two tags, stacked,
+                // are not cut off.)
+                feed ? "aspect-[7/2] max-sm:min-h-[88px]" : "aspect-[2/1]"
+              } ${detail ? "sm:aspect-square" : "sm:aspect-[324/292] sm:w-[43%]"}`}
+            >
+              {img}
+              {/* The feed card's and the details' tags hover over the
+                  picture, top left. */}
+              {(feed || detail) && (
+                <div className="absolute left-3 top-3 right-3 flex flex-wrap items-start gap-2">
+                  {tags}
+                </div>
+              )}
+            </div>
+            {detail && side}
           </div>
           <div className={`flex min-w-0 flex-1 flex-col ${feed ? "gap-5 max-sm:gap-4" : "gap-4"}`}>
             {aboveTitle}
             {heading}
             {facts}
+            {detail && detailBody}
           </div>
         </div>
         {actions && (

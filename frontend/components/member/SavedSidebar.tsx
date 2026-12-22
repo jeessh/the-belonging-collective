@@ -240,13 +240,16 @@ export const SavedSidebar = memo(
                       {countLabel}
                     </p>
                   </div>
+                  {/* No border (ghost; a light fill on hover). `-mr-4` pulls
+                      the button out by its own padding, so "Close" lines up
+                      with the right edge of the panel's content. */}
                   <Button
-                    variant="secondary"
+                    variant="ghost"
                     onClick={onToggle}
                     aria-expanded
                     aria-label="Close saved events sidebar"
                     leadingIcon={<ChevronsLeft />}
-                    className="pl-3"
+                    className="-mr-4 pl-3"
                   >
                     Close
                   </Button>
@@ -752,7 +755,7 @@ export function MiniCardFace({ event }: { event: Event }) {
       </span>
       {/* Always two lines tall (clamped at two), so every card is the same
           height whatever its title. */}
-      <span className="line-clamp-2 h-[2.5em] px-0.5 text-base font-medium leading-tight text-fg">
+      <span className="line-clamp-2 h-[2.5em] px-0.5 text-base font-normal leading-tight text-fg-icon">
         {event.title}
       </span>
     </>

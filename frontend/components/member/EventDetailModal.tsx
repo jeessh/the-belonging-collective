@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { Bookmark, ClipboardPen, Trash2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, ClipboardPen, Trash2 } from "lucide-react";
 import type { Event } from "@/lib/api";
 import { Modal } from "@/components/Modal";
 import { Button } from "@/components/ui/Button";
@@ -60,6 +60,7 @@ export function EventDetailModal({
   const access = accessStateOf(event);
   const canSave = access === null || access === "approved";
   const [requesting, setRequesting] = useState(false);
+  const savedHere = !readOnly && saved && canSave && !waitlistState(event);
 
   return (
     // Lifts the fixed Modal above the feed chrome, which sits at z-50.
@@ -70,22 +71,39 @@ export function EventDetailModal({
         size="lg"
         snug
         onClose={close}
+        // The × floats on a white tile over the picture's corner, so the
+        // two columns keep their spacing.
+        closeTile
       >
         <EventDetails
           event={event}
           titleAs="h2"
           titleId={TITLE_ID}
           going={<GoingCount capacity={event.capacity} count={event.saved_count} onSignIn={onSignIn} iconClassName="size-7" />}
-          insetForClose
           stickyActions
           tools={
             <EventTools
               event={event}
-              lead={!readOnly && saved && canSave}
               printLeads={readOnly}
+              // Once saved, Un-Save is the leftmost button, then Share and
+              // Print.
+              before={
+                savedHere ? (
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    // Red words, no fill: careful, but quiet.
+                    className="!text-danger-fg [&_svg]:!text-danger-fg"
+                    onClick={() => onUnsave(event)}
+                    trailingIcon={<Trash2 />}
+                  >
+                    Un-Save Event
+                  </Button>
+                ) : undefined
+              }
             />
           }
-          toolsFill={readOnly || (saved && canSave)}
+          toolsFill={readOnly}
           actions={readOnly ? undefined : (
             <>
               {!canSave ? (
@@ -104,18 +122,15 @@ export function EventDetailModal({
                   onLeave={() => onLeaveWaitlist(event)}
                 />
               ) : saved ? (
-                // Tertiary once saved: Share and Print lead.
+                // Saved: the button stays bottom right, disabled, saying so
+                // (as on the card and the event page).
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="lg"
-                  // Red words, no fill: careful, but not the lead. Pulled
-                  // out by its padding so the words line up with DETAILS
-                  // and the text above.
-                  className="-ml-6 !text-danger-fg [&_svg]:!text-danger-fg"
-                  onClick={() => onUnsave(event)}
-                  trailingIcon={<Trash2 />}
+                  disabled
+                  trailingIcon={<BookmarkCheck />}
                 >
-                  Un-Save Event
+                  Event saved
                 </Button>
               ) : event.requires_signup ? (
                 // Needs registering: Register, confirmed first (which saves

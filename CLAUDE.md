@@ -315,10 +315,15 @@ can open.
   pressing it opens `member/RegisterConfirm` ("Register for …?" · Cancel |
   Register; for an organizer's own page: "This event asks you to register
   on {site, linked}. Are you sure you want to continue?" · Cancel |
-  Continue — a short label, so the pair always fits). Confirming saves it (the card on screen through `flyToDrop`,
-  otherwise `attend`) and, when `registration_mode === "external"` with a
-  `registration_url`, opens that page in a new tab (`openRegistration`,
-  counted as a registration click). Saved, it shows Unsave as usual.
+  Continue — a short label, so the pair always fits). When `registration_mode === "external"` with a `registration_url`,
+  confirming **only** opens that page in a new tab (`openRegistration`,
+  counted as a registration click) — nothing is saved; when the member
+  comes back to the tab (`lib/useReturnPrompt`: the page was hidden or
+  blurred, then visible again) `member/SaveAfterRegister` asks "Would you
+  like to save this event too?" · Not now | Save event (feed, list, dialog
+  and the public page's `EventActions`). Without an external page,
+  confirming saves it as before (the card on screen through `flyToDrop`,
+  otherwise `attend`; `saveRegistered` in EventsView). Saved, it shows Unsave as usual.
 - **Ages are not shown to members**, nor the card's (i) "saving holds your
   spot" tip (`HoldInfo` is no longer drawn). An event with an attendee limit
   shows "5/20 spots left" in place of "N people saved this event"
@@ -337,9 +342,9 @@ can open.
   not `attend`, or it skips the animation. An event that's already saved never flies: the
   card springs back and an info toast says "{title} is already saved"
   (`flyToDrop`'s saved branch — drag, ← hold, voice and head alike). A save shows no toast (Jesse's
-  call) — the card's button turning to **"Share event"** (primary; opens
-  the share sheet — the card no longer un-saves, that's in More information
-  and on the saved page) and the live region say it; only
+  call) — the card's button staying put, **disabled, reading "Event
+  saved"** (un-saving is in More information and on the saved page) and
+  the live region say it; only
   errors and the un-save's Undo toast come from `attend` / `unsave`.
   A save from the card (`attend(ev, true)`) goes **straight to the next
   event, with no turn** (`showNextNow`, unless the member has already
@@ -466,6 +471,19 @@ can open.
   nothing only where the count is withheld. Members and console say it
   the same way; nothing says "going" any more. There is no "See who
   else is going" sign-in nudge any more, and sign-out keeps the counts.
+- **The `detail` layout (event dialog, event page, print) is two
+  columns from `sm`**: on the left the title, Posted by, the facts, then
+  the description, poster and links (`EventSummary body`); on the right
+  the picture with its tags over it (top left), then the event's
+  links — **plain rows** (label, site, external-link icon; one thin
+  `line-card` divider; the label turns `link` blue on hover) — and the
+  Accessibility chips (`EventSummary
+  side`). A phone stacks them, picture first. **The event dialog's × floats
+  on a white tile over the picture's corner** (`Modal closeTile`), taking
+  no room, so the columns keep their spacing (`showClose={false}` hides it
+  altogether, unused).
+- The public `/events/[id]` page puts "See more programs" **under the
+  card**, on the page, not inside it.
 - **One listing, three surfaces.** `member/EventDetails` (no hooks) draws the
   full program — summary, DETAILS, POSTER (`event.poster_url`, opened in a new
   tab: a thumbnail for an image, a file icon and "Poster (PDF)" by extension),
@@ -481,15 +499,18 @@ can open.
   — ghost buttons on the actions' row, the same large size as Save Event: **not saved yet**, Share and Print
   sit on the left (words in line with the text) and Save / Register at the
   bottom right, its own width — on a phone Share and Print split their own
-  row evenly, lined up with the full-width Save above them; once the
-  event is saved (`lead`, `toolsFill`) the row is Un-Save Event — a ghost
-  (tertiary) button in red text, its own width, its words in line with
-  DETAILS (`-ml-6`) — then Print (secondary),
-  then Share (primary, its own width) at the very right; no per-event
+  row evenly, lined up with the full-width Save above them; Share and Print
+  on the left; once the event is saved, **Un-Save Event** — a ghost button
+  in red text — is the leftmost button, before Share and Print
+  (`EventTools before`), and the bottom right keeps the main button,
+  **disabled, reading "Event saved"** (BookmarkCheck) — the same as the
+  feed card and the public page's `EventActions`; nothing turns into
+  "Share event" any more; no per-event
   Add to Google Calendar any more) and bottom `actions` (Save / Register;
-  See on Map is no longer an action: in the `detail` layout it is a small
-  secondary button — Maps icon, "See on Map" — under the place, opening
-  Google Maps in a new tab; not for a virtual event). `ShareModal`'s Send posts to `POST /share/email` (or, with `organizer`,
+  See on Map is no longer an action or a button: in the `detail` layout
+  **the address itself is the link** to Google Maps (new tab), underlined
+  with an external-link icon after it, turning `link` blue (#006699, WCAG
+  AA on white and grey) on hover; not for a virtual event). `ShareModal`'s Send posts to `POST /share/email` (or, with `organizer`,
   the console's `POST /share/email/organizer`: the same cards under the
   organizer's name, same daily cap — the console's Share opens this same sheet)
   (`routes/share.py`): the site mails **the site's own event card**
@@ -530,9 +551,9 @@ can open.
   same-origin) shows as it is. Display only: the stored file and the
   share emails' server-made cards are untouched.
 - **Who posted it, under the title, everywhere members see an event**
-  (`EventSummary`'s heading; on the list cards, the card's **bottom
-  right**, 16px, pinned there `sm:absolute` so it doesn't widen the tools
-  column and the title and facts fill the card): `host/PostedBy` — the
+  (`EventSummary`'s heading; on the list cards, the card's **bottom row**, the card's full width (under the picture too):
+  the tags on the left — moved down from under the title — and Posted by
+  on the right, a row under the facts and the tools that wraps on a phone): `host/PostedBy` — the
   organization's logo and "Posted by {organization}", the console's own
   line; members never get the person (`created_by_name` is organizer-only).
 - **An event's description is 500 characters at most** for a new or
@@ -562,7 +583,8 @@ can open.
   gets no tag; plus Special access and For you where they apply). Drop-in and
   In-person / Virtual are no longer pills on any surface — the facts and
   filters still carry them. `EventSummary` draws the title and, **always on
-  the line under it**, the tags (`heading`; never beside a short title —
+  the line under it**, the tags — **always side by side in one row, never
+  wrapped or stacked** (a narrow screen scrolls the row sideways) — (`heading`; never beside a short title —
   client feedback: staff coach members "line 1 is the title, line 2 the
   tags"; list cards too), the event page included — except the card
   view's feed card and the `detail` layout (the "More information" dialog,

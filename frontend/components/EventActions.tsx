@@ -20,6 +20,8 @@ import {
 } from "@/components/member/AccessAction";
 import { WaitlistAction, waitlistState } from "@/components/member/WaitlistAction";
 import { RegisterConfirm } from "@/components/member/RegisterConfirm";
+import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
+import { useReturnPrompt } from "@/lib/useReturnPrompt";
 import { useToast } from "@/components/ui/Toast";
 
 /**
@@ -213,6 +215,8 @@ export function EventActions({ event }: { event: Event }) {
   }
 
   const canSave = access === null || access === "approved";
+  const { arm: armReturn, returned: returnedFrom, clear: clearReturn } =
+    useReturnPrompt<string>();
 
   return (
     <>
@@ -223,8 +227,9 @@ export function EventActions({ event }: { event: Event }) {
           onLeave={() => void leaveWaitlist()}
         />
       ) : canSave && event.requires_signup && !saved ? (
-        // Needs registering: Register, confirmed first — confirming saves it
-        // and opens the organizer's page when registering happens there.
+        // Needs registering: Register, confirmed first — confirming opens
+        // the organizer's page (and saving is offered on the way back), or
+        // saves it when registering happens here.
         <Button
           variant="primary"
           size="lg"
@@ -257,7 +262,23 @@ export function EventActions({ event }: { event: Event }) {
           onClose={() => setConfirming(false)}
           onConfirm={() => {
             setConfirming(false);
-            if (external) openRegistration();
+            // Registering on the organizer's page: off they go, and coming
+            // back to this tab asks whether to save it too.
+            if (external) {
+              openRegistration();
+              armReturn(event.id);
+              return;
+            }
+            void save();
+          }}
+        />
+      )}
+      {returnedFrom && !saved && (
+        <SaveAfterRegister
+          event={event}
+          onClose={clearReturn}
+          onSave={() => {
+            clearReturn();
             void save();
           }}
         />

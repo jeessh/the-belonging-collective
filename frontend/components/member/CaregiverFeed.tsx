@@ -379,10 +379,6 @@ function MemberEventCard({
       </div>
 
       <div className="col-span-2 flex min-w-0 flex-col gap-3 sm:col-span-1">
-        {/* Line 1 is the title, line 2 the tags (Free / Paid, Registration
-            required) — on every card, however short the title, so staff can
-            coach members to read them the same way each time. */}
-        <div className="flex flex-col items-start gap-2">
         <h3 className="text-2xl font-medium leading-tight text-fg">
           {/* The whole card opens the details: this button's ::after covers
               the card; the icons and Save sit above it. */}
@@ -396,8 +392,6 @@ function MemberEventCard({
             {event.title}
           </button>
         </h3>
-          <EventTags event={event} saved={saved && savedTag} />
-        </div>
 
         <div className="flex flex-col gap-2 text-lg text-fg">
           <p className="flex items-start gap-3">
@@ -493,13 +487,19 @@ function MemberEventCard({
         {/* No Save here: an event is saved from its details (click the
             card). Saved, the trash icon above un-saves it. */}
       </div>
-      {/* Who posted it, pinned to the card's bottom right (from sm) so it
-          doesn't widen this column — the title and facts keep the room. */}
-      {event.host_name && (
-        <p className="col-span-2 text-base text-fg-muted sm:absolute sm:bottom-5 sm:right-5 sm:col-span-1 sm:max-w-[45%] sm:text-right">
-          <PostedBy event={event} />
-        </p>
-      )}
+      {/* The card's bottom row, the card's full width (under the picture
+          too): the tags (always side by side; a narrow screen scrolls them)
+          on the left, who posted it on the right. */}
+      <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:col-span-3">
+        <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+          <EventTags event={event} saved={saved && savedTag} />
+        </div>
+        {event.host_name && (
+          <p className="text-base text-fg-muted">
+            <PostedBy event={event} />
+          </p>
+        )}
+      </div>
 
       {ghost &&
         createPortal(

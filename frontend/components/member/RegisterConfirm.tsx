@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/Button";
 
 /**
  * "Register for …?" — asked before an event that needs registering is
- * registered for. Confirming saves it to the member's list and, when the
- * organizer registers people on their own site, opens that page in a new
- * tab. Cancel leaves everything as it was.
+ * registered for. When the organizer registers people on their own site,
+ * confirming opens that page in a new tab and, on the way back, the member
+ * is asked whether to save it too (SaveAfterRegister); otherwise confirming
+ * saves it. Cancel leaves everything as it was.
  */
 export function RegisterConfirm({
   event,
