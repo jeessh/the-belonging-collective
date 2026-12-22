@@ -547,9 +547,9 @@ can open.
   same-origin) shows as it is. Display only: the stored file and the
   share emails' server-made cards are untouched.
 - **Who posted it, under the title, everywhere members see an event**
-  (`EventSummary`'s heading; on the list cards, the card's **bottom
-  right**, 16px, pinned there `sm:absolute` so it doesn't widen the tools
-  column and the title and facts fill the card): `host/PostedBy` — the
+  (`EventSummary`'s heading; on the list cards, the card's **bottom row**:
+  the tags on the left — moved down from under the title — and Posted by
+  on the right, a row under the facts and the tools that wraps on a phone): `host/PostedBy` — the
   organization's logo and "Posted by {organization}", the console's own
   line; members never get the person (`created_by_name` is organizer-only).
 - **An event's description is 500 characters at most** for a new or
