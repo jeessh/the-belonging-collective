@@ -58,7 +58,7 @@ export function EventDetails({
   fixedDates = false,
   insetForClose = false,
   stickyActions = false,
-  actionsBeside = false,
+  start,
   saved = false,
 }: {
   /** On the member's saved list: a "Saved" tag beside the title. */
@@ -66,9 +66,9 @@ export function EventDetails({
   /** Pin the bottom buttons to the foot of the scrolling panel (the event
       panel), so they stay on screen however long the details are. */
   stickyActions?: boolean;
-  /** The actions right after the tools, on the left with them (Un-Save
-      after Share and Print), rather than at the far right. */
-  actionsBeside?: boolean;
+  /** Alone at the left of the button row, from `sm` (the dialog's Un-Save);
+      Share, Print and the actions sit together at the right. */
+  start?: ReactNode;
   event: Event;
   going?: ReactNode;
   /** Google Calendar / Share / Print, under the title and facts. */
@@ -235,12 +235,14 @@ export function EventDetails({
               Saved (`toolsFill`): Un-Save on the left, Print and Share at
               the right. */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            {/* Tools first in the DOM, then the actions: Tab follows the
-                row left to right (Share, Print, then Save / Register). */}
+            {/* In the DOM as on screen, so Tab follows the row: `start`
+                (Un-Save, alone at the left, from `sm`), then Share and Print
+                beside the main button at the right. */}
+            {start && <div className="max-sm:hidden sm:mr-auto">{start}</div>}
             {tools && (
               <div
                 className={`flex items-center gap-1 ${
-                  toolsFill ? "min-w-0 flex-1" : "shrink-0 flex-wrap sm:-ml-4 sm:order-1 max-sm:w-full"
+                  toolsFill ? "min-w-0 flex-1" : "shrink-0 flex-wrap max-sm:w-full sm:ml-auto"
                 }`}
               >
                 {tools}
@@ -249,11 +251,7 @@ export function EventDetails({
             {actions && (
               <div
                 className={`flex flex-col gap-4 sm:flex-row ${
-                  toolsFill
-                    ? ""
-                    : actionsBeside
-                      ? "sm:order-2 [&>*]:max-sm:flex-1"
-                      : "sm:order-2 sm:ml-auto [&>*]:max-sm:flex-1"
+                  toolsFill ? "" : "[&>*]:max-sm:flex-1"
                 }`}
               >
                 {actions}

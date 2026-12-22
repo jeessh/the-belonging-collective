@@ -115,27 +115,25 @@ export function EventDetailModal({
               event={event}
               printLeads={readOnly}
               onShare={() => setView("share")}
-              // Once saved, Un-Save is the leftmost button, then Share and
-              // Print.
-              before={
-                savedHere ? (
-                  <Button
+            />
+          }
+          toolsFill={readOnly}
+          // Once saved: Un-Save alone at the left (from `sm`; on a phone it
+          // takes the main button's place instead).
+          start={
+            savedHere ? (
+              <Button
                     variant="ghost"
                     size="lg"
                     // Red words, no fill: careful, but quiet.
-                    // From `sm` only: on a phone Un-Save takes the main
-                    // button's full-width place instead (below).
-                    className="!text-danger-fg [&_svg]:!text-danger-fg max-sm:!hidden"
+                    className="!text-danger-fg [&_svg]:!text-danger-fg"
                     onClick={() => onUnsave(event)}
                     trailingIcon={<Trash2 />}
                   >
                     Un-Save Event
                   </Button>
-                ) : undefined
-              }
-            />
+            ) : undefined
           }
-          toolsFill={readOnly}
           actions={readOnly ? undefined : (
             <>
               {!canSave ? (

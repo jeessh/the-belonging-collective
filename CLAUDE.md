@@ -506,10 +506,11 @@ can open.
   — ghost buttons on the actions' row, the same large size as Save Event: **not saved yet**, Share and Print
   sit on the left (words in line with the text) and Save / Register at the
   bottom right, its own width — on a phone Share and Print split their own
-  row evenly, lined up with the full-width Save above them; Share and Print
-  on the left; once the event is saved, **Un-Save Event** — a ghost button
-  in red text — is the leftmost button, before Share and Print
-  (`EventTools before`), and the bottom right keeps the main button,
+  row evenly, lined up with the full-width Save above them; **Share and Print
+  sit at the bottom right, beside the main button** (Save / Register /
+  "Event saved"); once the event is saved, **Un-Save Event** — a ghost
+  button in red text — sits alone at the left (`EventDetails start`, from
+  `sm`), and the main button stays,
   **disabled, reading "Event saved"** (BookmarkCheck) — the same as the
   feed card and the public page's `EventActions`; nothing turns into
   "Share event" any more. **On a phone** the row is Share and Print, and
