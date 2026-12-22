@@ -123,7 +123,9 @@ export function EventDetailModal({
                     variant="ghost"
                     size="lg"
                     // Red words, no fill: careful, but quiet.
-                    className="!text-danger-fg [&_svg]:!text-danger-fg"
+                    // From `sm` only: on a phone Un-Save takes the main
+                    // button's full-width place instead (below).
+                    className="!text-danger-fg [&_svg]:!text-danger-fg max-sm:!hidden"
                     onClick={() => onUnsave(event)}
                     trailingIcon={<Trash2 />}
                   >
@@ -153,15 +155,29 @@ export function EventDetailModal({
                 />
               ) : saved ? (
                 // Saved: the button stays bottom right, disabled, saying so
-                // (as on the card and the event page).
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  disabled
-                  trailingIcon={<BookmarkCheck />}
-                >
-                  Event saved
-                </Button>
+                // (as on the card and the event page). On a phone, where
+                // the row is too narrow for Un-Save beside Share and Print,
+                // Un-Save takes this full-width place instead.
+                <>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    disabled
+                    trailingIcon={<BookmarkCheck />}
+                    className="max-sm:!hidden"
+                  >
+                    Event saved
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="!text-danger-fg sm:!hidden [&_svg]:!text-danger-fg"
+                    onClick={() => onUnsave(event)}
+                    trailingIcon={<Trash2 />}
+                  >
+                    Un-Save Event
+                  </Button>
+                </>
               ) : event.requires_signup ? (
                 // Needs registering: Register, confirmed first (which saves
                 // it and opens the organizer's page when there is one).

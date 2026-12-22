@@ -512,7 +512,9 @@ can open.
   (`EventTools before`), and the bottom right keeps the main button,
   **disabled, reading "Event saved"** (BookmarkCheck) — the same as the
   feed card and the public page's `EventActions`; nothing turns into
-  "Share event" any more; no per-event
+  "Share event" any more. **On a phone** the row is Share and Print, and
+  Un-Save Event (secondary, red text) takes the disabled button's
+  full-width place; no per-event
   Add to Google Calendar any more) and bottom `actions` (Save / Register;
   See on Map is no longer an action or a button: in the `detail` layout
   **the address itself is the link** to Google Maps (new tab), underlined
