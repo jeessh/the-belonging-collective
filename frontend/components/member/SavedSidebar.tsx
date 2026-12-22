@@ -755,7 +755,7 @@ export function MiniCardFace({ event }: { event: Event }) {
       </span>
       {/* Always two lines tall (clamped at two), so every card is the same
           height whatever its title. */}
-      <span className="line-clamp-2 h-[2.5em] px-0.5 text-base font-normal leading-tight text-fg-muted">
+      <span className="line-clamp-2 h-[2.5em] px-0.5 text-base font-normal leading-tight text-fg-icon">
         {event.title}
       </span>
     </>
