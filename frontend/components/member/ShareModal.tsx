@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { Copy, Send } from "lucide-react";
 import { Modal } from "@/components/Modal";
@@ -23,15 +23,7 @@ const SIDE_BUTTON = "sm:w-[11.5rem] !h-14";
  * Without `link` it is the design's email-only sheet — a caregiver sharing
  * someone else's list, whose list link isn't theirs to hand out.
  */
-export function ShareModal({
-  title,
-  eventIds,
-  withListLink = false,
-  forMember = null,
-  link,
-  organizer = false,
-  onClose,
-}: {
+type ShareProps = {
   /** Opened from the console: sent under the organizer's name. */
   organizer?: boolean;
   title: string;
@@ -46,6 +38,82 @@ export function ShareModal({
     getUrl: () => Promise<string>;
   };
   onClose: () => void;
+};
+
+/** The sheet on its own, over whatever opened it. */
+export function ShareModal(props: ShareProps) {
+  // z-[70]: over the event dialog it opens from, which EventDetailModal
+  // lifts to z-[60] above the feed chrome. At Modal's own z-30 it opened
+  // behind it, and Share looked like it did nothing.
+  return createPortal(
+    <div className="relative z-[70]">
+      <Modal title={props.title} size="form" onClose={props.onClose}>
+        <ShareFields {...props} onDone={props.onClose} />
+      </Modal>
+    </div>,
+    document.body,
+  );
+}
+
+/**
+ * The same sheet as a view inside another dialog — the event dialog swaps
+ * its details for this rather than stacking a second dialog on top. Its
+ * heading, then the fields, a divider, and Back | Done.
+ */
+export function SharePanel({
+  onBack,
+  onDone,
+  titleId,
+  ...props
+}: Omit<ShareProps, "onClose"> & {
+  onBack: () => void;
+  onDone: () => void;
+  /** The dialog's labelled heading. */
+  titleId?: string;
+}) {
+  // The view replaced what had focus (the Share button): start keyboard
+  // users at the email field.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    root.current?.querySelector<HTMLInputElement>("input")?.focus();
+  }, []);
+  return (
+    <div ref={root} className="flex flex-col">
+      <h2 id={titleId} className="pr-12 text-2xl font-medium text-fg sm:text-3xl">
+        {props.title}
+      </h2>
+      {/* Sending or copying stays here (the toast says it worked); Done
+          leaves. */}
+      <ShareFields {...props} onDone={() => {}} />
+      {/* A divider inside the panel's padding (not edge to edge), then the
+          two buttons. */}
+      <div className="mt-8 flex gap-4 border-t border-line-card pt-6">
+        <Button size="lg" className="flex-1 max-sm:px-4 max-sm:text-lg" onClick={onBack}>
+          Back
+        </Button>
+        <Button
+          variant="primary"
+          size="lg"
+          className="flex-1 max-sm:px-4 max-sm:text-lg"
+          onClick={onDone}
+        >
+          Done
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function ShareFields({
+  eventIds,
+  withListLink = false,
+  forMember = null,
+  link,
+  organizer = false,
+  onDone,
+}: Omit<ShareProps, "onClose" | "title"> & {
+  /** After a send or a copy. */
+  onDone: () => void;
 }) {
   const { show } = useToast();
   const [email, setEmail] = useState("");
@@ -99,7 +167,9 @@ export function ShareModal({
       return;
     }
     show({ title: "Email sent", description: `Sent to ${email.trim()}.` });
-    onClose();
+    setSending(false);
+    setEmail("");
+    onDone();
   }
 
   async function copyLink() {
@@ -112,15 +182,10 @@ export function ShareModal({
       return;
     }
     show({ title: "Link copied" });
-    onClose();
+    onDone();
   }
 
-  // z-[70]: over the event dialog it opens from, which EventDetailModal
-  // lifts to z-[60] above the feed chrome. At Modal's own z-30 it opened
-  // behind it, and Share looked like it did nothing.
-  return createPortal(
-    <div className="relative z-[70]">
-      <Modal title={title} size="form" onClose={onClose}>
+  return (
         <div className="mt-6 flex flex-col gap-6">
           <form
             onSubmit={send}
@@ -144,7 +209,9 @@ export function ShareModal({
             {/* Level with the field, below its label. */}
             <Button
               type="submit"
-              variant="primary"
+              // Secondary, like Copy Link: Done (or the sheet's own close) is
+              // the one primary action.
+              variant="secondary"
               size="lg"
               trailingIcon={<Send />}
               disabled={sending}
@@ -187,8 +254,5 @@ export function ShareModal({
             </div>
           )}
         </div>
-      </Modal>
-    </div>,
-    document.body,
   );
 }

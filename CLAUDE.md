@@ -517,7 +517,14 @@ can open.
   See on Map is no longer an action or a button: in the `detail` layout
   **the address itself is the link** to Google Maps (new tab), underlined
   with an external-link icon after it, turning `link` blue (#006699, WCAG
-  AA on white and grey) on hover; not for a virtual event). `ShareModal`'s Send posts to `POST /share/email` (or, with `organizer`,
+  AA on white and grey) on hover; not for a virtual event). **From the event dialog, Share swaps the dialog's content** (details ⇄
+  share) instead of stacking a second dialog: `SharePanel` (in
+  `ShareModal.tsx`) — "Share this event?", the fields, a divider inside the
+  padding, then Back (to the details, focus back on Share) | Done (primary,
+  closes); `EventTools onShare` hands Share to the caller. Send is a
+  secondary button, like Copy Link; sending or copying stays on the view
+  (the toast says it). Elsewhere `ShareModal` is still its own sheet.
+  `ShareModal`'s Send posts to `POST /share/email` (or, with `organizer`,
   the console's `POST /share/email/organizer`: the same cards under the
   organizer's name, same daily cap — the console's Share opens this same sheet)
   (`routes/share.py`): the site mails **the site's own event card**

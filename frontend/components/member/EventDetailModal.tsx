@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, ClipboardPen, Trash2 } from "lucide-react";
 import type { Event } from "@/lib/api";
 import { Modal } from "@/components/Modal";
@@ -9,6 +9,8 @@ import { GoingCount } from "@/components/ui/GoingCount";
 import { EventDetails } from "@/components/member/EventDetails";
 import { WaitlistAction, waitlistState } from "@/components/member/WaitlistAction";
 import { EventTools } from "@/components/member/EventTools";
+import { SharePanel } from "@/components/member/ShareModal";
+import { publicEventUrl } from "@/lib/share";
 import { AccessAction, accessStateOf } from "@/components/member/AccessAction";
 
 const TITLE_ID = "event-detail-title";
@@ -60,6 +62,20 @@ export function EventDetailModal({
   const access = accessStateOf(event);
   const canSave = access === null || access === "approved";
   const [requesting, setRequesting] = useState(false);
+  // Share swaps the dialog's content (details ⇄ share) rather than opening a
+  // second dialog over this one.
+  const [view, setView] = useState<"details" | "share">("details");
+  // Back from the share view returns keyboard focus to the Share button
+  // it came from (that button was gone while the share view showed).
+  const backFromShare = useRef(false);
+  useEffect(() => {
+    if (view !== "details" || !backFromShare.current) return;
+    backFromShare.current = false;
+    const share = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+      (b) => b.textContent?.trim() === "Share",
+    );
+    share?.focus();
+  }, [view]);
   const savedHere = !readOnly && saved && canSave && !waitlistState(event);
 
   return (
@@ -68,13 +84,26 @@ export function EventDetailModal({
       <Modal
         title={null}
         labelId={TITLE_ID}
-        size="lg"
-        snug
+        size={view === "share" ? "form" : "lg"}
+        snug={view === "details"}
         onClose={close}
         // The × floats on a white tile over the picture's corner, so the
         // two columns keep their spacing.
-        closeTile
+        closeTile={view === "details"}
       >
+        {view === "share" ? (
+          <SharePanel
+            title="Share this event?"
+            titleId={TITLE_ID}
+            eventIds={[event.id]}
+            link={{ getUrl: async () => publicEventUrl(event.id) }}
+            onBack={() => {
+              backFromShare.current = true;
+              setView("details");
+            }}
+            onDone={close}
+          />
+        ) : (
         <EventDetails
           event={event}
           titleAs="h2"
@@ -85,6 +114,7 @@ export function EventDetailModal({
             <EventTools
               event={event}
               printLeads={readOnly}
+              onShare={() => setView("share")}
               // Once saved, Un-Save is the leftmost button, then Share and
               // Print.
               before={
@@ -156,6 +186,7 @@ export function EventDetailModal({
             </>
           )}
         />
+        )}
       </Modal>
     </div>
   );
