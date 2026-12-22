@@ -240,13 +240,16 @@ export const SavedSidebar = memo(
                       {countLabel}
                     </p>
                   </div>
+                  {/* No border (ghost; a light fill on hover). `-mr-4` pulls
+                      the button out by its own padding, so "Close" lines up
+                      with the right edge of the panel's content. */}
                   <Button
-                    variant="secondary"
+                    variant="ghost"
                     onClick={onToggle}
                     aria-expanded
                     aria-label="Close saved events sidebar"
                     leadingIcon={<ChevronsLeft />}
-                    className="pl-3"
+                    className="-mr-4 pl-3"
                   >
                     Close
                   </Button>
