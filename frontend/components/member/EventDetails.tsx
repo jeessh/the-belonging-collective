@@ -58,6 +58,7 @@ export function EventDetails({
   fixedDates = false,
   insetForClose = false,
   stickyActions = false,
+  actionsBeside = false,
   saved = false,
 }: {
   /** On the member's saved list: a "Saved" tag beside the title. */
@@ -65,6 +66,9 @@ export function EventDetails({
   /** Pin the bottom buttons to the foot of the scrolling panel (the event
       panel), so they stay on screen however long the details are. */
   stickyActions?: boolean;
+  /** The actions right after the tools, on the left with them (Un-Save
+      after Share and Print), rather than at the far right. */
+  actionsBeside?: boolean;
   event: Event;
   going?: ReactNode;
   /** Google Calendar / Share / Print, under the title and facts. */
@@ -230,7 +234,11 @@ export function EventDetails({
             {actions && (
               <div
                 className={`flex flex-col gap-4 sm:flex-row ${
-                  toolsFill ? "" : "sm:order-2 sm:ml-auto [&>*]:max-sm:flex-1"
+                  toolsFill
+                    ? ""
+                    : actionsBeside
+                      ? "sm:order-2 [&>*]:max-sm:flex-1"
+                      : "sm:order-2 sm:ml-auto [&>*]:max-sm:flex-1"
                 }`}
               >
                 {actions}

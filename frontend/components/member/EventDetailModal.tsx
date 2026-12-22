@@ -83,11 +83,14 @@ export function EventDetailModal({
           tools={
             <EventTools
               event={event}
-              lead={!readOnly && saved && canSave}
               printLeads={readOnly}
             />
           }
-          toolsFill={readOnly || (saved && canSave)}
+          // Share and Print always on the left (same place saved or not);
+          // once saved, Un-Save sits right after Print, and nothing is at
+          // the right.
+          toolsFill={readOnly}
+          actionsBeside={!readOnly && saved && canSave}
           actions={readOnly ? undefined : (
             <>
               {!canSave ? (
@@ -106,14 +109,12 @@ export function EventDetailModal({
                   onLeave={() => onLeaveWaitlist(event)}
                 />
               ) : saved ? (
-                // Tertiary once saved: Share and Print lead.
+                // Once saved, right after Print: red words, no fill —
+                // careful, but quiet.
                 <Button
                   variant="ghost"
                   size="lg"
-                  // Red words, no fill: careful, but not the lead. Pulled
-                  // out by its padding so the words line up with DETAILS
-                  // and the text above.
-                  className="-ml-6 !text-danger-fg [&_svg]:!text-danger-fg"
+                  className="!text-danger-fg [&_svg]:!text-danger-fg"
                   onClick={() => onUnsave(event)}
                   trailingIcon={<Trash2 />}
                 >
