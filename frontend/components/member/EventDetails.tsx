@@ -4,7 +4,7 @@ import { ExternalLink, FileText } from "lucide-react";
 import { isDerivedTag, tagIcon, tagLabel } from "@/lib/accessibility";
 import type { Event } from "@/lib/api";
 import { hostnameOf } from "@/lib/share";
-import { EventSummary } from "@/components/ui/EventSummary";
+import { EventSummary, audienceLabel } from "@/components/ui/EventSummary";
 import { Glyph } from "@/components/ui/Glyph";
 
 // The design's LINKS box: one bordered frame, a row per link, the paperclip
@@ -110,6 +110,22 @@ export function EventDetails({
   // and drop-in are already the tags on top, so the derived ones stay off.
   const access = (event.accessibility_tags ?? []).filter((t) => !isDerivedTag(t));
 
+  // The event's other details, under the picture: how to join, where it
+  // happens, how often, who it's for and how many can come. Only what the
+  // organizer filled in.
+  const repeats =
+    event.recurrence?.trim() ||
+    (event.series_total && event.series_total > 1 ? `${event.series_total} dates` : null);
+  const glance: [string, string][] = (
+    [
+      ["How to join", event.requires_signup ? "Registration required" : "Drop-in"],
+      ["Format", event.is_virtual ? "Virtual" : "In person"],
+      ["Repeats", repeats],
+      ["Who it's for", audienceLabel(event)],
+      ["Attendee limit", event.capacity ? `${event.capacity} people` : null],
+    ] as [string, string | null][]
+  ).filter((row): row is [string, string] => !!row[1]);
+
   return (
     // `modal-own-footer`: in a dialog its button row pins itself
     // (`stickyActions`); the rest of the details is not a footer.
@@ -123,8 +139,10 @@ export function EventDetails({
         titleAs={titleAs}
         titleId={titleId}
         fixedDates={fixedDates}
-      />
-
+        body={
+          // The rest of the listing runs down the left column, beside the
+          // picture, rather than under the whole row.
+          <div className="mt-4 flex flex-col gap-8">
       {(event.description || event.notes) && (
         <section className="flex flex-col gap-3">
           <h3 className={HEADING}>Details</h3>
@@ -138,23 +156,6 @@ export function EventDetails({
               {event.notes}
             </p>
           )}
-        </section>
-      )}
-
-      {access.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h3 className={HEADING}>Accessibility</h3>
-          <ul className="flex flex-wrap gap-3">
-            {access.map((slug) => (
-              <li
-                key={slug}
-                className="inline-flex items-center gap-2 rounded-control border border-line bg-surface-subtle px-3 py-1.5 text-lg text-fg"
-              >
-                <Glyph icon={tagIcon(slug)} className="text-fg-icon" />
-                {tagLabel(slug)}
-              </li>
-            ))}
-          </ul>
         </section>
       )}
 
@@ -200,6 +201,42 @@ export function EventDetails({
           </ul>
         </section>
       )}
+          </div>
+        }
+        side={
+          <div className="mt-2 flex flex-col gap-6">
+            {glance.length > 0 && (
+              <section className="flex flex-col gap-3">
+                <h3 className={HEADING}>At a glance</h3>
+                <dl className="flex flex-col gap-3">
+                  {glance.map(([label, value]) => (
+                    <div key={label} className="flex flex-col">
+                      <dt className="text-base text-fg-muted">{label}</dt>
+                      <dd className="text-lg text-fg">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+      {access.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h3 className={HEADING}>Accessibility</h3>
+          <ul className="flex flex-wrap gap-3">
+            {access.map((slug) => (
+              <li
+                key={slug}
+                className="inline-flex items-center gap-2 rounded-control border border-line bg-surface-subtle px-3 py-1.5 text-lg text-fg"
+              >
+                <Glyph icon={tagIcon(slug)} className="text-fg-icon" />
+                {tagLabel(slug)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+          </div>
+        }
+      />
 
       {(actions || tools) && (
         <div

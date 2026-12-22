@@ -113,6 +113,8 @@ export function EventSummary({
   className = "",
   aboveTitle,
   headingInset = false,
+  body: detailBody,
+  side,
 }: {
   /** Above the title in the text column (the event dialog's Google
       Calendar / Share / Print). */
@@ -125,6 +127,12 @@ export function EventSummary({
   actions?: ReactNode;
   /** Keep the title row clear of a dialog's top-right ×. */
   headingInset?: boolean;
+  /** `detail` only: what follows the facts in the left column (the
+      description, poster, links), so it runs beside the picture column. */
+  body?: ReactNode;
+  /** `detail` only: under the picture and its tags, in the right column
+      (the event's other details at a glance). */
+  side?: ReactNode;
   /** The page's own heading where the summary is the page (or the dialog). */
   titleAs?: "h1" | "h2" | "h3";
   titleId?: string;
@@ -210,7 +218,7 @@ export function EventSummary({
       {/* In a dialog, the title row keeps clear of the × in its corner. */}
       <div
         className={`flex flex-col items-start gap-2 ${
-          headingInset ? "pr-12 sm:pr-14" : ""
+          headingInset && !detail ? "pr-12 sm:pr-14" : ""
         }`}
       >
         {title}
@@ -314,35 +322,51 @@ export function EventSummary({
             stretches taller when the text beside it is. */}
         <div
           className={`flex flex-col ${
-            feed ? "sm:flex-row gap-4 sm:gap-6" : "sm:flex-row gap-6"
+            feed
+              ? "sm:flex-row gap-4 sm:gap-6"
+              : // The details (dialog, event page, print): text and the
+                // facts on the left, the picture on the right. A phone
+                // still stacks the picture on top.
+                detail
+                ? "sm:flex-row-reverse gap-6"
+                : "sm:flex-row gap-6"
           }`}
         >
+          {/* The details: the picture with its tags under it, in a column
+              of their own; the feed card's tags hover over its picture. */}
           <div
-            className={`relative w-full shrink-0 overflow-hidden rounded-control bg-surface-subtle ${
-              // A wider, shorter picture on a phone feed card keeps its
-              // buttons on the first screen.
-              // (On a phone the picture keeps 88px so its two tags, stacked,
-              // are not cut off.)
-              feed ? "aspect-[7/2] max-sm:min-h-[88px]" : "aspect-[2/1]"
-            } ${
+            className={`flex shrink-0 flex-col gap-3 ${
               detail
-                ? "sm:aspect-square sm:w-[30%]"
-                : "sm:aspect-[324/292] sm:w-[43%]"
+                ? // In a dialog the × sits in the top right corner, now over
+                  // the picture: start the picture below it.
+                  `w-full sm:w-[30%] ${headingInset ? "sm:mt-12" : ""}`
+                : "contents"
             }`}
           >
-            {img}
-            {/* The feed card's and the details' tags hover over the
-                picture, top left. */}
-            {(feed || detail) && (
-              <div className="absolute left-3 top-3 right-3 flex flex-wrap items-start gap-2">
-                {tags}
-              </div>
-            )}
+            <div
+              className={`relative w-full shrink-0 overflow-hidden rounded-control bg-surface-subtle ${
+                // A wider, shorter picture on a phone feed card keeps its
+                // buttons on the first screen.
+                // (On a phone the picture keeps 88px so its two tags, stacked,
+                // are not cut off.)
+                feed ? "aspect-[7/2] max-sm:min-h-[88px]" : "aspect-[2/1]"
+              } ${detail ? "sm:aspect-square" : "sm:aspect-[324/292] sm:w-[43%]"}`}
+            >
+              {img}
+              {feed && (
+                <div className="absolute left-3 top-3 right-3 flex flex-wrap items-start gap-2">
+                  {tags}
+                </div>
+              )}
+            </div>
+            {detail && <div className="flex flex-wrap items-start gap-2">{tags}</div>}
+            {detail && side}
           </div>
           <div className={`flex min-w-0 flex-1 flex-col ${feed ? "gap-5 max-sm:gap-4" : "gap-4"}`}>
             {aboveTitle}
             {heading}
             {facts}
+            {detail && detailBody}
           </div>
         </div>
         {actions && (

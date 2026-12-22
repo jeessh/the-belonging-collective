@@ -70,13 +70,14 @@ export function EventDetailModal({
         size="lg"
         snug
         onClose={close}
+        // No × for now (design call): Escape or a click outside closes it.
+        showClose={false}
       >
         <EventDetails
           event={event}
           titleAs="h2"
           titleId={TITLE_ID}
           going={<GoingCount capacity={event.capacity} count={event.saved_count} onSignIn={onSignIn} iconClassName="size-7" />}
-          insetForClose
           stickyActions
           tools={
             <EventTools

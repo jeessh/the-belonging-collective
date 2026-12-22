@@ -42,7 +42,11 @@ export function Modal({
   snug = false,
   sheet = false,
   closeOnBackdrop = true,
+  showClose = true,
 }: {
+  /** False hides the × (the event dialog, for now): Escape and a click
+      outside still close it. */
+  showClose?: boolean;
   /** False for a dialog that holds work in progress (sign-up): a click
       outside it doesn't close it — only × , Cancel / Back or Escape do. */
   closeOnBackdrop?: boolean;
@@ -219,6 +223,7 @@ export function Modal({
           {children}
           </div>
           {/* Centred on the padding corner, as the sheet draws the ×. */}
+          {showClose && (
           <button
             type="button"
             onClick={onClose}
@@ -233,6 +238,7 @@ export function Modal({
           >
             <X aria-hidden="true" className="size-7" />
           </button>
+          )}
         </motion.div>
       </div>
     </AnimatePresence>
