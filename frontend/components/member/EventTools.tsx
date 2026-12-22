@@ -17,7 +17,11 @@ export function EventTools({
   lead = false,
   printLeads = false,
   before,
+  onShare,
 }: {
+  /** Share handled by the caller (the event dialog swaps to its share
+      view) instead of opening the sheet over it. */
+  onShare?: () => void;
   /** Drawn first in the row, before Share (the dialog's Un-Save, always
       the leftmost button). */
   before?: ReactNode;
@@ -48,7 +52,7 @@ export function EventTools({
           variant={lead ? "primary" : printLeads ? "secondary" : "ghost"}
           // Save Event's size, ghost or not.
           size="lg"
-          onClick={() => setOpen("share")}
+          onClick={() => (onShare ? onShare() : setOpen("share"))}
           trailingIcon={<Send />}
         >
           Share
