@@ -331,11 +331,17 @@ export function EventSummary({
               : // The details (dialog, event page, print): text and the
                 // facts on the left, the picture on the right. A phone
                 // still stacks the picture on top.
-                detail
-                ? "sm:flex-row-reverse gap-6"
-                : "sm:flex-row gap-6"
+                "sm:flex-row gap-6"
           }`}
         >
+          {detail ? (
+            <>
+          <div className={`flex min-w-0 flex-1 flex-col ${feed ? "gap-5 max-sm:gap-4" : "gap-4"}`}>
+            {aboveTitle}
+            {heading}
+            {facts}
+            {detail && detailBody}
+          </div>
           {/* The details: the picture (its tags over it, top left) with the
               links under it, in a column of their own. */}
           <div
@@ -343,7 +349,47 @@ export function EventSummary({
               detail
                 ? // In a dialog the × sits in the top right corner, now over
                   // the picture: start the picture below it.
-                  `w-full sm:w-[30%] ${headingInset ? "sm:mt-12" : ""}`
+                  // On a phone it comes first (above the text); from `sm`
+                  // it is the right column. The text comes first in the DOM,
+                  // so Tab goes title → address → description → links.
+                  `w-full max-sm:order-first sm:w-[30%] ${headingInset ? "sm:mt-12" : ""}`
+                : "contents"
+            }`}
+          >
+            <div
+              className={`relative w-full shrink-0 overflow-hidden rounded-control bg-surface-subtle ${
+                // A wider, shorter picture on a phone feed card keeps its
+                // buttons on the first screen.
+                // (On a phone the picture keeps 88px so its two tags, stacked,
+                // are not cut off.)
+                feed ? "aspect-[7/2] max-sm:min-h-[88px]" : "aspect-[2/1]"
+              } ${detail ? "sm:aspect-square" : "sm:aspect-[324/292] sm:w-[43%]"}`}
+            >
+              {img}
+              {/* The feed card's and the details' tags hover over the
+                  picture, top left. */}
+              {(feed || detail) && (
+                <div className="absolute left-3 top-3 right-3 flex flex-wrap items-start gap-2">
+                  {tags}
+                </div>
+              )}
+            </div>
+            {detail && side}
+          </div>
+            </>
+          ) : (
+            <>
+          {/* The details: the picture (its tags over it, top left) with the
+              links under it, in a column of their own. */}
+          <div
+            className={`flex shrink-0 flex-col gap-3 ${
+              detail
+                ? // In a dialog the × sits in the top right corner, now over
+                  // the picture: start the picture below it.
+                  // On a phone it comes first (above the text); from `sm`
+                  // it is the right column. The text comes first in the DOM,
+                  // so Tab goes title → address → description → links.
+                  `w-full max-sm:order-first sm:w-[30%] ${headingInset ? "sm:mt-12" : ""}`
                 : "contents"
             }`}
           >
@@ -373,6 +419,8 @@ export function EventSummary({
             {facts}
             {detail && detailBody}
           </div>
+            </>
+          )}
         </div>
         {actions && (
           // The feed card's two buttons share a row on a phone too: stacked,

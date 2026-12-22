@@ -44,7 +44,10 @@ export function Modal({
   closeOnBackdrop = true,
   showClose = true,
   closeTile = false,
+  closeClassName = "",
 }: {
+  /** Extra classes for the × (PrintPreview moves it up into its band). */
+  closeClassName?: string;
   /** The × on its own white tile at every size (a phone always has it): for
       a dialog whose picture runs into the top right corner, so the × floats
       over it without taking any room (the event dialog). */
@@ -237,7 +240,7 @@ export function Modal({
             // white tile with a soft edge, readable over any photo.
             className={`absolute right-4 top-4 z-20 grid size-11 place-items-center rounded-control text-fg-icon hover:bg-surface-subtle max-sm:border max-sm:border-line max-sm:bg-surface max-sm:shadow-[0_2px_8px_rgba(0,0,0,0.15)] sm:right-[26px] sm:top-[26px] ${
               closeTile ? "border border-line bg-surface shadow-[0_2px_8px_rgba(0,0,0,0.15)] hover:bg-surface-subtle" : ""
-            } ${
+            } ${closeClassName} ${
               closeOutside && !sheet
                 ? "xl:-right-[76px] xl:top-0 xl:size-[52px] xl:rounded-full xl:border xl:border-line xl:bg-surface"
                 : ""

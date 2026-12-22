@@ -484,6 +484,13 @@ can open.
   altogether, unused).
 - The public `/events/[id]` page puts "See more programs" **under the
   card**, on the page, not inside it.
+- **Keyboard: Tab follows what's on screen.** Every control is a real
+  `button` / `a` / field (no clickable divs), each with a visible focus
+  outline; dialogs trap Tab inside them. Where the layout reorders things,
+  the DOM order is the reading order: the `detail` layout puts the text
+  column first in the DOM (the picture column is `max-sm:order-first` on a
+  phone), and `EventDetails` puts the tools (Share, Print) before the
+  actions (Save / Register). Keep it that way when moving a control.
 - **One listing, three surfaces.** `member/EventDetails` (no hooks) draws the
   full program — summary, DETAILS, POSTER (`event.poster_url`, opened in a new
   tab: a thumbnail for an image, a file icon and "Poster (PDF)" by extension),

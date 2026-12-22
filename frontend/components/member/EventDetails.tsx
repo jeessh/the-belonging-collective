@@ -235,6 +235,17 @@ export function EventDetails({
               Saved (`toolsFill`): Un-Save on the left, Print and Share at
               the right. */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            {/* Tools first in the DOM, then the actions: Tab follows the
+                row left to right (Share, Print, then Save / Register). */}
+            {tools && (
+              <div
+                className={`flex items-center gap-1 ${
+                  toolsFill ? "min-w-0 flex-1" : "shrink-0 flex-wrap sm:-ml-4 sm:order-1 max-sm:w-full"
+                }`}
+              >
+                {tools}
+              </div>
+            )}
             {actions && (
               <div
                 className={`flex flex-col gap-4 sm:flex-row ${
@@ -246,15 +257,6 @@ export function EventDetails({
                 }`}
               >
                 {actions}
-              </div>
-            )}
-            {tools && (
-              <div
-                className={`flex items-center gap-1 ${
-                  toolsFill ? "min-w-0 flex-1" : "shrink-0 flex-wrap sm:-ml-4 sm:order-1 max-sm:w-full"
-                }`}
-              >
-                {tools}
               </div>
             )}
           </div>

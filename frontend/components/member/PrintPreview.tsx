@@ -41,19 +41,25 @@ export function PrintPreview({
           <Modal
             size="lg"
             onClose={onClose}
+            // Centred in the 56px band: (56 − 44) / 2 = 6px from the top.
+            closeClassName="!top-1.5 sm:!top-1.5"
             title={
               <>
                 {/* Full-bleed across the panel's top, under the ×: the
                     negative margins undo the panel's padding (p-6 / sm:p-12)
-                    and the heading's pr-12, and the band's height centres
-                    its text on the × (top-4 / sm:top-[26px], 44px tall). */}
-                <p className="-ml-6 -mr-[72px] -mt-6 mb-6 flex h-[76px] items-center gap-3 rounded-t-card bg-primary-soft px-6 text-lg text-fg sm:-ml-12 sm:-mr-24 sm:-mt-12 sm:mb-8 sm:h-24 sm:px-12">
+                    and the heading's pr-12. A slim 56px band; the × is
+                    moved up to sit centred in it (`closeClassName`). */}
+                <p className="-ml-6 -mr-[72px] -mt-6 mb-6 flex h-14 items-center gap-3 rounded-t-card bg-primary-soft px-6 text-lg text-fg sm:-ml-12 sm:-mr-24 sm:-mt-12 sm:mb-8 sm:px-12">
                   <Eye aria-hidden="true" className="size-6" />
                   Printing Preview
                 </p>
-                <h2 className="text-2xl font-medium text-fg sm:text-3xl">
-                  {title}
-                </h2>
+                {/* An event's details start with its own title: no second
+                    one here. */}
+                {titleOnPaper && (
+                  <h2 className="text-2xl font-medium text-fg sm:text-3xl">
+                    {title}
+                  </h2>
+                )}
               </>
             }
           >
