@@ -10,6 +10,10 @@ import { useToast } from "@/components/ui/Toast";
 import { INVALID_EMAIL, looksLikeEmail } from "@/lib/email";
 import { ApiError, apiMessage, shareByEmail, shareByEmailAsOrganizer } from "@/lib/api";
 
+/** Send and Copy Link share one width (and the button height, 56px), so
+    the email field and the link box beside them are the same width. */
+const SIDE_BUTTON = "sm:w-[11.5rem] !h-14";
+
 /**
  * Share by email or by link, as the design draws it. Send has the site mail
  * the programs as designed cards (routes/share.py) — never a `mailto:`, whose
@@ -134,7 +138,8 @@ export function ShareModal({
                 setEmail(e.target.value);
                 setEmailError(null);
               }}
-              className="flex-1"
+              // The box as tall as Send beside it (56px).
+              className="flex-1 [&_.field-box]:min-h-14"
             />
             {/* Level with the field, below its label. */}
             <Button
@@ -143,7 +148,8 @@ export function ShareModal({
               size="lg"
               trailingIcon={<Send />}
               disabled={sending}
-              className="sm:mt-9"
+              // Copy Link's width, so the two boxes line up.
+              className={`sm:mt-9 ${SIDE_BUTTON}`}
             >
               {sending ? "Sending…" : "Send"}
             </Button>
@@ -153,15 +159,22 @@ export function ShareModal({
             <div className="flex flex-col gap-2">
               <p className="text-lg font-medium text-fg">Share by Link</p>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                <p className="min-h-14 min-w-0 flex-1 select-all break-all rounded-field border border-line bg-surface px-4 py-3 text-lg text-tag-paid-fg">
-                  {linkUrl ?? (linkError ? "" : "Making your link…")}
+                {/* One line, cut off with "…" (the full link is its title
+                    and what Copy Link copies); as tall as the button. */}
+                <p
+                  title={linkUrl ?? undefined}
+                  className="flex h-14 min-w-0 flex-1 select-all items-center rounded-field border border-line bg-surface px-4 text-lg text-tag-paid-fg"
+                >
+                  <span className="truncate">
+                    {linkUrl ?? (linkError ? "" : "Making your link…")}
+                  </span>
                 </p>
                 <Button
                   size="lg"
                   onClick={() => void copyLink()}
                   disabled={!linkUrl}
                   trailingIcon={<Copy />}
-                  className="shrink-0"
+                  className={`shrink-0 ${SIDE_BUTTON}`}
                 >
                   Copy Link
                 </Button>
