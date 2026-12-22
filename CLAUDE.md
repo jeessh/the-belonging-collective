@@ -337,9 +337,9 @@ can open.
   not `attend`, or it skips the animation. An event that's already saved never flies: the
   card springs back and an info toast says "{title} is already saved"
   (`flyToDrop`'s saved branch — drag, ← hold, voice and head alike). A save shows no toast (Jesse's
-  call) — the card's button turning to **"Share event"** (primary; opens
-  the share sheet — the card no longer un-saves, that's in More information
-  and on the saved page) and the live region say it; only
+  call) — the card's button staying put, **disabled, reading "Event
+  saved"** (un-saving is in More information and on the saved page) and
+  the live region say it; only
   errors and the un-save's Undo toast come from `attend` / `unsave`.
   A save from the card (`attend(ev, true)`) goes **straight to the next
   event, with no turn** (`showNextNow`, unless the member has already
@@ -490,10 +490,13 @@ can open.
   — ghost buttons on the actions' row, the same large size as Save Event: **not saved yet**, Share and Print
   sit on the left (words in line with the text) and Save / Register at the
   bottom right, its own width — on a phone Share and Print split their own
-  row evenly, lined up with the full-width Save above them; **Share and Print
-  are always on the left, in the same place saved or not**; once the event
-  is saved, Un-Save Event — a ghost button in red text — sits right after
-  Print (`EventDetails actionsBeside`), with nothing at the right; no per-event
+  row evenly, lined up with the full-width Save above them; Share and Print
+  on the left; once the event is saved, **Un-Save Event** — a ghost button
+  in red text — is the leftmost button, before Share and Print
+  (`EventTools before`), and the bottom right keeps the main button,
+  **disabled, reading "Event saved"** (BookmarkCheck) — the same as the
+  feed card and the public page's `EventActions`; nothing turns into
+  "Share event" any more; no per-event
   Add to Google Calendar any more) and bottom `actions` (Save / Register;
   See on Map is no longer an action or a button: in the `detail` layout
   **the address itself is the link** to Google Maps (new tab), underlined

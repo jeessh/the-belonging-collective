@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { Bookmark, ClipboardPen, Trash2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, ClipboardPen, Trash2 } from "lucide-react";
 import type { Event } from "@/lib/api";
 import { Modal } from "@/components/Modal";
 import { Button } from "@/components/ui/Button";
@@ -60,6 +60,7 @@ export function EventDetailModal({
   const access = accessStateOf(event);
   const canSave = access === null || access === "approved";
   const [requesting, setRequesting] = useState(false);
+  const savedHere = !readOnly && saved && canSave && !waitlistState(event);
 
   return (
     // Lifts the fixed Modal above the feed chrome, which sits at z-50.
@@ -84,13 +85,25 @@ export function EventDetailModal({
             <EventTools
               event={event}
               printLeads={readOnly}
+              // Once saved, Un-Save is the leftmost button, then Share and
+              // Print.
+              before={
+                savedHere ? (
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    // Red words, no fill: careful, but quiet.
+                    className="!text-danger-fg [&_svg]:!text-danger-fg"
+                    onClick={() => onUnsave(event)}
+                    trailingIcon={<Trash2 />}
+                  >
+                    Un-Save Event
+                  </Button>
+                ) : undefined
+              }
             />
           }
-          // Share and Print always on the left (same place saved or not);
-          // once saved, Un-Save sits right after Print, and nothing is at
-          // the right.
           toolsFill={readOnly}
-          actionsBeside={!readOnly && saved && canSave}
           actions={readOnly ? undefined : (
             <>
               {!canSave ? (
@@ -109,16 +122,15 @@ export function EventDetailModal({
                   onLeave={() => onLeaveWaitlist(event)}
                 />
               ) : saved ? (
-                // Once saved, right after Print: red words, no fill —
-                // careful, but quiet.
+                // Saved: the button stays bottom right, disabled, saying so
+                // (as on the card and the event page).
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="lg"
-                  className="!text-danger-fg [&_svg]:!text-danger-fg"
-                  onClick={() => onUnsave(event)}
-                  trailingIcon={<Trash2 />}
+                  disabled
+                  trailingIcon={<BookmarkCheck />}
                 >
-                  Un-Save Event
+                  Event saved
                 </Button>
               ) : event.requires_signup ? (
                 // Needs registering: Register, confirmed first (which saves
