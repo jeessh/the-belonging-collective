@@ -487,9 +487,10 @@ can open.
   DETAILS (`-ml-6`) — then Print (secondary),
   then Share (primary, its own width) at the very right; no per-event
   Add to Google Calendar any more) and bottom `actions` (Save / Register;
-  See on Map is no longer an action: in the `detail` layout it is a small
-  secondary button — Maps icon, "See on Map" — under the place, opening
-  Google Maps in a new tab; not for a virtual event). `ShareModal`'s Send posts to `POST /share/email` (or, with `organizer`,
+  See on Map is no longer an action or a button: in the `detail` layout
+  **the address itself is the link** to Google Maps (new tab), underlined
+  with an external-link icon after it, turning `link` blue (#006699, WCAG
+  AA on white and grey) on hover; not for a virtual event). `ShareModal`'s Send posts to `POST /share/email` (or, with `organizer`,
   the console's `POST /share/email/organizer`: the same cards under the
   organizer's name, same daily cap — the console's Share opens this same sheet)
   (`routes/share.py`): the site mails **the site's own event card**

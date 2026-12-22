@@ -38,6 +38,10 @@ const config: Config = {
         muted: "#6B6580",
         edge: "#E2DEF0",
         accent: "#5B5BD6",
+        // A link's hover colour: KW Hab's blue, darkened to pass WCAG AA on
+        // white (6.3:1) and on surface-subtle (5.5:1). The cyan `primary`
+        // is a fill colour — as text it fails contrast.
+        link: "#006699",
         attend: "#2FA36B",
         pop: "#FF7A4D",
 
