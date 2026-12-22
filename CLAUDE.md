@@ -469,9 +469,8 @@ can open.
 - **The `detail` layout (event dialog, event page, print) is two
   columns from `sm`**: on the left the title, Posted by, the facts, then
   the description, poster and links (`EventSummary body`); on the right
-  the picture, its tags **under** it (not over it), then **At a glance**
-  (how to join, format, repeats, who it's for, attendee limit — only what
-  was filled in) and the Accessibility chips (`EventSummary side`). A phone
+  the picture, its tags **under** it (not over it), then
+  the Accessibility chips (`EventSummary side`). A phone
   stacks them, picture first. **The event dialog has no × for now**
   (`Modal showClose={false}`): Escape or a click outside closes it.
 - **One listing, three surfaces.** `member/EventDetails` (no hooks) draws the
