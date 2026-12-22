@@ -315,10 +315,15 @@ can open.
   pressing it opens `member/RegisterConfirm` ("Register for …?" · Cancel |
   Register; for an organizer's own page: "This event asks you to register
   on {site, linked}. Are you sure you want to continue?" · Cancel |
-  Continue — a short label, so the pair always fits). Confirming saves it (the card on screen through `flyToDrop`,
-  otherwise `attend`) and, when `registration_mode === "external"` with a
-  `registration_url`, opens that page in a new tab (`openRegistration`,
-  counted as a registration click). Saved, it shows Unsave as usual.
+  Continue — a short label, so the pair always fits). When `registration_mode === "external"` with a `registration_url`,
+  confirming **only** opens that page in a new tab (`openRegistration`,
+  counted as a registration click) — nothing is saved; when the member
+  comes back to the tab (`lib/useReturnPrompt`: the page was hidden or
+  blurred, then visible again) `member/SaveAfterRegister` asks "Would you
+  like to save this event too?" · Not now | Save event (feed, list, dialog
+  and the public page's `EventActions`). Without an external page,
+  confirming saves it as before (the card on screen through `flyToDrop`,
+  otherwise `attend`; `saveRegistered` in EventsView). Saved, it shows Unsave as usual.
 - **Ages are not shown to members**, nor the card's (i) "saving holds your
   spot" tip (`HoldInfo` is no longer drawn). An event with an attendee limit
   shows "5/20 spots left" in place of "N people saved this event"
