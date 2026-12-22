@@ -336,8 +336,8 @@ export function EventSummary({
                 : "sm:flex-row gap-6"
           }`}
         >
-          {/* The details: the picture with its tags under it, in a column
-              of their own; the feed card's tags hover over its picture. */}
+          {/* The details: the picture (its tags over it, top left) with the
+              links under it, in a column of their own. */}
           <div
             className={`flex shrink-0 flex-col gap-3 ${
               detail
@@ -357,17 +357,14 @@ export function EventSummary({
               } ${detail ? "sm:aspect-square" : "sm:aspect-[324/292] sm:w-[43%]"}`}
             >
               {img}
-              {feed && (
+              {/* The feed card's and the details' tags hover over the
+                  picture, top left. */}
+              {(feed || detail) && (
                 <div className="absolute left-3 top-3 right-3 flex flex-wrap items-start gap-2">
                   {tags}
                 </div>
               )}
             </div>
-            {detail && (
-              <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
-                {tags}
-              </div>
-            )}
             {detail && side}
           </div>
           <div className={`flex min-w-0 flex-1 flex-col ${feed ? "gap-5 max-sm:gap-4" : "gap-4"}`}>

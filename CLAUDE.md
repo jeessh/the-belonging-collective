@@ -474,12 +474,16 @@ can open.
 - **The `detail` layout (event dialog, event page, print) is two
   columns from `sm`**: on the left the title, Posted by, the facts, then
   the description, poster and links (`EventSummary body`); on the right
-  the picture, its tags **under** it (not over it), then the event's
-  links (one card per row) and the Accessibility chips (`EventSummary
+  the picture with its tags over it (top left), then the event's
+  links — **plain rows** (label, site, external-link icon; one thin
+  `line-card` divider; the label turns `link` blue on hover) — and the
+  Accessibility chips (`EventSummary
   side`). A phone stacks them, picture first. **The event dialog's × floats
   on a white tile over the picture's corner** (`Modal closeTile`), taking
   no room, so the columns keep their spacing (`showClose={false}` hides it
   altogether, unused).
+- The public `/events/[id]` page puts "See more programs" **under the
+  card**, on the page, not inside it.
 - **One listing, three surfaces.** `member/EventDetails` (no hooks) draws the
   full program — summary, DETAILS, POSTER (`event.poster_url`, opened in a new
   tab: a thumbnail for an image, a file icon and "Poster (PDF)" by extension),
