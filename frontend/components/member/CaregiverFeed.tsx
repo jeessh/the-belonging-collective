@@ -487,10 +487,10 @@ function MemberEventCard({
         {/* No Save here: an event is saved from its details (click the
             card). Saved, the trash icon above un-saves it. */}
       </div>
-      {/* The card's bottom row, under the facts and the tools: the tags
-          (always side by side; a narrow screen scrolls them) on the left,
-          who posted it on the right. */}
-      <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:col-span-2 sm:col-start-2">
+      {/* The card's bottom row, the card's full width (under the picture
+          too): the tags (always side by side; a narrow screen scrolls them)
+          on the left, who posted it on the right. */}
+      <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:col-span-3">
         <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           <EventTags event={event} saved={saved && savedTag} />
         </div>
