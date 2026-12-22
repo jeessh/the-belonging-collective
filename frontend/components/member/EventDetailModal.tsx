@@ -70,8 +70,9 @@ export function EventDetailModal({
         size="lg"
         snug
         onClose={close}
-        // No × for now (design call): Escape or a click outside closes it.
-        showClose={false}
+        // The × floats on a white tile over the picture's corner, so the
+        // two columns keep their spacing.
+        closeTile
       >
         <EventDetails
           event={event}

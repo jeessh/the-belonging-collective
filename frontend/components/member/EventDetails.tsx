@@ -153,12 +153,16 @@ export function EventDetails({
         </section>
       )}
 
+          </div>
+        }
+        side={
+          <div className="mt-2 flex flex-col gap-6">
       {links.length > 0 && (
         <section className="flex flex-col gap-3">
           <h3 className={HEADING}>Links</h3>
-          {/* One card per link, two to a row at most; the whole card is
-              the link, with an external-link icon at its end. */}
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* One card per link, stacked in the picture's column; the whole
+              card is the link, with an external-link icon at its end. */}
+          <ul className="grid grid-cols-1 gap-3">
             {links.map((link, i) => (
               <li key={`${link.url}-${i}`} className="min-w-0">
                 <a
@@ -186,10 +190,6 @@ export function EventDetails({
           </ul>
         </section>
       )}
-          </div>
-        }
-        side={
-          <div className="mt-2 flex flex-col gap-6">
       {access.length > 0 && (
         <section className="flex flex-col gap-3">
           <h3 className={HEADING}>Accessibility</h3>
