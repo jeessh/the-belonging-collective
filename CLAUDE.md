@@ -572,7 +572,8 @@ can open.
   gets no tag; plus Special access and For you where they apply). Drop-in and
   In-person / Virtual are no longer pills on any surface — the facts and
   filters still carry them. `EventSummary` draws the title and, **always on
-  the line under it**, the tags (`heading`; never beside a short title —
+  the line under it**, the tags — **always side by side in one row, never
+  wrapped or stacked** (a narrow screen scrolls the row sideways) — (`heading`; never beside a short title —
   client feedback: staff coach members "line 1 is the title, line 2 the
   tags"; list cards too), the event page included — except the card
   view's feed card and the `detail` layout (the "More information" dialog,

@@ -223,7 +223,11 @@ export function EventSummary({
       >
         {title}
         {/* The feed card and the details show their tags over the picture. */}
-        {!(feed || detail) && tags}
+        {!(feed || detail) && (
+          // Always one row under the title, never wrapped or stacked; on a
+          // screen too narrow for them, the row scrolls sideways.
+          <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">{tags}</div>
+        )}
       </div>
       {/* Who posted it, as the console shows it: the organization and its
           logo (members never see which person on a team posted it). */}
@@ -359,7 +363,11 @@ export function EventSummary({
                 </div>
               )}
             </div>
-            {detail && <div className="flex flex-wrap items-start gap-2">{tags}</div>}
+            {detail && (
+              <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+                {tags}
+              </div>
+            )}
             {detail && side}
           </div>
           <div className={`flex min-w-0 flex-1 flex-col ${feed ? "gap-5 max-sm:gap-4" : "gap-4"}`}>

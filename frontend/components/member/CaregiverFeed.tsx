@@ -396,7 +396,11 @@ function MemberEventCard({
             {event.title}
           </button>
         </h3>
-          <EventTags event={event} saved={saved && savedTag} />
+          {/* The tags always side by side on one line under the title;
+              on a screen too narrow for them, the row scrolls sideways. */}
+          <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+            <EventTags event={event} saved={saved && savedTag} />
+          </div>
         </div>
 
         <div className="flex flex-col gap-2 text-lg text-fg">
