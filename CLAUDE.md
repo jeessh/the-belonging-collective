@@ -163,6 +163,15 @@ can open.
   Accessibility Tools end at the card's right edge; the list (search and
   cards) is the card's width. The column reserves its scrollbar
   (`scrollbar-gutter: stable`) so the two views' edges never differ.
+- **The feed's heading says whose events are showing, and is a menu**
+  (`member/OrgPicker`, card and list view): "All Events" by default, or
+  "{Organization}'s Events" ("…’ Events" for a name ending in s), picked
+  from the non-profits with events on offer ("All non-profits" first, each
+  with its logo). It narrows the feed and the list (`inOrg` in EventsView,
+  applied to `chipEvents` and `feed`); a long name steps the heading down a
+  size, a short one never wraps (the heading row wraps instead, so
+  Accessibility Tools drops below). An organization's own page (`space`)
+  keeps "Discover Events". Previously:
 - **The feed's heading is "Discover Events"** (`h1`), with the counter
   under it as grey 20px subtext ("Event 3 of 47" in card view, hidden from
   screen readers there since the live region reads it; "47 Unique Events"
