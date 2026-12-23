@@ -84,6 +84,7 @@ import { Tour } from "@/components/member/Tour";
 import { FeedLoading } from "@/components/member/FeedLoading";
 import { placeFromUrl, usePlaceHistory, type Place } from "@/lib/placeHistory";
 import { useReturnPrompt } from "@/lib/useReturnPrompt";
+import { OrgPicker, type OrgOption } from "@/components/member/OrgPicker";
 import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
 
 /* The top card's shadow lives on its turn wrapper (not on FeedCard), so a
@@ -93,6 +94,8 @@ const SHADOW_REST =
   "0 2px 6px -2px rgba(60,40,15,0.12), 0 14px 32px -12px rgba(60,40,15,0.22)";
 const SHADOW_LIFT =
   "0 8px 16px -4px rgba(60,40,15,0.18), 0 30px 50px -12px rgba(60,40,15,0.32)";
+const FEED_HEADING =
+  "text-3xl font-medium text-fg max-sm:text-[calc(1.625rem*var(--text-scale,1))] max-sm:leading-tight lg:text-[calc(2rem*var(--text-scale,1))]";
 const SHADOW_NONE =
   "0 0px 0px 0px rgba(60,40,15,0), 0 0px 0px 0px rgba(60,40,15,0)";
 
@@ -501,9 +504,24 @@ export function EventsView({
 
   // What the filter chips are drawn from: everything on offer (upcoming,
   // within the repeating window), before the chips themselves narrow it.
+  // The non-profits with events on offer, for the heading's menu ("All
+  // events" / one organization's). Not on an organization's own page, which
+  // is that organization already.
+  const [org, setOrg] = useState<OrgOption | null>(null);
+  const orgs = useMemo<OrgOption[]>(() => {
+    const byId = new Map<string, OrgOption>();
+    for (const ev of events) {
+      if (!isUpcoming(ev) || !withinRecurringWindow(ev) || !ev.host_id) continue;
+      if (!byId.has(ev.host_id))
+        byId.set(ev.host_id, { id: ev.host_id, name: ev.host_name, logo: ev.host_logo_url });
+    }
+    return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }, [events]);
+  const inOrg = useCallback((ev: Event) => !org || ev.host_id === org.id, [org]);
+
   const chipEvents = useMemo(
-    () => events.filter((ev) => isUpcoming(ev) && withinRecurringWindow(ev)),
-    [events],
+    () => events.filter((ev) => isUpcoming(ev) && withinRecurringWindow(ev) && inOrg(ev)),
+    [events, inOrg],
   );
 
   const feed = useMemo(() => {
@@ -513,10 +531,11 @@ export function EventsView({
     // Saved events stay in the feed, showing as saved (the card's button
     // reads "Unsave event", list cards "Unsave").
     const upcoming = events.filter(
-      (ev) => isUpcoming(ev) && withinRecurringWindow(ev) && passesFilters(ev, chips),
+      (ev) =>
+        isUpcoming(ev) && withinRecurringWindow(ev) && inOrg(ev) && passesFilters(ev, chips),
     );
     return oneCardPerProgram(personalizedFeed(upcoming, taste));
-  }, [events, chips, taste]);
+  }, [events, chips, taste, inOrg]);
 
   // List view filters with its own Filter sheet, not the chips: the same
   // order as the feed, before the chips narrow it.
@@ -2025,15 +2044,28 @@ export function EventsView({
               {/* One row on a phone too, the switch as icons: stacked, the
                   heading, switch and filter label pushed the card's Save
                   below the fold, behind the saved bar. */}
-              <div className="flex flex-row items-start justify-between gap-3 sm:gap-4">
+              <div className="flex flex-row flex-wrap items-start justify-between gap-3 sm:gap-4">
                 {/* "Discover Events", with the count under it. In the card view
                     a screen reader skips the "Event n of m" line — the live
                     region already reads it per card, and a line that changes
                     on every arrow is noise. */}
                 <div className="flex min-w-0 flex-col gap-1 max-sm:gap-0">
-                  <h1 className="text-3xl font-medium text-fg max-sm:text-[calc(1.625rem*var(--text-scale,1))] max-sm:leading-tight lg:text-[calc(2rem*var(--text-scale,1))]">
-                    Discover Events
-                  </h1>
+                  {/* The heading says whose events are showing — all of them
+                      by default — and is the menu to pick one non-profit.
+                      An organization's own page is that organization's. */}
+                  {space || orgs.length === 0 ? (
+                    <h1 className={FEED_HEADING}>Discover Events</h1>
+                  ) : (
+                    <OrgPicker
+                      orgs={orgs}
+                      selected={org}
+                      onSelect={(o) => {
+                        setOrg(o);
+                        setI(0);
+                      }}
+                      headingClassName={FEED_HEADING}
+                    />
+                  )}
                   <p
                     className="text-xl text-fg-muted max-sm:leading-snug"
                     aria-hidden={viewMode === "card" ? true : undefined}
