@@ -551,8 +551,10 @@ can open.
   member names are capped (`schemas/auth.PersonName`, 50). Never a `mailto:` — a mail app only gets
   plain text. No SMTP → a 503 the sheet shows; Copy Link still works. Card
   photos come from `/events/[id]/photo` (stock photos pre-cropped 2:1 in
-  `public/placeholders/email/`; re-crop there if you add one). `PrintPreview` is `window.print()`
-  over the `.print-target` CSS. The paper is a second copy portalled straight
+  `public/placeholders/email/`; re-crop there if you add one). **Print has no preview step**: `PrintPreview`
+  (name historical) only mounts the paper copy and calls `window.print()`
+  at once — after the sheet's pictures load, 2.5s at most — then `onClose`
+  on `afterprint`; it is `window.print()` over the `.print-target` CSS. The paper is a second copy portalled straight
   under `<body>` (`.print-sheet`, with the logo and title) — printing the
   dialog's own scroll box started the sheet half way down and cut it off
   after one page. Anything that outlives today (paper, shared text, the
