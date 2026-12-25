@@ -482,6 +482,12 @@ can open.
   nothing only where the count is withheld. Members and console say it
   the same way; nothing says "going" any more. There is no "See who
   else is going" sign-in nudge any more, and sign-out keeps the counts.
+- **Softer outlines (member app), controls too:** the top bar's Card View /
+  List View toggle is `SegmentedToggle soft` (a `line-card` track, the
+  chosen segment edged in the pale `primary` cyan — the console keeps the
+  default); "Saving for" is edged `line-card` (darker on hover); the list
+  view's search box is `SearchField plain` (white, no grey fill — the
+  console's keeps it).
 - **Softer outlines (member app):** the saved panel's edge and dividers,
   its mini cards, the feed card, the deck's layers and the list cards all
   use a 1px `line-card` (#DCDCDC) outline — no 2px or `line` (#BABABA)

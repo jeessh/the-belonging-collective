@@ -143,6 +143,7 @@ export const CaregiverFeed = memo(function CaregiverFeed({
           placeholder="Search for event"
           value={query}
           onChange={setQuery}
+          plain
           className="w-full min-w-0 sm:flex-1"
         />
         {tools ?? (

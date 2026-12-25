@@ -1947,6 +1947,7 @@ export function EventsView({
               // A phone's bar is a little roomier now (taller bar, 40px buttons,
               // 24px icons), still icons only.
               className="max-sm:[&_svg]:!size-6 max-sm:[&>button]:!min-h-10 max-sm:[&>button]:!py-0"
+              soft
             />
           </div>
           )}
