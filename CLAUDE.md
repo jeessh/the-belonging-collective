@@ -610,9 +610,8 @@ can open.
 - **Type and colour rules (member app):** tags and filter chips are
   sentence case, never uppercase (18px tags); tooltips 16px; nothing on the
   member side under 16px. One accent (the cyan `primary`), plus a semantic
-  set: green Free (**a solid dark green tag with white text**, `tag-free-solid`
-  #256A0E, 6.7:1, so it holds up over photos — the light `free-bg` stays for
-  banners and pills; share emails match), blue Paid, neutral grey Registration required. In the event dialog / page, Google Calendar /
+  set: green Free (light green; a solid dark green version was tried and
+  reverted as too heavy), blue Paid, neutral grey Registration required. In the event dialog / page, Google Calendar /
   Share / Print are ghost buttons so See on Map (secondary) and Save /
   Register (primary) clearly lead.
 - **Tags beside the title: just "Free" or "Paid"** — **no "Registration

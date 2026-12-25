@@ -289,7 +289,7 @@ def send_waitlist_decision(event_id: uuid.UUID, user_id: uuid.UUID, approved: bo
 
 # The site's tag colours (frontend/tailwind.config.ts `tag-*`).
 _TAG = {
-    "free": ("Free", "#256A0E", "#FFFFFF", None),
+    "free": ("Free", "#D0F9B9", "#265B08", None),
     "paid": ("Paid", "#C7DAFF", "#004BDE", None),
     "signup": ("Registration required", "#F1F1F1", mail.INK, mail.LINE),
 }

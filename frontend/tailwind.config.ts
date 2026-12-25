@@ -80,9 +80,6 @@ const config: Config = {
         // its own fill; never mix a `-bg` with another kind's `-fg`.
         tag: {
           "free-bg": "#D0F9B9",
-          // The Free tag itself: dark green, white text (6.7:1), so it holds up
-          // over any photo. free-bg stays the light fill for banners and pills.
-          "free-solid": "#256A0E",
           "free-fg": "#265B08",
           "paid-bg": "#C7DAFF",
           "paid-fg": "#004BDE",
