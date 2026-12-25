@@ -70,8 +70,8 @@ export function EventTags({
       {eventTags(event).map((kind) => (
         <Tag key={kind} kind={kind} className={className} />
       ))}
-      {/* Grey, beside Free / Paid: it's on the member's saved list. */}
-      {saved && <Tag kind="saved" className={className} />}
+      {/* No "Saved" tag any more: the disabled "Event saved" button says it
+          (the `saved` prop is kept so callers don't change). */}
       {event.access_group && (
         <Tag
           kind="access"
