@@ -496,7 +496,8 @@ can open.
   body`) **on the right** (`sm:flex-row-reverse` — the text stays first in
   the DOM, so Tab and screen readers start at the title; the dialog passes
   `insetForClose` so the title keeps clear of the ×). The links always sit
-  right under the picture — on a phone the picture column comes first. The picture column holds the picture with its tags over it (top left), then the event's
+  right under the picture — on a phone the picture column comes first. The picture column holds the picture with its tags over it (top left), **the
+  saved count right under the picture** (not with the facts), then the event's
   links — **plain rows** (label, site, external-link icon; one thin
   `line-card` divider; the label turns `link` blue on hover) — and the
   Accessibility chips (`EventSummary

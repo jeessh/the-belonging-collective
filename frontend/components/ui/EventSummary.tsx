@@ -291,7 +291,8 @@ export function EventSummary({
       </div>
       {/* Only three facts on any summary: when, where and the saved
           count. Cost and registration are the tags beside the title. */}
-      {going && <div className={meta}>{going}</div>}
+      {/* The details put the count under the picture instead (below). */}
+      {going && !detail && <div className={meta}>{going}</div>}
     </div>
   );
 
@@ -376,6 +377,9 @@ export function EventSummary({
                 </div>
               )}
             </div>
+            {/* The details: the saved count right under the picture, then
+                the links. */}
+            {detail && going && <div className="text-lg leading-[1.4]">{going}</div>}
             {detail && side}
           </div>
             </>
