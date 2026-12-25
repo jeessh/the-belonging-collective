@@ -177,7 +177,7 @@ can open.
   under it as grey 20px subtext ("Event 3 of 47" in card view, hidden from
   screen readers there since the live region reads it; "47 Unique Events"
   in list view).
-- **The bar spans the whole width** (white, a light 1px `line-card` line under it — softened from 2px `line`), over the saved panel and the events
+- **The bar spans the whole width** (white, a light 1px `line-card` line under it — softened from 2px `line`; on a phone a roomier 65px bar with 40px view buttons, 24px icons and 18px account text), over the saved panel and the events
   (in EventsView, before the panel / feed row): the account button
   (`FeedAccount` in `member/FeedHeader.tsx`) on the left, in line with the
   panel's "Saved Events" heading, and the Card View / List View toggle at
@@ -586,9 +586,10 @@ can open.
   same-origin) shows as it is. Display only: the stored file and the
   share emails' server-made cards are untouched.
 - **Who posted it, under the title, everywhere members see an event**
-  (`EventSummary`'s heading; on the list cards, the card's **bottom row**, the card's full width (under the picture too):
-  the tags on the left — moved down from under the title — and Posted by
-  on the right, a row under the facts and the tools that wraps on a phone): `host/PostedBy` — the
+  (`EventSummary`'s heading; on the list cards, **in the facts column,
+  after the date and place** — list cards have **no saved count** (it's in
+  the details dialog) and their **tags sit over the picture, top left**,
+  like the feed card's): `host/PostedBy` — the
   organization's logo and "Posted by {organization}", the console's own
   line; members never get the person (`created_by_name` is organizer-only).
 - **An event's description is 500 characters at most** for a new or
@@ -609,7 +610,9 @@ can open.
 - **Type and colour rules (member app):** tags and filter chips are
   sentence case, never uppercase (18px tags); tooltips 16px; nothing on the
   member side under 16px. One accent (the cyan `primary`), plus a semantic
-  set: green Free, blue Paid, neutral grey Registration required. In the event dialog / page, Google Calendar /
+  set: green Free (**a solid dark green tag with white text**, `tag-free-solid`
+  #256A0E, 6.7:1, so it holds up over photos — the light `free-bg` stays for
+  banners and pills; share emails match), blue Paid, neutral grey Registration required. In the event dialog / page, Google Calendar /
   Share / Print are ghost buttons so See on Map (secondary) and Save /
   Register (primary) clearly lead.
 - **Tags beside the title: just "Free" or "Paid"** — **no "Registration

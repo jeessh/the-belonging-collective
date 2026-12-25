@@ -20,7 +20,7 @@ const TAG: Record<
   TagKind,
   { label: string; className: string; icon?: ComponentType<{ className?: string }> }
 > = {
-  free: { label: "Free", className: "bg-tag-free-bg text-tag-free-fg" },
+  free: { label: "Free", className: "bg-tag-free-solid text-white" },
   paid: { label: "Paid", className: "bg-tag-paid-bg text-tag-paid-fg" },
   dropin: {
     label: "Drop-in",

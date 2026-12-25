@@ -379,6 +379,15 @@ function MemberEventCard({
     >
       <div className="relative col-span-2 aspect-[2/1] w-full self-start overflow-hidden rounded-control bg-surface-subtle sm:col-span-1 sm:aspect-square sm:w-[180px]">
         <EventImg event={event} className="absolute inset-0 h-full w-full object-cover" />
+        {/* The tags over the picture, top left, as on the feed card and the
+            event's details (a soft shadow lifts them off any photo). */}
+        <div className="absolute left-2 right-2 top-2 flex flex-wrap items-start gap-1.5">
+          <EventTags
+            event={event}
+            saved={saved && savedTag}
+            className="shadow-[0_1px_4px_rgba(0,0,0,0.18)]"
+          />
+        </div>
       </div>
 
       <div className="col-span-2 flex min-w-0 flex-col gap-3 sm:col-span-1">
@@ -409,7 +418,13 @@ function MemberEventCard({
             <MapPin aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-fg-muted max-sm:size-7" />
             {placeLabel(event)}
           </p>
-          <GoingCount capacity={event.capacity} count={event.saved_count} />
+          {/* Who posted it, in the same column as the date and place. The
+              saved count isn't on the card (it's in the details). */}
+          {event.host_name && (
+            <p className="text-base text-fg-muted">
+              <PostedBy event={event} />
+            </p>
+          )}
         </div>
       </div>
 
@@ -528,19 +543,6 @@ function MemberEventCard({
             </Tooltip>
           )}
         </div>
-        )}
-      </div>
-      {/* The card's bottom row, the card's full width (under the picture
-          too): the tags (always side by side; a narrow screen scrolls them)
-          on the left, who posted it on the right. */}
-      <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:col-span-3">
-        <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
-          <EventTags event={event} saved={saved && savedTag} />
-        </div>
-        {event.host_name && (
-          <p className="text-base text-fg-muted">
-            <PostedBy event={event} />
-          </p>
         )}
       </div>
 

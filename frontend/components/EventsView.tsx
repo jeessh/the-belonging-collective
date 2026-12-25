@@ -1916,7 +1916,7 @@ export function EventsView({
       {/* The bar across the whole width, over the saved panel and the
           events: who you are on the left (in line with the panel's "Saved
           Events" heading), Accessibility Tools on the right. */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line-card bg-surface px-4 py-3 max-sm:py-1 sm:gap-4 sm:px-6 lg:pr-9 short:!px-6">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line-card bg-surface px-4 py-3 max-sm:py-2.5 sm:gap-4 sm:px-6 lg:pr-9 short:!px-6">
         <div className="-ml-2 min-w-0">
           <FeedAccount
             name={name}
@@ -1944,7 +1944,9 @@ export function EventsView({
               // selected one cyan), icons only, 32px tall in all. Each
               // segment's touch area still reaches 46px: a pseudo-element
               // extends it 8px above and below.
-              className="max-sm:[&_svg]:!size-5 max-sm:[&>button]:relative max-sm:[&>button]:!min-h-[30px] max-sm:[&>button]:!py-0 max-sm:[&>button]:after:absolute max-sm:[&>button]:after:inset-x-0 max-sm:[&>button]:after:-inset-y-2"
+              // A phone's bar is a little roomier now (taller bar, 40px buttons,
+              // 24px icons), still icons only.
+              className="max-sm:[&_svg]:!size-6 max-sm:[&>button]:!min-h-10 max-sm:[&>button]:!py-0"
             />
           </div>
           )}
