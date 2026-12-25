@@ -199,15 +199,6 @@ export const FeedFilters = memo(function FeedFilters({
       <p id="feed-filters-label" className="sr-only">
         Event filters
       </p>
-      {topicCount > 1 && (
-      <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1">
-        {topicCount > 1 && (
-          <p className="text-base text-fg-muted">
-            Showing events in any selected topic
-          </p>
-        )}
-      </div>
-      )}
       <div className="flex items-center gap-3">
         {more.prev && <ScrollArrow dir="prev" onClick={() => scroll(-1)} />}
         {/* One row at every width, as drawn: the topics outnumber the
