@@ -422,6 +422,13 @@ function MemberEventCard({
           // event / Register, or a disabled "Event saved"), and everything
           // else — Share, Print, un-save — in a ⋯ menu beside it.
           <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            {/* ⋯ first, the main button at the very right. */}
+            <CardMenu
+              title={event.title}
+              onShare={() => setSharing(true)}
+              onPrint={() => setPrinting(true)}
+              onUnsave={saved ? onUnsave : undefined}
+            />
             {canSave &&
               (saved ? (
                 <Button size="md" disabled trailingIcon={<BookmarkCheck />} className="max-sm:flex-1">
@@ -450,12 +457,7 @@ function MemberEventCard({
                   Save event
                 </Button>
               ))}
-            <CardMenu
-              title={event.title}
-              onShare={() => setSharing(true)}
-              onPrint={() => setPrinting(true)}
-              onUnsave={saved ? onUnsave : undefined}
-            />
+
           </div>
         ) : (
         <div className="flex items-center gap-2 max-sm:order-2">

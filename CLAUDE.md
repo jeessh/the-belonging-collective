@@ -251,7 +251,8 @@ can open.
   plus a ⋯ menu** (`saveIcon` on `CaregiverFeed`): **Save event** (primary),
   **Register** for an event that needs it (asks first), or a disabled
   **Event saved** once saved — and `CardMenu` (⋯, tooltip "More options")
-  holding Share, Print and, when saved, Remove from saved (red). No drag.
+  holding Share, Print and, when saved, Remove from saved (red) — the ⋯
+  sits to the left of the main button, which is at the very right. No drag.
   The saved and shared pages keep their icon buttons and have no Save. (The drag code remains, off:
   no `dropTarget` is passed.) Previously: its cards dragged onto the saved panel too (from `sm`; a phone scrolls):
   framer `drag` held in place (zero `dragConstraints`, no elasticity — the
@@ -611,10 +612,10 @@ can open.
   set: green Free, blue Paid, neutral grey Registration required. In the event dialog / page, Google Calendar /
   Share / Print are ghost buttons so See on Map (secondary) and Save /
   Register (primary) clearly lead.
-- **Tags beside the title: "Free" or "Paid", and "Registration required"**
-  (`eventTags` in `ui/Tag`; Free / Paid from the `price` dimension, so it
-  always agrees with the FREE filter; the `signup` kind — only when `requires_signup`; a drop-in
-  gets no tag; plus Special access and For you where they apply). Drop-in and
+- **Tags beside the title: just "Free" or "Paid"** — **no "Registration
+  required" pill any more** (the Register button says it; the Filter's
+  Registration Type still sorts by it) (`eventTags` in `ui/Tag`; Free / Paid from the `price` dimension, so it
+  always agrees with the FREE filter; plus Special access and For you where they apply). Drop-in and
   In-person / Virtual are no longer pills on any surface — the facts and
   filters still carry them. `EventSummary` draws the title and, **always on
   the line under it**, the tags — **always side by side in one row, never

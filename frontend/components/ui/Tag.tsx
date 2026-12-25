@@ -113,8 +113,8 @@ export function eventTags(event: Event): TagKind[] {
   const tags: TagKind[] = [];
   // Free or Paid, always one of the two, from the organizer's cost answer.
   tags.push(dimensionByKey("price").bucket(event).id === "free" ? "free" : "paid");
-  // Only when registering is required; a drop-in says nothing.
-  if (event.requires_signup) tags.push("signup");
+  // No "Registration required" pill any more (only Free or Paid for the
+  // event itself): the Register button already says it.
   // Full, unless they're already in; waiting says so instead.
   if (event.viewer_status === "waitlisted") tags.push("waitlisted");
   else if (event.is_full && event.viewer_status !== "saved") tags.push("full");
