@@ -446,7 +446,7 @@ function MemberEventCard({
             />
             {canSave &&
               (saved ? (
-                <Button size="md" disabled trailingIcon={<BookmarkCheck />} className="max-sm:flex-1">
+                <Button size="md" disabled trailingIcon={<BookmarkCheck />} className="max-sm:flex-1 sm:w-44">
                   Event saved
                 </Button>
               ) : event.requires_signup ? (
@@ -456,7 +456,7 @@ function MemberEventCard({
                   onClick={onRegister}
                   trailingIcon={<ClipboardPen />}
                   aria-label={`Register for ${event.title}`}
-                  className="max-sm:flex-1"
+                  className="max-sm:flex-1 sm:w-44"
                 >
                   Register
                 </Button>
@@ -467,7 +467,7 @@ function MemberEventCard({
                   onClick={onSave}
                   trailingIcon={<Bookmark />}
                   aria-label={`Save ${event.title}`}
-                  className="max-sm:flex-1"
+                  className="max-sm:flex-1 sm:w-44"
                 >
                   Save event
                 </Button>

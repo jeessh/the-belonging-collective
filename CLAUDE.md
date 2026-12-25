@@ -105,7 +105,8 @@ can open.
   every accessibility mode below. Its parts live in `components/member/`:
   `FeedHeader` (account + the Accessibility Tools menu), `SavedSidebar` (the
   saved column — **the slim rail by default on every screen** (it used to
-  open on a desktop while nothing was saved), showing three empty slots
+  open on a desktop while nothing was saved), its "Events" button now reads **Saved** (it opens All Saved Events),
+  showing three empty slots
   while nothing is saved — 2px dashed edges reading "Saved Event 1 / 2 / 3"; a bar under the feed on a
   phone. Open / Close is the member's choice until
   reload (`sidebarChoice` in EventsView), and the feed waits for the saved
@@ -251,7 +252,8 @@ can open.
   **In the feed's list view each card's top right is a real main button
   plus a ⋯ menu** (`saveIcon` on `CaregiverFeed`): **Save event** (primary),
   **Register** for an event that needs it (asks first), or a disabled
-  **Event saved** once saved — and `CardMenu` (⋯, tooltip "More options")
+  **Event saved** once saved — all one width (176px from `sm`; full width on
+  a phone) — and `CardMenu` (⋯, tooltip "More options")
   holding Share, Print and, when saved, Remove from saved (red) — the ⋯
   sits to the left of the main button, which is at the very right. No drag.
   The saved and shared pages keep their icon buttons and have no Save. (The drag code remains, off:
