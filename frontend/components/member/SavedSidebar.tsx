@@ -121,7 +121,7 @@ export const SavedSidebar = memo(
         <aside
           aria-label="Saved events"
           data-tour="saved"
-          className="flex shrink-0 items-center gap-3 border-t border-line bg-surface px-4 py-2"
+          className="flex shrink-0 items-center gap-3 border-t border-line-card bg-surface px-4 py-2"
         >
           <div
             ref={attachDrop}
@@ -212,7 +212,7 @@ export const SavedSidebar = memo(
         transition={ease}
         // One 2px grey edge on the right, open or folded; the top bar's
         // bottom line is the same grey.
-        className="relative shrink-0 overflow-hidden border-r-2 border-line bg-surface"
+        className="relative shrink-0 overflow-hidden border-r border-line-card bg-surface"
       >
         <AnimatePresence initial={false}>
           <motion.div
@@ -330,7 +330,7 @@ export const SavedSidebar = memo(
                     )}
                   />
                 </div>
-                <div className="flex flex-col gap-3 border-t border-line p-3">
+                <div className="flex flex-col gap-3 border-t border-line-card p-3">
                   <Button
                     variant="secondary"
                     onClick={onOpenSaved}
@@ -740,7 +740,7 @@ function UnsaveConfirm({
 
 /** The mini card's frame: white, the feed card's border, a little padding. */
 export const MINI_CARD =
-  "flex flex-col gap-2 rounded-card border-2 border-line-card bg-surface p-2 text-left";
+  "flex flex-col gap-2 rounded-card border border-line-card bg-surface p-2 text-left";
 
 /** What a mini card shows: the picture and the title. Shared with the
     feed card's drag, which turns into one on its way to the board. */

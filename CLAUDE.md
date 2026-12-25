@@ -481,6 +481,11 @@ can open.
   nothing only where the count is withheld. Members and console say it
   the same way; nothing says "going" any more. There is no "See who
   else is going" sign-in nudge any more, and sign-out keeps the counts.
+- **Softer outlines (member app):** the saved panel's edge and dividers,
+  its mini cards, the feed card, the deck's layers and the list cards all
+  use a 1px `line-card` (#DCDCDC) outline — no 2px or `line` (#BABABA)
+  edges there; list cards darken to `line` on hover. Controls (buttons,
+  fields) keep their own edges.
 - **The `detail` layout (event dialog, event page, print) is two
   columns from `sm`**: on the left the title, Posted by, the facts, then
   the description, poster and links (`EventSummary body`); on the right

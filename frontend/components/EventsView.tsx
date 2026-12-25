@@ -2187,7 +2187,7 @@ export function EventsView({
                           // a card picked up (or turning) shows what's under
                           // it. Look only: inert, nothing in it can be pressed.
                           className={`absolute inset-0 overflow-hidden rounded-card bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.06)] ${
-                            n === 1 && upNext ? "" : "border-2 border-line-card"
+                            n === 1 && upNext ? "" : "border border-line-card"
                           }`}
                           ref={(el: HTMLDivElement | null) => {
                             // React 18 drops an `inert` prop; set it here so
