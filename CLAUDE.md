@@ -493,9 +493,8 @@ can open.
   Posted by, the facts, then the description and poster (`EventSummary
   body`) **on the right** (`sm:flex-row-reverse` — the text stays first in
   the DOM, so Tab and screen readers start at the title; the dialog passes
-  `insetForClose` so the title keeps clear of the ×). On a phone the
-  picture column dissolves (`max-sm:contents`): picture, then the text,
-  then the links. The picture column holds the picture with its tags over it (top left), then the event's
+  `insetForClose` so the title keeps clear of the ×). The links always sit
+  right under the picture — on a phone the picture column comes first. The picture column holds the picture with its tags over it (top left), then the event's
   links — **plain rows** (label, site, external-link icon; one thin
   `line-card` divider; the label turns `link` blue on hover) — and the
   Accessibility chips (`EventSummary

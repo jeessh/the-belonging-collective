@@ -352,10 +352,9 @@ export function EventSummary({
               detail
                 ? // In a dialog the × sits in the top right corner, now over
                   // the picture: start the picture below it.
-                  // From `sm` the left column. On a phone the column dissolves
-                  // (`contents`): the picture goes first, above the text, and
-                  // the links / accessibility after it, at the end.
-                  "w-full max-sm:contents sm:w-[30%]"
+                  // From `sm` the left column; on a phone it comes first. The
+                  // links always sit right under the picture.
+                  "w-full max-sm:order-first sm:w-[30%]"
                 : "contents"
             }`}
           >
@@ -366,7 +365,7 @@ export function EventSummary({
                 // (On a phone the picture keeps 88px so its two tags, stacked,
                 // are not cut off.)
                 feed ? "aspect-[7/2] max-sm:min-h-[88px]" : "aspect-[2/1]"
-              } ${detail ? "max-sm:order-first sm:aspect-square" : "sm:aspect-[324/292] sm:w-[43%]"}`}
+              } ${detail ? "sm:aspect-square" : "sm:aspect-[324/292] sm:w-[43%]"}`}
             >
               {img}
               {/* The feed card's and the details' tags hover over the
@@ -377,7 +376,7 @@ export function EventSummary({
                 </div>
               )}
             </div>
-            {detail && side && <div className="max-sm:order-last">{side}</div>}
+            {detail && side}
           </div>
             </>
           ) : (
