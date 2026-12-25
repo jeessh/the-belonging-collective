@@ -247,12 +247,12 @@ can open.
   `attend` / `unsave`, so for whoever "Saving for" names). Restricted to a
   member's actions: nothing edits; a special-access program not yet
   approved has no Save (its details offer Request access).
-  **List cards have no Save / Register button and no drag any more** — but
-  the feed's list view has a blue **bookmark icon** after Share and Print on
-  every card that isn't saved (`saveIcon` on `CaregiverFeed`, every screen
-  size; its name and tooltip say Register for an event that needs
-  registering, which asks first); a saved card shows only the red trash icon,
-  and the saved and shared pages have no Save. (The drag code remains, off:
+  **In the feed's list view each card's top right is a real main button
+  plus a ⋯ menu** (`saveIcon` on `CaregiverFeed`): **Save event** (primary),
+  **Register** for an event that needs it (asks first), or a disabled
+  **Event saved** once saved — and `CardMenu` (⋯, tooltip "More options")
+  holding Share, Print and, when saved, Remove from saved (red). No drag.
+  The saved and shared pages keep their icon buttons and have no Save. (The drag code remains, off:
   no `dropTarget` is passed.) Previously: its cards dragged onto the saved panel too (from `sm`; a phone scrolls):
   framer `drag` held in place (zero `dragConstraints`, no elasticity — the
   card itself never moves, or it slid over the filter panel), the card
