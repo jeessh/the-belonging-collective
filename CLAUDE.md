@@ -586,8 +586,8 @@ can open.
   same-origin) shows as it is. Display only: the stored file and the
   share emails' server-made cards are untouched.
 - **Who posted it, under the title, everywhere members see an event**
-  (`EventSummary`'s heading; on the list cards, **in the facts column,
-  after the date and place** — list cards have **no saved count** (it's in
+  (`EventSummary`'s heading; on the list cards, **right under the
+  title**, above the date and place — list cards have **no saved count** (it's in
   the details dialog) and their **tags sit over the picture, top left**,
   like the feed card's): `host/PostedBy` — the
   organization's logo and "Posted by {organization}", the console's own

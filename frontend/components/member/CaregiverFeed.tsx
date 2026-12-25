@@ -404,6 +404,13 @@ function MemberEventCard({
             {event.title}
           </button>
         </h3>
+        {/* Who posted it, right under the title (the saved count isn't on
+            the card — it's in the details). */}
+        {event.host_name && (
+          <p className="-mt-1 text-base text-fg-muted">
+            <PostedBy event={event} />
+          </p>
+        )}
 
         <div className="flex flex-col gap-2 text-lg text-fg">
           <p className="flex items-start gap-3">
@@ -418,13 +425,6 @@ function MemberEventCard({
             <MapPin aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-fg-muted max-sm:size-7" />
             {placeLabel(event)}
           </p>
-          {/* Who posted it, in the same column as the date and place. The
-              saved count isn't on the card (it's in the details). */}
-          {event.host_name && (
-            <p className="text-base text-fg-muted">
-              <PostedBy event={event} />
-            </p>
-          )}
         </div>
       </div>
 
