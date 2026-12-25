@@ -454,12 +454,9 @@ can open.
   which are the member's own explicit choice. There is no sort control.
   Ties fall back to the server's deterministic order, so the feed never
   reshuffles between renders.
-- **Saved events stay in the feed, tagged**: a grey **"Saved"** tag
-  (bookmark-check, neutral like Registration required) sits after Free /
-  Paid in the tag row — on the feed card and list cards only
-  (`EventSummary saved` / `EventTags saved`); not in the event dialog (its
-  Un-Save says it) nor on the saved page, where every card is saved
-  (`CaregiverFeed savedTag={false}`).
+- **Saved events stay in the feed, with no "Saved" tag any more** — the
+  disabled "Event saved" button says it (`EventTags` ignores `saved`; the
+  prop stays so callers don't change).
 - **A repeating program reaches the member feed a month ahead**
   (`withinRecurringWindow` in `lib/feed.ts`, applied where EventsView builds
   `feed`, so card, list and Advanced views alike): its next date must start
@@ -485,11 +482,21 @@ can open.
   nothing only where the count is withheld. Members and console say it
   the same way; nothing says "going" any more. There is no "See who
   else is going" sign-in nudge any more, and sign-out keeps the counts.
+- **Softer outlines (member app), controls too:** the top bar's Card View /
+  List View toggle is `SegmentedToggle soft` (a `line-card` track, the
+  chosen segment edged in the pale `primary` cyan — the console keeps the
+  default); "Saving for" is edged `line-card` (darker on hover); the list
+  view's search box is `SearchField plain` (white, no grey fill — the
+  console's keeps it).
 - **Softer outlines (member app):** the saved panel's edge and dividers,
   its mini cards, the feed card, the deck's layers and the list cards all
   use a 1px `line-card` (#DCDCDC) outline — no 2px or `line` (#BABABA)
   edges there; list cards darken to `line` on hover. Controls (buttons,
   fields) keep their own edges.
+- **The event dialog is always the same height** (`Modal fixedHeight`:
+  640px, or the screen less its margin): longer details scroll inside,
+  shorter ones leave the button row pinned at the foot (`EventDetails` root
+  `flex-1`, footer `mt-auto`). The share view keeps its own height.
 - **The `detail` layout (event dialog, event page, print) is two
   columns from `sm`**: **the picture column on the left** and the title,
   Posted by, the facts, then the description and poster (`EventSummary
@@ -498,8 +505,9 @@ can open.
   `insetForClose` so the title keeps clear of the ×). The links always sit
   right under the picture — on a phone the picture column comes first. The picture column holds the picture with its tags over it (top left), **the
   saved count right under the picture** (not with the facts), then the event's
-  links — **plain rows** (label, site, external-link icon; one thin
-  `line-card` divider; the label turns `link` blue on hover) — and the
+  links — **plain rows** (the label at 16px, no site name, and an
+  external-link icon; one thin `line-card` divider; the label turns `link`
+  blue on hover) — and the
   Accessibility chips (`EventSummary
   side`). A phone stacks them, picture first. **The event dialog's × floats
   on a white tile over the picture's corner** (`Modal closeTile`), taking

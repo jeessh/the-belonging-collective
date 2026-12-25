@@ -176,7 +176,10 @@ export function SearchField({
   onChange,
   placeholder,
   className = "",
+  plain = false,
 }: {
+  /** White, no grey fill (the member app's list); the console keeps it. */
+  plain?: boolean;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -191,7 +194,7 @@ export function SearchField({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       icon={<Search />}
-      className={`[&>div]:min-h-14 [&>div]:rounded-control [&>div]:bg-surface-subtle/50 [&>label]:sr-only ${className}`}
+      className={`[&>div]:min-h-14 [&>div]:rounded-control ${plain ? "" : "[&>div]:bg-surface-subtle/50"} [&>label]:sr-only ${className}`}
     />
   );
 }

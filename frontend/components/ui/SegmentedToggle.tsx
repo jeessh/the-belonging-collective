@@ -29,6 +29,7 @@ export function SegmentedToggle<T extends string>({
   shape = "square",
   size = "md",
   className = "",
+  soft = false,
 }: {
   /** Accessible name for the group, e.g. "View". */
   label: string;
@@ -42,6 +43,9 @@ export function SegmentedToggle<T extends string>({
    */
   size?: "md" | "sm";
   className?: string;
+  /** Softer outlines (the member app's top bar): a light track edge and a
+      paler cyan edge on the chosen segment. The console keeps the default. */
+  soft?: boolean;
 }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -64,7 +68,7 @@ export function SegmentedToggle<T extends string>({
   const sm = size === "sm";
   const track = pill
     ? "rounded-full border border-line bg-surface p-1"
-    : `${sm ? "rounded-md" : "rounded-control"} border border-line bg-surface`;
+    : `${sm ? "rounded-md" : "rounded-control"} border ${soft ? "border-line-card" : "border-line"} bg-surface`;
   // The border colour lives only on the state classes: two border colours on
   // one element resolve by stylesheet order, not class order, and the
   // transparent one was winning over the selected cyan.
@@ -78,7 +82,9 @@ export function SegmentedToggle<T extends string>({
     : "min-h-11 min-w-11 gap-3 text-base sm:text-lg";
   const selected = pill
     ? "border-transparent bg-primary-active"
-    : "border-primary-border bg-primary-soft";
+    : soft
+      ? "border-primary bg-primary-soft"
+      : "border-primary-border bg-primary-soft";
 
   return (
     <div
