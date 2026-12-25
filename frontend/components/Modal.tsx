@@ -47,7 +47,7 @@ export function Modal({
   closeClassName = "",
   fixedHeight = false,
 }: {
-  /** The same height whatever it holds (the event dialog): 760px, or the
+  /** The same height whatever it holds (the event dialog): 640px, or the
       screen less its margin if smaller; longer content scrolls inside, and
       shorter content leaves the button row pinned at the foot. */
   fixedHeight?: boolean;
@@ -210,7 +210,7 @@ export function Modal({
                 // and its button row (`.modal-footer`, globals.css) stays
                 // pinned to its foot. `--modal-pad` is the padding, so the
                 // footer can reach the panel's edges.
-                `modal-panel relative my-auto max-h-[calc(100dvh-2rem)] ${fixedHeight ? "flex h-[min(760px,calc(100dvh-2rem))] flex-col sm:h-[min(760px,calc(100dvh-4rem))]" : ""} w-full ${SIZE[size]} shrink-0 overflow-y-auto rounded-card border ${tone === "danger" ? "border-danger-border" : "border-line"} bg-surface p-6 shadow-lift outline-none [--modal-pad:24px] sm:max-h-[calc(100dvh-4rem)] ${snug ? "sm:p-8 sm:[--modal-pad:32px]" : "sm:p-12 sm:[--modal-pad:48px]"}`
+                `modal-panel relative my-auto max-h-[calc(100dvh-2rem)] ${fixedHeight ? "flex h-[min(640px,calc(100dvh-2rem))] flex-col sm:h-[min(640px,calc(100dvh-4rem))]" : ""} w-full ${SIZE[size]} shrink-0 overflow-y-auto rounded-card border ${tone === "danger" ? "border-danger-border" : "border-line"} bg-surface p-6 shadow-lift outline-none [--modal-pad:24px] sm:max-h-[calc(100dvh-4rem)] ${snug ? "sm:p-8 sm:[--modal-pad:32px]" : "sm:p-12 sm:[--modal-pad:48px]"}`
           }
         >
           {sheet && (

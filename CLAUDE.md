@@ -491,7 +491,7 @@ can open.
   edges there; list cards darken to `line` on hover. Controls (buttons,
   fields) keep their own edges.
 - **The event dialog is always the same height** (`Modal fixedHeight`:
-  760px, or the screen less its margin): longer details scroll inside,
+  640px, or the screen less its margin): longer details scroll inside,
   shorter ones leave the button row pinned at the foot (`EventDetails` root
   `flex-1`, footer `mt-auto`). The share view keeps its own height.
 - **The `detail` layout (event dialog, event page, print) is two
