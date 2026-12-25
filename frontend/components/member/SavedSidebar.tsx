@@ -329,6 +329,16 @@ export const SavedSidebar = memo(
                       <Thumb event={ev} onOpen={onOpenEvent} layout="rail" />
                     )}
                   />
+                  {/* Nothing saved yet: three empty slots, so the rail
+                      reads as the place saved events go (decorative). */}
+                  {events.length === 0 &&
+                    [0, 1, 2].map((n) => (
+                      <span
+                        key={n}
+                        aria-hidden="true"
+                        className="aspect-square w-full shrink-0 rounded-control border border-dashed border-line bg-surface-subtle/60"
+                      />
+                    ))}
                 </div>
                 <div className="flex flex-col gap-3 border-t border-line-card p-3">
                   <Button

@@ -105,7 +105,8 @@ can open.
   every accessibility mode below. Its parts live in `components/member/`:
   `FeedHeader` (account + the Accessibility Tools menu), `SavedSidebar` (the
   saved column — **the slim rail by default on every screen** (it used to
-  open on a desktop while nothing was saved); a bar under the feed on a
+  open on a desktop while nothing was saved), showing three dashed empty
+  slots while nothing is saved; a bar under the feed on a
   phone. Open / Close is the member's choice until
   reload (`sidebarChoice` in EventsView), and the feed waits for the saved
   list before first paint so it never opens-then-folds. Rail and panel are
