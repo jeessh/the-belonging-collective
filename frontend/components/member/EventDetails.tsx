@@ -118,7 +118,9 @@ export function EventDetails({
   return (
     // `modal-own-footer`: in a dialog its button row pins itself
     // (`stickyActions`); the rest of the details is not a footer.
-    <div className="modal-own-footer flex flex-col gap-8">
+    // `flex-1` + the footer's `mt-auto`: in a fixed-height dialog the button
+    // row sits at the foot even when the details are short.
+    <div className="modal-own-footer flex flex-1 flex-col gap-8">
       <EventSummary
         event={event}
         layout="detail"
@@ -164,8 +166,8 @@ export function EventDetails({
       {links.length > 0 && (
         <section className="flex flex-col gap-3">
           <h3 className={HEADING}>Links</h3>
-          {/* Plain rows, not boxed cards: label and site on the left, the
-              external-link icon at the end, one thin line between rows.
+          {/* Plain rows, not boxed cards: the label on the left (no site
+              name), the external-link icon at the end, one thin line between rows.
               The whole row is the link. */}
           <ul className="flex flex-col divide-y divide-line-card">
             {links.map((link, i) => (
@@ -183,9 +185,6 @@ export function EventDetails({
                       className="line-clamp-2 break-words text-base font-medium leading-snug text-fg underline decoration-transparent underline-offset-4 transition-colors group-hover:text-link group-hover:decoration-current"
                     >
                       {link.label}
-                    </span>
-                    <span className="truncate text-base text-fg-muted">
-                      {hostnameOf(link.url)}
                     </span>
                   </span>
                   <ExternalLink
@@ -226,7 +225,7 @@ export function EventDetails({
                 // above, stuck to the very bottom: the panel has no bottom
                 // padding of its own (sticky stops above padding, and the
                 // details showed through underneath), so this is its foot.
-                "modal-footer"
+                "modal-footer mt-auto"
               : ""
           }`}
         >

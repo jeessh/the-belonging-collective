@@ -490,6 +490,10 @@ can open.
   use a 1px `line-card` (#DCDCDC) outline — no 2px or `line` (#BABABA)
   edges there; list cards darken to `line` on hover. Controls (buttons,
   fields) keep their own edges.
+- **The event dialog is always the same height** (`Modal fixedHeight`:
+  760px, or the screen less its margin): longer details scroll inside,
+  shorter ones leave the button row pinned at the foot (`EventDetails` root
+  `flex-1`, footer `mt-auto`). The share view keeps its own height.
 - **The `detail` layout (event dialog, event page, print) is two
   columns from `sm`**: **the picture column on the left** and the title,
   Posted by, the facts, then the description and poster (`EventSummary
@@ -498,8 +502,9 @@ can open.
   `insetForClose` so the title keeps clear of the ×). The links always sit
   right under the picture — on a phone the picture column comes first. The picture column holds the picture with its tags over it (top left), **the
   saved count right under the picture** (not with the facts), then the event's
-  links — **plain rows** (label, site, external-link icon; one thin
-  `line-card` divider; the label turns `link` blue on hover) — and the
+  links — **plain rows** (the label at 16px, no site name, and an
+  external-link icon; one thin `line-card` divider; the label turns `link`
+  blue on hover) — and the
   Accessibility chips (`EventSummary
   side`). A phone stacks them, picture first. **The event dialog's × floats
   on a white tile over the picture's corner** (`Modal closeTile`), taking

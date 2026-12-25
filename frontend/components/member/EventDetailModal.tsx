@@ -90,6 +90,8 @@ export function EventDetailModal({
         // The × floats on a white tile over the picture's corner, so the
         // two columns keep their spacing.
         closeTile={view === "details"}
+        // Always the same height; longer details scroll inside it.
+        fixedHeight={view === "details"}
       >
         {view === "share" ? (
           <SharePanel
