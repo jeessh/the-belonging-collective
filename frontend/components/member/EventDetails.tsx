@@ -180,7 +180,7 @@ export function EventDetails({
                     {/* Two lines at most; the full label is its title. */}
                     <span
                       title={link.label}
-                      className="line-clamp-2 break-words text-lg font-medium text-fg underline decoration-transparent underline-offset-4 transition-colors group-hover:text-link group-hover:decoration-current"
+                      className="line-clamp-2 break-words text-base font-medium leading-snug text-fg underline decoration-transparent underline-offset-4 transition-colors group-hover:text-link group-hover:decoration-current"
                     >
                       {link.label}
                     </span>
