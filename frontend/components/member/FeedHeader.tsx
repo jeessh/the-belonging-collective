@@ -118,7 +118,7 @@ export function CareSwitcher({
         } ${
           selected
             ? "border-primary-border bg-primary-soft"
-            : "border-line bg-surface hover:bg-surface-subtle"
+            : "border-line-card bg-surface hover:border-line hover:bg-surface-subtle"
         }`}
       >
         <span className="hidden text-fg-muted sm:inline">Saving for:</span>
