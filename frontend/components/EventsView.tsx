@@ -2201,7 +2201,7 @@ export function EventsView({
                             <div className="pointer-events-none">
                               <FeedCard
                                 preview
-                                moreLast={phone}
+                                moreLast={false}
                                 event={upNext}
                                 saved={saved.has(upNext.id)}
                                 recommended={recommendedKeys.has(programKey(upNext))}
@@ -2348,7 +2348,7 @@ export function EventsView({
                         } rounded-card`}
                       >
                         <FeedCard
-                          moreLast={phone}
+                          moreLast={false}
                           event={current}
                           saved={saved.has(current.id)}
                           recommended={recommendedKeys.has(programKey(current))}
