@@ -349,7 +349,8 @@ export const SavedSidebar = memo(
                     className={RAIL}
                   >
                     <Bookmark aria-hidden="true" className="size-6 fill-primary-strong text-primary-strong" />
-                    Events
+                    {/* "Saved": it opens All Saved Events. */}
+                    Saved
                   </Button>
                   {calendar}
                 </div>
