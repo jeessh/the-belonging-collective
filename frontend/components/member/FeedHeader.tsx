@@ -245,7 +245,7 @@ function AccountButton({
         />
         {/* The name, and under it who they are on the platform. */}
         <span className={`flex min-w-0 flex-col leading-tight ${compact ? "max-sm:sr-only" : ""}`}>
-          <span className={`truncate text-xl max-sm:text-base ${signedIn ? "text-fg" : "text-fg-muted"}`}>
+          <span className={`truncate text-xl max-sm:text-lg ${signedIn ? "text-fg" : "text-fg-muted"}`}>
             {name ?? "Not Logged In"}
           </span>
           {signedIn && role && (

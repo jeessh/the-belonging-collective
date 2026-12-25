@@ -104,9 +104,11 @@ can open.
 - `components/EventsView.tsx` (~900 lines) is the member feed and orchestrates
   every accessibility mode below. Its parts live in `components/member/`:
   `FeedHeader` (account + the Accessibility Tools menu), `SavedSidebar` (the
-  saved column — on a desktop the open panel while nothing is saved and the
-  rail once anything is, so a first save folds it; the rail on a tablet; a
-  bar under the feed on a phone. Open / Close is the member's choice until
+  saved column — **the slim rail by default on every screen** (it used to
+  open on a desktop while nothing was saved), its "Events" button now reads **Saved** (it opens All Saved Events),
+  showing three empty slots
+  while nothing is saved — 2px dashed edges reading "Saved Event 1 / 2 / 3"; a bar under the feed on a
+  phone. Open / Close is the member's choice until
   reload (`sidebarChoice` in EventsView), and the feed waits for the saved
   list before first paint so it never opens-then-folds. Rail and panel are
   one `motion.aside` whose width animates; saved items grow in and fold out
@@ -168,15 +170,16 @@ can open.
   "{Organization}'s Events" ("…’ Events" for a name ending in s), picked
   from the non-profits with events on offer ("All non-profits" first, each
   with its logo). It narrows the feed and the list (`inOrg` in EventsView,
-  applied to `chipEvents` and `feed`); a long name steps the heading down a
-  size, a short one never wraps (the heading row wraps instead, so
-  Accessibility Tools drops below). An organization's own page (`space`)
+  applied to `chipEvents` and `feed`); the heading is **always one line**: a long
+  name steps it down a size, then is cut off with "…" (the full name is the
+  button's title); the heading row wraps instead, so Accessibility Tools
+  drops below. An organization's own page (`space`)
   keeps "Discover Events". Previously:
 - **The feed's heading is "Discover Events"** (`h1`), with the counter
   under it as grey 20px subtext ("Event 3 of 47" in card view, hidden from
   screen readers there since the live region reads it; "47 Unique Events"
   in list view).
-- **The bar spans the whole width** (white, the grey line under it), over the saved panel and the events
+- **The bar spans the whole width** (white, a light 1px `line-card` line under it — softened from 2px `line`; on a phone a roomier 65px bar with 40px view buttons, 24px icons and 18px account text), over the saved panel and the events
   (in EventsView, before the panel / feed row): the account button
   (`FeedAccount` in `member/FeedHeader.tsx`) on the left, in line with the
   panel's "Saved Events" heading, and the Card View / List View toggle at
@@ -246,12 +249,14 @@ can open.
   `attend` / `unsave`, so for whoever "Saving for" names). Restricted to a
   member's actions: nothing edits; a special-access program not yet
   approved has no Save (its details offer Request access).
-  **List cards have no Save / Register button and no drag any more** — but
-  the feed's list view has a blue **bookmark icon** after Share and Print on
-  every card that isn't saved (`saveIcon` on `CaregiverFeed`, every screen
-  size; its name and tooltip say Register for an event that needs
-  registering, which asks first); a saved card shows only the red trash icon,
-  and the saved and shared pages have no Save. (The drag code remains, off:
+  **In the feed's list view each card's top right is a real main button
+  plus a ⋯ menu** (`saveIcon` on `CaregiverFeed`): **Save event** (primary),
+  **Register** for an event that needs it (asks first), or a disabled
+  **Event saved** once saved — all one width (176px from `sm`; full width on
+  a phone) — and `CardMenu` (⋯, tooltip "More options")
+  holding Share, Print and, when saved, Remove from saved (red) — the ⋯
+  sits to the left of the main button, which is at the very right. No drag.
+  The saved and shared pages keep their icon buttons and have no Save. (The drag code remains, off:
   no `dropTarget` is passed.) Previously: its cards dragged onto the saved panel too (from `sm`; a phone scrolls):
   framer `drag` held in place (zero `dragConstraints`, no elasticity — the
   card itself never moves, or it slid over the filter panel), the card
@@ -480,10 +485,19 @@ can open.
   nothing only where the count is withheld. Members and console say it
   the same way; nothing says "going" any more. There is no "See who
   else is going" sign-in nudge any more, and sign-out keeps the counts.
+- **Softer outlines (member app):** the saved panel's edge and dividers,
+  its mini cards, the feed card, the deck's layers and the list cards all
+  use a 1px `line-card` (#DCDCDC) outline — no 2px or `line` (#BABABA)
+  edges there; list cards darken to `line` on hover. Controls (buttons,
+  fields) keep their own edges.
 - **The `detail` layout (event dialog, event page, print) is two
-  columns from `sm`**: on the left the title, Posted by, the facts, then
-  the description, poster and links (`EventSummary body`); on the right
-  the picture with its tags over it (top left), then the event's
+  columns from `sm`**: **the picture column on the left** and the title,
+  Posted by, the facts, then the description and poster (`EventSummary
+  body`) **on the right** (`sm:flex-row-reverse` — the text stays first in
+  the DOM, so Tab and screen readers start at the title; the dialog passes
+  `insetForClose` so the title keeps clear of the ×). The links always sit
+  right under the picture — on a phone the picture column comes first. The picture column holds the picture with its tags over it (top left), **the
+  saved count right under the picture** (not with the facts), then the event's
   links — **plain rows** (label, site, external-link icon; one thin
   `line-card` divider; the label turns `link` blue on hover) — and the
   Accessibility chips (`EventSummary
@@ -579,9 +593,10 @@ can open.
   same-origin) shows as it is. Display only: the stored file and the
   share emails' server-made cards are untouched.
 - **Who posted it, under the title, everywhere members see an event**
-  (`EventSummary`'s heading; on the list cards, the card's **bottom row**, the card's full width (under the picture too):
-  the tags on the left — moved down from under the title — and Posted by
-  on the right, a row under the facts and the tools that wraps on a phone): `host/PostedBy` — the
+  (`EventSummary`'s heading; on the list cards, **right under the
+  title**, above the date and place — list cards have **no saved count** (it's in
+  the details dialog) and their **tags sit over the picture, top left**,
+  like the feed card's): `host/PostedBy` — the
   organization's logo and "Posted by {organization}", the console's own
   line; members never get the person (`created_by_name` is organizer-only).
 - **An event's description is 500 characters at most** for a new or
@@ -602,13 +617,14 @@ can open.
 - **Type and colour rules (member app):** tags and filter chips are
   sentence case, never uppercase (18px tags); tooltips 16px; nothing on the
   member side under 16px. One accent (the cyan `primary`), plus a semantic
-  set: green Free, blue Paid, neutral grey Registration required. In the event dialog / page, Google Calendar /
+  set: green Free (light green; a solid dark green version was tried and
+  reverted as too heavy), blue Paid, neutral grey Registration required. In the event dialog / page, Google Calendar /
   Share / Print are ghost buttons so See on Map (secondary) and Save /
   Register (primary) clearly lead.
-- **Tags beside the title: "Free" or "Paid", and "Registration required"**
-  (`eventTags` in `ui/Tag`; Free / Paid from the `price` dimension, so it
-  always agrees with the FREE filter; the `signup` kind — only when `requires_signup`; a drop-in
-  gets no tag; plus Special access and For you where they apply). Drop-in and
+- **Tags beside the title: just "Free" or "Paid"** — **no "Registration
+  required" pill any more** (the Register button says it; the Filter's
+  Registration Type still sorts by it) (`eventTags` in `ui/Tag`; Free / Paid from the `price` dimension, so it
+  always agrees with the FREE filter; plus Special access and For you where they apply). Drop-in and
   In-person / Virtual are no longer pills on any surface — the facts and
   filters still carry them. `EventSummary` draws the title and, **always on
   the line under it**, the tags — **always side by side in one row, never

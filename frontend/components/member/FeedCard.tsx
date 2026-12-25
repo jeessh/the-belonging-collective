@@ -52,7 +52,7 @@ export const FeedCard = memo(function FeedCard({
   onSignIn: () => void;
 }) {
   return (
-    <div data-tour={preview ? undefined : "card"} className="relative rounded-card border-2 border-line-card bg-surface p-4 max-sm:p-3 sm:p-6 lg:p-8 short:!p-6">
+    <div data-tour={preview ? undefined : "card"} className="relative rounded-card border border-line-card bg-surface p-4 max-sm:p-3 sm:p-6 lg:p-8 short:!p-6">
       <EventSummary
         event={event}
         layout="card"

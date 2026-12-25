@@ -472,7 +472,9 @@ export function EventsView({
       ),
     [savedEvents],
   );
-  const sidebarOpen = sidebarChoice ?? (wide && savedList.length === 0);
+  // The saved column starts as the slim rail on every screen; Open is the
+  // member's own choice (and holds until reload).
+  const sidebarOpen = sidebarChoice ?? false;
 
   // The feed the member browses: their explicit filters applied, then ordered
   // by how well each program matches them. Nothing is hidden by
@@ -1914,7 +1916,7 @@ export function EventsView({
       {/* The bar across the whole width, over the saved panel and the
           events: who you are on the left (in line with the panel's "Saved
           Events" heading), Accessibility Tools on the right. */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-line bg-surface px-4 py-3 max-sm:py-1 sm:gap-4 sm:px-6 lg:pr-9 short:!px-6">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line-card bg-surface px-4 py-3 max-sm:py-2.5 sm:gap-4 sm:px-6 lg:pr-9 short:!px-6">
         <div className="-ml-2 min-w-0">
           <FeedAccount
             name={name}
@@ -1942,7 +1944,9 @@ export function EventsView({
               // selected one cyan), icons only, 32px tall in all. Each
               // segment's touch area still reaches 46px: a pseudo-element
               // extends it 8px above and below.
-              className="max-sm:[&_svg]:!size-5 max-sm:[&>button]:relative max-sm:[&>button]:!min-h-[30px] max-sm:[&>button]:!py-0 max-sm:[&>button]:after:absolute max-sm:[&>button]:after:inset-x-0 max-sm:[&>button]:after:-inset-y-2"
+              // A phone's bar is a little roomier now (taller bar, 40px buttons,
+              // 24px icons), still icons only.
+              className="max-sm:[&_svg]:!size-6 max-sm:[&>button]:!min-h-10 max-sm:[&>button]:!py-0"
             />
           </div>
           )}
@@ -2049,7 +2053,7 @@ export function EventsView({
                     a screen reader skips the "Event n of m" line — the live
                     region already reads it per card, and a line that changes
                     on every arrow is noise. */}
-                <div className="flex min-w-0 flex-col gap-1 max-sm:gap-0">
+                <div className="flex min-w-0 max-w-full flex-col gap-1 max-sm:gap-0">
                   {/* The heading says whose events are showing — all of them
                       by default — and is the menu to pick one non-profit.
                       An organization's own page is that organization's. */}
@@ -2185,7 +2189,7 @@ export function EventsView({
                           // a card picked up (or turning) shows what's under
                           // it. Look only: inert, nothing in it can be pressed.
                           className={`absolute inset-0 overflow-hidden rounded-card bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.06)] ${
-                            n === 1 && upNext ? "" : "border-2 border-line-card"
+                            n === 1 && upNext ? "" : "border border-line-card"
                           }`}
                           ref={(el: HTMLDivElement | null) => {
                             // React 18 drops an `inert` prop; set it here so
@@ -2197,7 +2201,7 @@ export function EventsView({
                             <div className="pointer-events-none">
                               <FeedCard
                                 preview
-                                moreLast={phone}
+                                moreLast={false}
                                 event={upNext}
                                 saved={saved.has(upNext.id)}
                                 recommended={recommendedKeys.has(programKey(upNext))}
@@ -2344,7 +2348,7 @@ export function EventsView({
                         } rounded-card`}
                       >
                         <FeedCard
-                          moreLast={phone}
+                          moreLast={false}
                           event={current}
                           saved={saved.has(current.id)}
                           recommended={recommendedKeys.has(programKey(current))}

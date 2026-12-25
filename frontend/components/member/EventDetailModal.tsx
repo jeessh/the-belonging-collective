@@ -109,6 +109,9 @@ export function EventDetailModal({
           titleAs="h2"
           titleId={TITLE_ID}
           going={<GoingCount capacity={event.capacity} count={event.saved_count} onSignIn={onSignIn} iconClassName="size-7" />}
+          // The × sits top right, over the title's column now: keep the
+          // title clear of it.
+          insetForClose
           stickyActions
           tools={
             <EventTools

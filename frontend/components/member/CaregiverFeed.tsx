@@ -14,7 +14,10 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
   Bookmark,
+  BookmarkCheck,
   CalendarDays,
+  ClipboardPen,
+  MoreHorizontal,
   ChevronDown,
   MapPin,
   Printer,
@@ -372,10 +375,19 @@ function MemberEventCard({
         }, 0);
       }}
       data-tour="card"
-      className={`relative grid ${draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-4 rounded-card border border-line bg-surface p-4 transition-[border-color,box-shadow,background-color] hover:border-fg-icon-muted hover:bg-surface-subtle/40 hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] focus-within:border-fg-icon-muted sm:grid-cols-[180px_minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5`}
+      className={`relative grid ${draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-4 rounded-card border border-line-card bg-surface p-4 transition-[border-color,box-shadow,background-color] hover:border-line hover:bg-surface-subtle/40 hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] focus-within:border-fg-icon-muted sm:grid-cols-[180px_minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5`}
     >
       <div className="relative col-span-2 aspect-[2/1] w-full self-start overflow-hidden rounded-control bg-surface-subtle sm:col-span-1 sm:aspect-square sm:w-[180px]">
         <EventImg event={event} className="absolute inset-0 h-full w-full object-cover" />
+        {/* The tags over the picture, top left, as on the feed card and the
+            event's details (a soft shadow lifts them off any photo). */}
+        <div className="absolute left-2 right-2 top-2 flex flex-wrap items-start gap-1.5">
+          <EventTags
+            event={event}
+            saved={saved && savedTag}
+            className="shadow-[0_1px_4px_rgba(0,0,0,0.18)]"
+          />
+        </div>
       </div>
 
       <div className="col-span-2 flex min-w-0 flex-col gap-3 sm:col-span-1">
@@ -392,6 +404,13 @@ function MemberEventCard({
             {event.title}
           </button>
         </h3>
+        {/* Who posted it, right under the title (the saved count isn't on
+            the card — it's in the details). */}
+        {event.host_name && (
+          <p className="-mt-1 text-base text-fg-muted">
+            <PostedBy event={event} />
+          </p>
+        )}
 
         <div className="flex flex-col gap-2 text-lg text-fg">
           <p className="flex items-start gap-3">
@@ -406,7 +425,6 @@ function MemberEventCard({
             <MapPin aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-fg-muted max-sm:size-7" />
             {placeLabel(event)}
           </p>
-          <GoingCount capacity={event.capacity} count={event.saved_count} />
         </div>
       </div>
 
@@ -414,8 +432,49 @@ function MemberEventCard({
         onPointerDownCapture={(e) => e.stopPropagation()}
         className="relative z-10 col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-between"
       >
-        {/* Share and Google Calendar as icons, each saying what it does in
-            a tooltip, then Save. */}
+        {saveIcon ? (
+          // The feed's list view: the main action as a real button (Save
+          // event / Register, or a disabled "Event saved"), and everything
+          // else — Share, Print, un-save — in a ⋯ menu beside it.
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            {/* ⋯ first, the main button at the very right. */}
+            <CardMenu
+              title={event.title}
+              onShare={() => setSharing(true)}
+              onPrint={() => setPrinting(true)}
+              onUnsave={saved ? onUnsave : undefined}
+            />
+            {canSave &&
+              (saved ? (
+                <Button size="md" disabled trailingIcon={<BookmarkCheck />} className="max-sm:flex-1 sm:w-44">
+                  Event saved
+                </Button>
+              ) : event.requires_signup ? (
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={onRegister}
+                  trailingIcon={<ClipboardPen />}
+                  aria-label={`Register for ${event.title}`}
+                  className="max-sm:flex-1 sm:w-44"
+                >
+                  Register
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={onSave}
+                  trailingIcon={<Bookmark />}
+                  aria-label={`Save ${event.title}`}
+                  className="max-sm:flex-1 sm:w-44"
+                >
+                  Save event
+                </Button>
+              ))}
+
+          </div>
+        ) : (
         <div className="flex items-center gap-2 max-sm:order-2">
           <Tooltip text="Share by email or link" align="end">
             {(tip) => (
@@ -484,20 +543,6 @@ function MemberEventCard({
             </Tooltip>
           )}
         </div>
-        {/* No Save here: an event is saved from its details (click the
-            card). Saved, the trash icon above un-saves it. */}
-      </div>
-      {/* The card's bottom row, the card's full width (under the picture
-          too): the tags (always side by side; a narrow screen scrolls them)
-          on the left, who posted it on the right. */}
-      <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:col-span-3">
-        <div className="no-scrollbar -my-1 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto py-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
-          <EventTags event={event} saved={saved && savedTag} />
-        </div>
-        {event.host_name && (
-          <p className="text-base text-fg-muted">
-            <PostedBy event={event} />
-          </p>
         )}
       </div>
 
@@ -548,5 +593,88 @@ function MemberEventCard({
         </PrintPreview>
       )}
     </motion.article>
+  );
+}
+
+/** The list card's ⋯ menu: Share, Print and, once saved, Remove from saved. */
+function CardMenu({
+  title,
+  onShare,
+  onPrint,
+  onUnsave,
+}: {
+  title: string;
+  onShare: () => void;
+  onPrint: () => void;
+  onUnsave?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const pick = (fn: () => void) => () => {
+    setOpen(false);
+    fn();
+  };
+  const item =
+    "flex min-h-12 w-full items-center gap-3 px-4 text-left text-lg transition-colors hover:bg-surface-subtle focus-visible:bg-surface-subtle focus-visible:outline-none";
+  return (
+    <div ref={wrap} className="relative">
+      <Tooltip text="More options" align="end">
+        {(tip) => (
+          <button
+            ref={button}
+            type="button"
+            aria-label={`More options for ${title}`}
+            aria-describedby={tip}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="grid size-11 place-items-center rounded-control border border-line bg-surface text-fg-icon transition-colors hover:bg-surface-subtle"
+          >
+            <MoreHorizontal aria-hidden="true" className="size-6" />
+          </button>
+        )}
+      </Tooltip>
+      {open && (
+        <div
+          role="menu"
+          aria-label={`Options for ${title}`}
+          className="absolute right-0 top-full z-30 mt-2 w-max min-w-[13rem] rounded-card border border-line bg-surface py-2 shadow-lift"
+        >
+          <button type="button" role="menuitem" autoFocus onClick={pick(onShare)} className={`${item} text-fg`}>
+            <Send aria-hidden="true" className="size-5 text-fg-icon" />
+            Share
+          </button>
+          <button type="button" role="menuitem" onClick={pick(onPrint)} className={`${item} text-fg`}>
+            <Printer aria-hidden="true" className="size-5 text-fg-icon" />
+            Print
+          </button>
+          {onUnsave && (
+            <button type="button" role="menuitem" onClick={pick(onUnsave)} className={`${item} text-danger-fg`}>
+              <Trash2 aria-hidden="true" className="size-5" />
+              Remove from saved
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

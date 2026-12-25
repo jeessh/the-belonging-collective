@@ -121,7 +121,7 @@ export const SavedSidebar = memo(
         <aside
           aria-label="Saved events"
           data-tour="saved"
-          className="flex shrink-0 items-center gap-3 border-t border-line bg-surface px-4 py-2"
+          className="flex shrink-0 items-center gap-3 border-t border-line-card bg-surface px-4 py-2"
         >
           <div
             ref={attachDrop}
@@ -212,7 +212,7 @@ export const SavedSidebar = memo(
         transition={ease}
         // One 2px grey edge on the right, open or folded; the top bar's
         // bottom line is the same grey.
-        className="relative shrink-0 overflow-hidden border-r-2 border-line bg-surface"
+        className="relative shrink-0 overflow-hidden border-r border-line-card bg-surface"
       >
         <AnimatePresence initial={false}>
           <motion.div
@@ -329,15 +329,28 @@ export const SavedSidebar = memo(
                       <Thumb event={ev} onOpen={onOpenEvent} layout="rail" />
                     )}
                   />
+                  {/* Nothing saved yet: three empty slots, so the rail
+                      reads as the place saved events go (decorative). */}
+                  {events.length === 0 &&
+                    [0, 1, 2].map((n) => (
+                      <span
+                        key={n}
+                        aria-hidden="true"
+                        className="grid aspect-square w-full shrink-0 place-items-center rounded-control border-2 border-dashed border-line px-1 text-center text-base leading-tight text-fg-muted"
+                      >
+                        Saved Event {n + 1}
+                      </span>
+                    ))}
                 </div>
-                <div className="flex flex-col gap-3 border-t border-line p-3">
+                <div className="flex flex-col gap-3 border-t border-line-card p-3">
                   <Button
                     variant="secondary"
                     onClick={onOpenSaved}
                     className={RAIL}
                   >
                     <Bookmark aria-hidden="true" className="size-6 fill-primary-strong text-primary-strong" />
-                    Events
+                    {/* "Saved": it opens All Saved Events. */}
+                    Saved
                   </Button>
                   {calendar}
                 </div>
@@ -740,7 +753,7 @@ function UnsaveConfirm({
 
 /** The mini card's frame: white, the feed card's border, a little padding. */
 export const MINI_CARD =
-  "flex flex-col gap-2 rounded-card border-2 border-line-card bg-surface p-2 text-left";
+  "flex flex-col gap-2 rounded-card border border-line-card bg-surface p-2 text-left";
 
 /** What a mini card shows: the picture and the title. Shared with the
     feed card's drag, which turns into one on its way to the board. */

@@ -127,7 +127,7 @@ function DragDemo({ path }: { path: DragPath }) {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
       {/* The mini card, held just under the cursor's fingers. */}
       <motion.div
-        className="absolute left-0 top-0 flex w-[150px] flex-col gap-2 rounded-card border-2 border-line-card bg-surface p-2 shadow-lift"
+        className="absolute left-0 top-0 flex w-[150px] flex-col gap-2 rounded-card border border-line-card bg-surface p-2 shadow-lift"
         style={{ translateX: "-50%", translateY: "-30%" }}
         animate={{
           x: xs,

@@ -218,7 +218,7 @@ export function EventSummary({
       {/* In a dialog, the title row keeps clear of the × in its corner. */}
       <div
         className={`flex flex-col items-start gap-2 ${
-          headingInset && !detail ? "pr-12 sm:pr-14" : ""
+          headingInset ? "pr-12 sm:pr-14" : ""
         }`}
       >
         {title}
@@ -291,7 +291,8 @@ export function EventSummary({
       </div>
       {/* Only three facts on any summary: when, where and the saved
           count. Cost and registration are the tags beside the title. */}
-      {going && <div className={meta}>{going}</div>}
+      {/* The details put the count under the picture instead (below). */}
+      {going && !detail && <div className={meta}>{going}</div>}
     </div>
   );
 
@@ -328,10 +329,13 @@ export function EventSummary({
           className={`flex flex-col ${
             feed
               ? "sm:flex-row gap-4 sm:gap-6"
-              : // The details (dialog, event page, print): text and the
-                // facts on the left, the picture on the right. A phone
-                // still stacks the picture on top.
-                "sm:flex-row gap-6"
+              : detail
+                ? // The details (dialog, event page, print): the picture on
+                  // the left, the text and facts on the right. The text stays
+                  // first in the DOM (Tab and screen readers start with the
+                  // title); a phone stacks the picture on top.
+                  "sm:flex-row-reverse gap-6"
+                : "sm:flex-row gap-6"
           }`}
         >
           {detail ? (
@@ -349,10 +353,9 @@ export function EventSummary({
               detail
                 ? // In a dialog the × sits in the top right corner, now over
                   // the picture: start the picture below it.
-                  // On a phone it comes first (above the text); from `sm`
-                  // it is the right column. The text comes first in the DOM,
-                  // so Tab goes title → address → description → links.
-                  `w-full max-sm:order-first sm:w-[30%] ${headingInset ? "sm:mt-12" : ""}`
+                  // From `sm` the left column; on a phone it comes first. The
+                  // links always sit right under the picture.
+                  "w-full max-sm:order-first sm:w-[30%]"
                 : "contents"
             }`}
           >
@@ -374,6 +377,9 @@ export function EventSummary({
                 </div>
               )}
             </div>
+            {/* The details: the saved count right under the picture, then
+                the links. */}
+            {detail && going && <div className="text-lg leading-[1.4]">{going}</div>}
             {detail && side}
           </div>
             </>
