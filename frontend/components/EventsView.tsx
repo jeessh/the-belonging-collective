@@ -2049,7 +2049,7 @@ export function EventsView({
                     a screen reader skips the "Event n of m" line — the live
                     region already reads it per card, and a line that changes
                     on every arrow is noise. */}
-                <div className="flex min-w-0 flex-col gap-1 max-sm:gap-0">
+                <div className="flex min-w-0 max-w-full flex-col gap-1 max-sm:gap-0">
                   {/* The heading says whose events are showing — all of them
                       by default — and is the menu to pick one non-profit.
                       An organization's own page is that organization's. */}

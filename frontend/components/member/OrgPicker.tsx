@@ -60,7 +60,7 @@ export function OrgPicker({
     "flex min-h-12 w-full items-center gap-3 px-4 text-left text-lg text-fg transition-colors hover:bg-surface-subtle focus-visible:bg-surface-subtle focus-visible:outline-none";
 
   return (
-    <div ref={wrapRef} className="relative min-w-0">
+    <div ref={wrapRef} className="relative min-w-0 max-w-full">
       <h1
         className={`${headingClassName} ${
           long
@@ -75,11 +75,13 @@ export function OrgPicker({
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`${label}. Choose which non-profit's events to show`}
-          className="-mx-2 inline-flex max-w-full items-center gap-2 rounded-control px-2 text-left transition-colors hover:bg-surface-subtle"
+          title={label}
+          className="-mx-2 flex max-w-full items-center gap-2 rounded-control px-2 text-left transition-colors hover:bg-surface-subtle"
         >
-          {/* Its own width, never squeezed into a narrow column: a short
-              label stays on one line; a long name may wrap. */}
-          <span className={long ? "min-w-0 break-words" : "whitespace-nowrap"}>{label}</span>
+          {/* Always one line: a long name first steps the text down a size,
+              then is cut off with "…" (the full name is the button's title
+              and its accessible name). */}
+          <span className="min-w-0 truncate">{label}</span>
           <ChevronDown aria-hidden="true" className="size-7 shrink-0 text-fg-icon" />
         </button>
       </h1>

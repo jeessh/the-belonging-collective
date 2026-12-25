@@ -168,9 +168,10 @@ can open.
   "{Organization}'s Events" ("…’ Events" for a name ending in s), picked
   from the non-profits with events on offer ("All non-profits" first, each
   with its logo). It narrows the feed and the list (`inOrg` in EventsView,
-  applied to `chipEvents` and `feed`); a long name steps the heading down a
-  size, a short one never wraps (the heading row wraps instead, so
-  Accessibility Tools drops below). An organization's own page (`space`)
+  applied to `chipEvents` and `feed`); the heading is **always one line**: a long
+  name steps it down a size, then is cut off with "…" (the full name is the
+  button's title); the heading row wraps instead, so Accessibility Tools
+  drops below. An organization's own page (`space`)
   keeps "Discover Events". Previously:
 - **The feed's heading is "Discover Events"** (`h1`), with the counter
   under it as grey 20px subtext ("Event 3 of 47" in card view, hidden from
