@@ -336,8 +336,10 @@ export const SavedSidebar = memo(
                       <span
                         key={n}
                         aria-hidden="true"
-                        className="aspect-square w-full shrink-0 rounded-control border border-dashed border-line bg-surface-subtle/60"
-                      />
+                        className="grid aspect-square w-full shrink-0 place-items-center rounded-control border-2 border-dashed border-line px-1 text-center text-base leading-tight text-fg-muted"
+                      >
+                        Saved Event {n + 1}
+                      </span>
                     ))}
                 </div>
                 <div className="flex flex-col gap-3 border-t border-line-card p-3">
