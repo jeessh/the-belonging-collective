@@ -218,7 +218,7 @@ export function EventSummary({
       {/* In a dialog, the title row keeps clear of the × in its corner. */}
       <div
         className={`flex flex-col items-start gap-2 ${
-          headingInset && !detail ? "pr-12 sm:pr-14" : ""
+          headingInset ? "pr-12 sm:pr-14" : ""
         }`}
       >
         {title}
@@ -328,10 +328,13 @@ export function EventSummary({
           className={`flex flex-col ${
             feed
               ? "sm:flex-row gap-4 sm:gap-6"
-              : // The details (dialog, event page, print): text and the
-                // facts on the left, the picture on the right. A phone
-                // still stacks the picture on top.
-                "sm:flex-row gap-6"
+              : detail
+                ? // The details (dialog, event page, print): the picture on
+                  // the left, the text and facts on the right. The text stays
+                  // first in the DOM (Tab and screen readers start with the
+                  // title); a phone stacks the picture on top.
+                  "sm:flex-row-reverse gap-6"
+                : "sm:flex-row gap-6"
           }`}
         >
           {detail ? (
@@ -349,10 +352,10 @@ export function EventSummary({
               detail
                 ? // In a dialog the × sits in the top right corner, now over
                   // the picture: start the picture below it.
-                  // On a phone it comes first (above the text); from `sm`
-                  // it is the right column. The text comes first in the DOM,
-                  // so Tab goes title → address → description → links.
-                  `w-full max-sm:order-first sm:w-[30%] ${headingInset ? "sm:mt-12" : ""}`
+                  // From `sm` the left column. On a phone the column dissolves
+                  // (`contents`): the picture goes first, above the text, and
+                  // the links / accessibility after it, at the end.
+                  "w-full max-sm:contents sm:w-[30%]"
                 : "contents"
             }`}
           >
@@ -363,7 +366,7 @@ export function EventSummary({
                 // (On a phone the picture keeps 88px so its two tags, stacked,
                 // are not cut off.)
                 feed ? "aspect-[7/2] max-sm:min-h-[88px]" : "aspect-[2/1]"
-              } ${detail ? "sm:aspect-square" : "sm:aspect-[324/292] sm:w-[43%]"}`}
+              } ${detail ? "max-sm:order-first sm:aspect-square" : "sm:aspect-[324/292] sm:w-[43%]"}`}
             >
               {img}
               {/* The feed card's and the details' tags hover over the
@@ -374,7 +377,7 @@ export function EventSummary({
                 </div>
               )}
             </div>
-            {detail && side}
+            {detail && side && <div className="max-sm:order-last">{side}</div>}
           </div>
             </>
           ) : (

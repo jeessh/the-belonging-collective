@@ -488,9 +488,13 @@ can open.
   edges there; list cards darken to `line` on hover. Controls (buttons,
   fields) keep their own edges.
 - **The `detail` layout (event dialog, event page, print) is two
-  columns from `sm`**: on the left the title, Posted by, the facts, then
-  the description, poster and links (`EventSummary body`); on the right
-  the picture with its tags over it (top left), then the event's
+  columns from `sm`**: **the picture column on the left** and the title,
+  Posted by, the facts, then the description and poster (`EventSummary
+  body`) **on the right** (`sm:flex-row-reverse` — the text stays first in
+  the DOM, so Tab and screen readers start at the title; the dialog passes
+  `insetForClose` so the title keeps clear of the ×). On a phone the
+  picture column dissolves (`max-sm:contents`): picture, then the text,
+  then the links. The picture column holds the picture with its tags over it (top left), then the event's
   links — **plain rows** (label, site, external-link icon; one thin
   `line-card` divider; the label turns `link` blue on hover) — and the
   Accessibility chips (`EventSummary
