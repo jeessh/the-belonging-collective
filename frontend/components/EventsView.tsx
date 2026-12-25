@@ -472,7 +472,9 @@ export function EventsView({
       ),
     [savedEvents],
   );
-  const sidebarOpen = sidebarChoice ?? (wide && savedList.length === 0);
+  // The saved column starts as the slim rail on every screen; Open is the
+  // member's own choice (and holds until reload).
+  const sidebarOpen = sidebarChoice ?? false;
 
   // The feed the member browses: their explicit filters applied, then ordered
   // by how well each program matches them. Nothing is hidden by

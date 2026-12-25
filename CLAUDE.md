@@ -104,9 +104,9 @@ can open.
 - `components/EventsView.tsx` (~900 lines) is the member feed and orchestrates
   every accessibility mode below. Its parts live in `components/member/`:
   `FeedHeader` (account + the Accessibility Tools menu), `SavedSidebar` (the
-  saved column — on a desktop the open panel while nothing is saved and the
-  rail once anything is, so a first save folds it; the rail on a tablet; a
-  bar under the feed on a phone. Open / Close is the member's choice until
+  saved column — **the slim rail by default on every screen** (it used to
+  open on a desktop while nothing was saved); a bar under the feed on a
+  phone. Open / Close is the member's choice until
   reload (`sidebarChoice` in EventsView), and the feed waits for the saved
   list before first paint so it never opens-then-folds. Rail and panel are
   one `motion.aside` whose width animates; saved items grow in and fold out
