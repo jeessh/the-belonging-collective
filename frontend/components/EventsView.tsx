@@ -2010,6 +2010,7 @@ export function EventsView({
           {detailFor && EVENT_AS_PAGE && (
             <EventDetailModal
               asPage
+              me={me}
               // The live copy, so joining the waitlist shows at once.
               event={events.find((e) => e.id === detailFor.id) ?? detailFor}
               saved={saved.has(detailFor.id)}
