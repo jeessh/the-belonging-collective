@@ -157,11 +157,13 @@ export function EventDetails({
           {/* The main button fills the column (Un-Save beside it once saved). */}
           <div className="flex flex-col gap-4 max-sm:hidden sm:flex-row sm:items-center">
             {actions && (
-              <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row [&>*]:flex-1">{actions}</div>
+              // The box's own text size (18px, as its label) on the button.
+              <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row [&>*]:flex-1 [&_button]:!text-lg [&_button_svg]:!size-5">{actions}</div>
             )}
             {start && <div className="max-sm:hidden">{start}</div>}
           </div>
-          {going && <div className="text-lg leading-[1.4]">{going}</div>}
+          {/* The label's 16px line, with a 20px icon. */}
+          {going && <div className="text-base leading-[1.4] [&_svg]:!size-5">{going}</div>}
         </div>
       )}
       {(event.description || event.notes) && (
