@@ -100,6 +100,7 @@ export function EventDetailModal({
               event={event}
               printLeads={readOnly}
               printOnPhone={!asPage}
+              outlined={asPage}
               onShare={() => setView("share")}
             />
           }

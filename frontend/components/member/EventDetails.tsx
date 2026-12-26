@@ -146,11 +146,11 @@ export function EventDetails({
           <div className="mt-4 flex flex-col gap-8">
       {actionsInHeader && (actions || tools) && (
         // On a phone the buttons stay pinned along the bottom instead (below).
-        <div className="flex flex-col gap-3 max-sm:hidden sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex flex-col gap-4 border-b border-line-card pb-8 max-sm:hidden sm:flex-row sm:flex-wrap sm:items-center">
           {actions && (
             <div className="flex flex-col gap-4 sm:flex-row [&>*]:max-sm:flex-1">{actions}</div>
           )}
-          {tools && <div className="flex items-center gap-1 max-sm:w-full">{tools}</div>}
+          {tools && <div className="flex items-center gap-4 max-sm:w-full">{tools}</div>}
           {start && <div className="max-sm:hidden">{start}</div>}
         </div>
       )}
