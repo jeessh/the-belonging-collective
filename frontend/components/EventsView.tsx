@@ -87,6 +87,10 @@ import { useReturnPrompt } from "@/lib/useReturnPrompt";
 import { OrgPicker, type OrgOption } from "@/components/member/OrgPicker";
 import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
 
+/** Experiment: an event's details open as a page over the feed column,
+    not a dialog. */
+const EVENT_AS_PAGE = true;
+
 /* The top card's shadow lives on its turn wrapper (not on FeedCard), so a
    turn can deepen it as the card lifts and let it fade as the card goes back
    into the deck. Same layer count in each, so they animate between. */
@@ -2002,6 +2006,24 @@ export function EventsView({
             onUnsave={(ev) => void unsave(ev)}
           />
 
+          {/* Experiment: the event as a page over this column. */}
+          {detailFor && EVENT_AS_PAGE && (
+            <EventDetailModal
+              asPage
+              // The live copy, so joining the waitlist shows at once.
+              event={events.find((e) => e.id === detailFor.id) ?? detailFor}
+              saved={saved.has(detailFor.id)}
+              onClose={closeDetail}
+              onSave={(ev) => void attend(ev)}
+              onUnsave={(ev) => void unsave(ev)}
+              onRegister={setRegisterFor}
+              onJoinWaitlist={(ev) => void attend(ev)}
+              onLeaveWaitlist={(ev) => void leaveWaitlist(ev)}
+              onRequestAccess={requestAccessFor}
+              onSignIn={() => toSignIn()}
+            />
+          )}
+
           <div
             // Card view gets the 48px cursor (globals.css `.big-cursor`).
             className={`flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] max-sm:[scrollbar-gutter:auto] p-4 max-sm:pb-24 max-sm:pt-2.5 sm:gap-10 sm:p-6 lg:gap-12 lg:px-16 lg:py-9 xl:px-24 short:!gap-10 short:!py-6 [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-[1200px] ${
@@ -2464,7 +2486,7 @@ export function EventsView({
         )}
       </div>
 
-      {detailFor && (
+      {detailFor && !EVENT_AS_PAGE && (
         <EventDetailModal
           // The live copy, so joining the waitlist shows at once.
           event={events.find((e) => e.id === detailFor.id) ?? detailFor}

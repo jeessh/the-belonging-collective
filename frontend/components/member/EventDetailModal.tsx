@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Bookmark, BookmarkCheck, ClipboardPen, Trash2 } from "lucide-react";
 import type { Event } from "@/lib/api";
 import { Modal } from "@/components/Modal";
@@ -9,7 +9,8 @@ import { GoingCount } from "@/components/ui/GoingCount";
 import { EventDetails } from "@/components/member/EventDetails";
 import { WaitlistAction, waitlistState } from "@/components/member/WaitlistAction";
 import { EventTools } from "@/components/member/EventTools";
-import { SharePanel } from "@/components/member/ShareModal";
+import { ShareModal, SharePanel } from "@/components/member/ShareModal";
+import { BackButton } from "@/components/ui/BackButton";
 import { publicEventUrl } from "@/lib/share";
 import { AccessAction, accessStateOf } from "@/components/member/AccessAction";
 
@@ -32,7 +33,11 @@ export function EventDetailModal({
   onRequestAccess,
   onSignIn,
   readOnly = false,
+  asPage = false,
 }: {
+  /** Experiment: a full page over the feed column (Back to events above the
+      title) instead of a dialog. */
+  asPage?: boolean;
   /** A shared list's dialog: nothing to save, only Print (primary) and
       Share at the bottom right. */
   readOnly?: boolean;
@@ -78,43 +83,16 @@ export function EventDetailModal({
   }, [view]);
   const savedHere = !readOnly && saved && canSave && !waitlistState(event);
 
-  return (
-    // Lifts the fixed Modal above the feed chrome, which sits at z-50.
-    <div className="relative z-[60]">
-      <Modal
-        title={null}
-        labelId={TITLE_ID}
-        size={view === "share" ? "form" : "lg"}
-        snug={view === "details"}
-        onClose={close}
-        // The × floats on a white tile over the picture's corner, so the
-        // two columns keep their spacing.
-        closeTile={view === "details"}
-        // Always the same height; longer details scroll inside it.
-        fixedHeight={view === "details"}
-      >
-        {view === "share" ? (
-          <SharePanel
-            title="Share this event?"
-            titleId={TITLE_ID}
-            eventIds={[event.id]}
-            link={{ getUrl: async () => publicEventUrl(event.id) }}
-            onBack={() => {
-              backFromShare.current = true;
-              setView("details");
-            }}
-            onDone={close}
-          />
-        ) : (
+  const details = (
         <EventDetails
           event={event}
-          titleAs="h2"
+          titleAs={asPage ? "h1" : "h2"}
           titleId={TITLE_ID}
           going={<GoingCount capacity={event.capacity} count={event.saved_count} onSignIn={onSignIn} iconClassName="size-7" />}
           // The × sits top right, over the title's column now: keep the
           // title clear of it.
-          insetForClose
-          stickyActions
+          insetForClose={!asPage}
+          stickyActions={!asPage}
           tools={
             <EventTools
               event={event}
@@ -205,8 +183,95 @@ export function EventDetailModal({
             </>
           )}
         />
+  );
+
+  if (asPage) return <EventPage event={event} onBack={close} details={details} share={view === "share"} onShareClose={() => setView("details")} />;
+
+  return (
+    // Lifts the fixed Modal above the feed chrome, which sits at z-50.
+    <div className="relative z-[60]">
+      <Modal
+        title={null}
+        labelId={TITLE_ID}
+        size={view === "share" ? "form" : "lg"}
+        snug={view === "details"}
+        onClose={close}
+        // The × floats on a white tile over the picture's corner, so the
+        // two columns keep their spacing.
+        closeTile={view === "details"}
+        // Always the same height; longer details scroll inside it.
+        fixedHeight={view === "details"}
+      >
+        {view === "share" ? (
+          <SharePanel
+            title="Share this event?"
+            titleId={TITLE_ID}
+            eventIds={[event.id]}
+            link={{ getUrl: async () => publicEventUrl(event.id) }}
+            onBack={() => {
+              backFromShare.current = true;
+              setView("details");
+            }}
+            onDone={close}
+          />
+        ) : (
+          details
         )}
       </Modal>
+    </div>
+  );
+}
+
+/**
+ * The page version: over the feed column (the top bar and the saved panel
+ * stay), scrolling on its own, with "← Back to events" above the title and
+ * the buttons pinned along the bottom. Share opens the share sheet over it.
+ */
+function EventPage({
+  event,
+  details,
+  onBack,
+  share,
+  onShareClose,
+}: {
+  event: Event;
+  details: ReactNode;
+  onBack: () => void;
+  share: boolean;
+  onShareClose: () => void;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  // A new event starts at the top, with focus on the way back.
+  useEffect(() => {
+    root.current?.scrollTo({ top: 0 });
+    root.current?.querySelector<HTMLElement>(".back-button")?.focus();
+  }, [event.id]);
+  return (
+    <div
+      ref={root}
+      role="region"
+      aria-labelledby={TITLE_ID}
+      className="absolute inset-0 z-30 flex flex-col overflow-y-auto bg-surface"
+    >
+      <div
+        className={
+          // The feed's own margins and width, so the page lines up with it.
+          "mx-auto flex w-full max-w-[calc(1012px+12rem)] flex-1 flex-col gap-6 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-16 lg:pt-9 xl:px-24 " +
+          // The button row rides the bottom of the page while it scrolls.
+          "[&_.modal-footer]:sticky [&_.modal-footer]:bottom-0 [&_.modal-footer]:z-10 [&_.modal-footer]:border-t [&_.modal-footer]:border-line-card [&_.modal-footer]:bg-surface [&_.modal-footer]:py-4"
+        }
+      >
+        <BackButton label="Back to events" onClick={onBack} />
+        {details}
+      </div>
+      {share && (
+        <ShareModal
+          title="Share this event?"
+          eventIds={[event.id]}
+          link={{ getUrl: async () => publicEventUrl(event.id) }}
+          onClose={onShareClose}
+        />
+      )}
     </div>
   );
 }
