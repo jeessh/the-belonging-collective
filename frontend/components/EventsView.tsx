@@ -2469,7 +2469,8 @@ export function EventsView({
         {/* On a phone the saved bar is a pinned bottom bar: the bookmark
             button (count on its corner, and the fly-to-save target) and, in
             card view, the ↑ / ↓ arrows. */}
-        {phone && view !== "saved" && (
+        {/* (Not over the event page, whose buttons are pinned there.) */}
+        {phone && view !== "saved" && !(EVENT_AS_PAGE && detailFor) && (
           <SavedFab
             ref={dropRef}
             count={savedList.length}

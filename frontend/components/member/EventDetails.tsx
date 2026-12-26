@@ -95,7 +95,7 @@ export function EventDetails({
   /** The picture column on the right (the event as a page). */
   pictureRight?: boolean;
   /** The buttons under the facts (title, date, place) instead of along the
-      bottom (the event as a page): the main button first, then Share and
+      bottom (the event as a page; a phone keeps them pinned at the bottom): the main button first, then Share and
       Print, then Un-Save. */
   actionsInHeader?: boolean;
 }) {
@@ -145,7 +145,8 @@ export function EventDetails({
           // picture, rather than under the whole row.
           <div className="mt-4 flex flex-col gap-8">
       {actionsInHeader && (actions || tools) && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        // On a phone the buttons stay pinned along the bottom instead (below).
+        <div className="flex flex-col gap-3 max-sm:hidden sm:flex-row sm:flex-wrap sm:items-center">
           {actions && (
             <div className="flex flex-col gap-4 sm:flex-row [&>*]:max-sm:flex-1">{actions}</div>
           )}
@@ -251,10 +252,14 @@ export function EventDetails({
         }
       />
 
-      {!actionsInHeader && (actions || tools) && (
+      {(actions || tools) && (
         <div
           className={`flex flex-col gap-2 ${
-            stickyActions
+            actionsInHeader
+              ? // The page: under the facts from `sm` (above); on a phone
+                // pinned to the bottom of the screen, on white with a line.
+                "sticky bottom-0 z-10 -mx-4 mt-auto border-t border-line-card bg-surface px-4 py-4 sm:hidden"
+              : stickyActions
               ? // Out to the panel's sides (16 / 32px), on white with a line
                 // above, stuck to the very bottom: the panel has no bottom
                 // padding of its own (sticky stops above padding, and the
@@ -267,7 +272,12 @@ export function EventDetails({
               with the text above), Save / Register at the bottom right.
               Saved (`toolsFill`): Un-Save on the left, Print and Share at
               the right. */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div
+            className={`flex gap-4 sm:flex-row sm:items-center ${
+              // The page's phone bar: Share and the main button side by side.
+              actionsInHeader ? "flex-row [&>*]:flex-1" : "flex-col"
+            }`}
+          >
             {/* In the DOM as on screen, so Tab follows the row: `start`
                 (Un-Save, alone at the left, from `sm`), then Share and Print
                 beside the main button at the right. */}

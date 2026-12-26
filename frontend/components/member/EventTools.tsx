@@ -18,7 +18,11 @@ export function EventTools({
   printLeads = false,
   before,
   onShare,
+  printOnPhone = true,
 }: {
+  /** False: no Print on a phone (the event page's bottom bar is Share and
+      the main button). */
+  printOnPhone?: boolean;
   /** Share handled by the caller (the event dialog swaps to its share
       view) instead of opening the sheet over it. */
   onShare?: () => void;
@@ -61,7 +65,7 @@ export function EventTools({
           variant={printLeads ? "primary" : lead ? "secondary" : "ghost"}
           // Save Event's size, ghost or not.
           size="lg"
-          className={printLeads ? "order-1" : ""}
+          className={`${printLeads ? "order-1" : ""} ${printOnPhone ? "" : "max-sm:!hidden"}`}
           onClick={() => setOpen("print")}
           trailingIcon={<Printer />}
         >

@@ -99,6 +99,7 @@ export function EventDetailModal({
             <EventTools
               event={event}
               printLeads={readOnly}
+              printOnPhone={!asPage}
               onShare={() => setView("share")}
             />
           }
@@ -258,7 +259,7 @@ function EventPage({
       <div
         className={
           // The feed's own margins and width, so the page lines up with it.
-          "mx-auto flex w-full max-w-[calc(1012px+12rem)] flex-1 flex-col gap-6 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-16 lg:pt-9 xl:px-24 "
+          "mx-auto flex w-full max-w-[calc(1012px+12rem)] flex-1 flex-col gap-6 px-4 pt-4 sm:px-6 sm:pb-12 sm:pt-6 lg:px-16 lg:pt-9 xl:px-24 "
         }
       >
         <BackButton label="Back to events" onClick={onBack} />
