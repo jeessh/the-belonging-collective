@@ -56,6 +56,9 @@ export function EventTools({
           variant={lead ? "primary" : printLeads ? "secondary" : "ghost"}
           // Save Event's size, ghost or not.
           size="lg"
+          // The event page's phone bar: outlined, like a secondary button,
+          // beside the main one.
+          className={printOnPhone ? "" : "max-sm:!border-line max-sm:!bg-surface"}
           onClick={() => (onShare ? onShare() : setOpen("share"))}
           trailingIcon={<Send />}
         >
