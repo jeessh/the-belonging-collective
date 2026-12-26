@@ -164,7 +164,9 @@ can open.
   `lg`), so heading, filters and card share a left edge and the filters and
   Accessibility Tools end at the card's right edge; the list (search and
   cards) is the card's width. The column reserves its scrollbar
-  (`scrollbar-gutter: stable`) so the two views' edges never differ.
+  (`scrollbar-gutter: stable`) so the two views' edges never differ — **not
+  on a phone** (`max-sm:[scrollbar-gutter:auto]`), where the reserved gutter
+  pushed the heading, chips and card off centre.
 - **The feed's heading says whose events are showing, and is a menu**
   (`member/OrgPicker`, card and list view): "All Events" by default, or
   "{Organization}'s Events" ("…’ Events" for a name ending in s), picked
