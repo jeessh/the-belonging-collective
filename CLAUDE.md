@@ -550,10 +550,12 @@ can open.
   Un-Save Event (secondary, red text) takes the disabled button's
   full-width place; no per-event
   Add to Google Calendar any more) and bottom `actions` (Save / Register;
-  See on Map is no longer an action or a button: in the `detail` layout
-  **the address itself is the link** to Google Maps (new tab), underlined
-  with an external-link icon after it, turning `link` blue (#006699, WCAG
-  AA on white and grey) on hover; not for a virtual event). **From the event dialog, Share swaps the dialog's content** (details ⇄
+  See on Map is no longer an action or a button, and **the address is plain
+  text** (it used to link to Google Maps): `EventDetails` shows **a Location
+  section under Details** — an embedded Google map of the address
+  (`mapEmbedUrl` in `lib/share`, `?q=…&output=embed`, no API key; 256px,
+  lazy-loaded, hidden on paper; not for a virtual event or one without a
+  location). Its own "Open in Maps" is the way out to Google Maps). **From the event dialog, Share swaps the dialog's content** (details ⇄
   share) instead of stacking a second dialog: `SharePanel` (in
   `ShareModal.tsx`) — "Share this event?", the fields, a divider inside the
   padding, then Back (to the details, focus back on Share) | Done (primary,

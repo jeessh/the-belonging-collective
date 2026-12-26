@@ -5,6 +5,13 @@ export function mapsUrl(location?: string | null): string | null {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
 
+/** The same search as an embeddable map (no API key needed). */
+export function mapEmbedUrl(location?: string | null): string | null {
+  const q = location?.trim();
+  if (!q) return null;
+  return `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
+}
+
 /** The public page, at whichever origin this is running on. */
 export function publicEventUrl(eventId: string, origin?: string): string {
   const base =

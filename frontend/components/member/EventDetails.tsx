@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ExternalLink, FileText } from "lucide-react";
 import { isDerivedTag, tagIcon, tagLabel } from "@/lib/accessibility";
 import type { Event } from "@/lib/api";
-import { hostnameOf } from "@/lib/share";
+import { hostnameOf, mapEmbedUrl } from "@/lib/share";
 import { EventSummary } from "@/components/ui/EventSummary";
 import { Glyph } from "@/components/ui/Glyph";
 
@@ -92,6 +92,7 @@ export function EventDetails({
   insetForClose?: boolean;
 }) {
   const meeting = meetingUrl(event);
+  const map = event.is_virtual ? null : mapEmbedUrl(event.location);
   const links = [
     // A virtual event's meeting link comes first: it's how you get in.
     ...(meeting ? [{ label: "Join online", url: meeting }] : []),
@@ -147,6 +148,21 @@ export function EventDetails({
               {event.notes}
             </p>
           )}
+        </section>
+      )}
+
+      {map && (
+        // Where it is, on a map, under the description (the address above
+        // is plain text). Not on paper: an iframe doesn't print.
+        <section className="flex flex-col gap-3 print:hidden">
+          <h3 className={HEADING}>Location</h3>
+          <iframe
+            src={map}
+            title={`Map of ${event.location}`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-64 w-full rounded-card border border-line-card"
+          />
         </section>
       )}
 

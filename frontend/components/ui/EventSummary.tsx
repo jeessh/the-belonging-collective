@@ -1,10 +1,8 @@
 import { placeLabel } from "@/lib/place";
-import { mapsUrl } from "@/lib/share";
 import { PostedBy } from "@/components/host/PostedBy";
 import type { ReactNode } from "react";
 import {
   CalendarDays,
-  ExternalLink,
   MapPin,
 } from "lucide-react";
 import type { Event } from "@/lib/api";
@@ -152,8 +150,6 @@ export function EventSummary({
   const tile = layout === "tile";
   const when = whenLine(event, { fixed: fixedDates });
   const where = placeLabel(event);
-  const mapLink =
-    layout === "detail" && !event.is_virtual ? mapsUrl(event.location) : null;
   // Ages and spots left are no longer shown to members (the data stays).
 
   // The type scale, as drawn: the card's 24/32 over 20/24, the row's 24 over
@@ -268,26 +264,9 @@ export function EventSummary({
           aria-hidden="true"
           className={`mt-0.5 shrink-0 text-fg-muted ${icon}`}
         />
-        {/* On the event's dialog and page the address itself is the link
-            to Google Maps, with an external-link icon (no separate See on
-            Map button); cards open the details instead. */}
-        {mapLink ? (
-          <a
-            href={mapLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group min-w-0 rounded-control text-fg underline decoration-line decoration-1 underline-offset-4 transition-colors hover:text-link hover:decoration-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-border"
-          >
-            {where}
-            <ExternalLink
-              aria-hidden="true"
-              className="ml-2 inline size-5 -translate-y-0.5 text-fg-muted transition-colors group-hover:text-link"
-            />
-            <span className="sr-only"> (opens Google Maps)</span>
-          </a>
-        ) : (
-          <p className="min-w-0 text-fg">{where}</p>
-        )}
+        {/* Plain text everywhere: the event's dialog and page show a map
+            of it under the description instead (EventDetails). */}
+        <p className="min-w-0 text-fg">{where}</p>
       </div>
       {/* Only three facts on any summary: when, where and the saved
           count. Cost and registration are the tags beside the title. */}
