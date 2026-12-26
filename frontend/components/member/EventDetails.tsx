@@ -58,6 +58,7 @@ export function EventDetails({
   fixedDates = false,
   insetForClose = false,
   pictureRight = false,
+  actionsInHeader = false,
   stickyActions = false,
   start,
   saved = false,
@@ -93,6 +94,10 @@ export function EventDetails({
   insetForClose?: boolean;
   /** The picture column on the right (the event as a page). */
   pictureRight?: boolean;
+  /** The buttons under the facts (title, date, place) instead of along the
+      bottom (the event as a page): the main button first, then Share and
+      Print, then Un-Save. */
+  actionsInHeader?: boolean;
 }) {
   const meeting = meetingUrl(event);
   const map = event.is_virtual ? null : mapEmbedUrl(event.location);
@@ -139,6 +144,15 @@ export function EventDetails({
           // The rest of the listing runs down the left column, beside the
           // picture, rather than under the whole row.
           <div className="mt-4 flex flex-col gap-8">
+      {actionsInHeader && (actions || tools) && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {actions && (
+            <div className="flex flex-col gap-4 sm:flex-row [&>*]:max-sm:flex-1">{actions}</div>
+          )}
+          {tools && <div className="flex items-center gap-1 max-sm:w-full">{tools}</div>}
+          {start && <div className="max-sm:hidden">{start}</div>}
+        </div>
+      )}
       {(event.description || event.notes) && (
         <section className="flex flex-col gap-3">
           <h3 className={HEADING}>Details</h3>
@@ -237,7 +251,7 @@ export function EventDetails({
         }
       />
 
-      {(actions || tools) && (
+      {!actionsInHeader && (actions || tools) && (
         <div
           className={`flex flex-col gap-2 ${
             stickyActions

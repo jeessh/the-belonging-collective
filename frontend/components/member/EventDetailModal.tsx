@@ -93,6 +93,7 @@ export function EventDetailModal({
           // title clear of it.
           insetForClose={!asPage}
           pictureRight={asPage}
+          actionsInHeader={asPage}
           stickyActions={!asPage}
           tools={
             <EventTools
@@ -226,7 +227,7 @@ export function EventDetailModal({
 /**
  * The page version: over the feed column (the top bar and the saved panel
  * stay), scrolling on its own, with "← Back to events" above the title and
- * the buttons pinned along the bottom. Share opens the share sheet over it.
+ * the buttons under the date and place. Share opens the share sheet over it.
  */
 function EventPage({
   event,
@@ -257,9 +258,7 @@ function EventPage({
       <div
         className={
           // The feed's own margins and width, so the page lines up with it.
-          "mx-auto flex w-full max-w-[calc(1012px+12rem)] flex-1 flex-col gap-6 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-16 lg:pt-9 xl:px-24 " +
-          // The button row rides the bottom of the page while it scrolls.
-          "[&_.modal-footer]:sticky [&_.modal-footer]:bottom-0 [&_.modal-footer]:z-10 [&_.modal-footer]:border-t [&_.modal-footer]:border-line-card [&_.modal-footer]:bg-surface [&_.modal-footer]:py-4"
+          "mx-auto flex w-full max-w-[calc(1012px+12rem)] flex-1 flex-col gap-6 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-16 lg:pt-9 xl:px-24 "
         }
       >
         <BackButton label="Back to events" onClick={onBack} />
