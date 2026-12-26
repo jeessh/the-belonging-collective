@@ -94,6 +94,7 @@ export function EventDetailModal({
           insetForClose={!asPage}
           pictureRight={asPage}
           actionsInHeader={asPage}
+          saved={saved}
           stickyActions={!asPage}
           tools={
             <EventTools

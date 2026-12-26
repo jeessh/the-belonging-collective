@@ -5,6 +5,7 @@ import { isDerivedTag, tagIcon, tagLabel } from "@/lib/accessibility";
 import type { Event } from "@/lib/api";
 import { hostnameOf, mapEmbedUrl } from "@/lib/share";
 import { EventSummary } from "@/components/ui/EventSummary";
+import { AttendNote } from "@/components/member/AttendNote";
 import { Glyph } from "@/components/ui/Glyph";
 
 // The design's LINKS box: one bordered frame, a row per link, the paperclip
@@ -136,7 +137,8 @@ export function EventDetails({
         saved={saved}
         headingInset={insetForClose}
         pictureRight={pictureRight}
-        going={going}
+        // The page puts the count under its buttons instead.
+        going={actionsInHeader ? undefined : going}
         titleAs={titleAs}
         titleId={titleId}
         fixedDates={fixedDates}
@@ -145,13 +147,19 @@ export function EventDetails({
           // picture, rather than under the whole row.
           <div className="mt-4 flex flex-col gap-8">
       {actionsInHeader && (actions || tools) && (
-        // On a phone the buttons stay pinned along the bottom instead (below).
-        <div className="flex flex-col gap-4 border-b border-line-card pb-8 max-sm:hidden sm:flex-row sm:flex-wrap sm:items-center">
-          {actions && (
-            <div className="flex flex-col gap-4 sm:flex-row [&>*]:max-sm:flex-1">{actions}</div>
-          )}
-          {tools && <div className="flex items-center gap-4 max-sm:w-full">{tools}</div>}
-          {start && <div className="max-sm:hidden">{start}</div>}
+        // The label (how you take part, and what saving or registering
+        // did), the buttons — on a phone pinned along the bottom instead
+        // (below) — then the saved count, and a divider.
+        <div className="flex flex-col gap-4 border-b border-line-card pb-8">
+          {actions && <AttendNote event={event} saved={saved} />}
+          <div className="flex flex-col gap-4 max-sm:hidden sm:flex-row sm:flex-wrap sm:items-center">
+            {actions && (
+              <div className="flex flex-col gap-4 sm:flex-row [&>*]:max-sm:flex-1">{actions}</div>
+            )}
+            {tools && <div className="flex items-center gap-4 max-sm:w-full">{tools}</div>}
+            {start && <div className="max-sm:hidden">{start}</div>}
+          </div>
+          {going && <div className="text-lg leading-[1.4]">{going}</div>}
         </div>
       )}
       {(event.description || event.notes) && (
