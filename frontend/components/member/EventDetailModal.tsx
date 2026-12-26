@@ -92,6 +92,7 @@ export function EventDetailModal({
           // The × sits top right, over the title's column now: keep the
           // title clear of it.
           insetForClose={!asPage}
+          pictureRight={asPage}
           stickyActions={!asPage}
           tools={
             <EventTools

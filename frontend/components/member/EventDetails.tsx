@@ -57,6 +57,7 @@ export function EventDetails({
   titleId,
   fixedDates = false,
   insetForClose = false,
+  pictureRight = false,
   stickyActions = false,
   start,
   saved = false,
@@ -90,6 +91,8 @@ export function EventDetails({
    * are what sit there, so the room goes on the row, not on the tools.
    */
   insetForClose?: boolean;
+  /** The picture column on the right (the event as a page). */
+  pictureRight?: boolean;
 }) {
   const meeting = meetingUrl(event);
   const map = event.is_virtual ? null : mapEmbedUrl(event.location);
@@ -127,6 +130,7 @@ export function EventDetails({
         layout="detail"
         saved={saved}
         headingInset={insetForClose}
+        pictureRight={pictureRight}
         going={going}
         titleAs={titleAs}
         titleId={titleId}

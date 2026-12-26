@@ -111,6 +111,7 @@ export function EventSummary({
   className = "",
   aboveTitle,
   headingInset = false,
+  pictureRight = false,
   body: detailBody,
   side,
 }: {
@@ -125,6 +126,9 @@ export function EventSummary({
   actions?: ReactNode;
   /** Keep the title row clear of a dialog's top-right ×. */
   headingInset?: boolean;
+  /** `detail` only: the picture column on the right instead of the left
+      (the event as a page). */
+  pictureRight?: boolean;
   /** `detail` only: what follows the facts in the left column (the
       description, poster, links), so it runs beside the picture column. */
   body?: ReactNode;
@@ -313,7 +317,11 @@ export function EventSummary({
                   // the left, the text and facts on the right. The text stays
                   // first in the DOM (Tab and screen readers start with the
                   // title); a phone stacks the picture on top.
-                  "sm:flex-row-reverse gap-6"
+                  // (On the event-as-page experiment the picture is on the
+                  // right: `pictureRight`.)
+                  pictureRight
+                  ? "sm:flex-row gap-6 lg:gap-12"
+                  : "sm:flex-row-reverse gap-6"
                 : "sm:flex-row gap-6"
           }`}
         >
