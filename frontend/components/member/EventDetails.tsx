@@ -156,7 +156,6 @@ export function EventDetails({
             {actions && (
               <div className="flex flex-col gap-4 sm:flex-row [&>*]:max-sm:flex-1">{actions}</div>
             )}
-            {tools && <div className="flex items-center gap-4 max-sm:w-full">{tools}</div>}
             {start && <div className="max-sm:hidden">{start}</div>}
           </div>
           {going && <div className="text-lg leading-[1.4]">{going}</div>}
@@ -206,6 +205,11 @@ export function EventDetails({
         }
         side={
           <div className="mt-2 flex flex-col gap-6">
+      {/* The page: Share and Print under the picture (a phone has Share in
+          its pinned bar). */}
+      {actionsInHeader && tools && (
+        <div className="flex gap-4 max-sm:hidden [&>*]:w-full [&_button]:flex-1">{tools}</div>
+      )}
       {links.length > 0 && (
         <section className="flex flex-col gap-3">
           <h3 className={HEADING}>Links</h3>
