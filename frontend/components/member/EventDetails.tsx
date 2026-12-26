@@ -149,8 +149,10 @@ export function EventDetails({
       {actionsInHeader && (actions || tools) && (
         // The label (how you take part, and what saving or registering
         // did), the buttons — on a phone pinned along the bottom instead
-        // (below) — then the saved count, and a divider.
-        <div className="flex flex-col gap-4 border-b border-line-card pb-8">
+        // (below) — then the saved count.
+        // In a box of its own, like a card (the box sets it apart from the
+        // details, so no divider under it).
+        <div className="flex flex-col gap-4 rounded-card border border-line-card bg-surface p-5 sm:p-6">
           {actions && <AttendNote event={event} saved={saved} />}
           {/* The main button fills the column (Un-Save beside it once saved). */}
           <div className="flex flex-col gap-4 max-sm:hidden sm:flex-row sm:items-center">
