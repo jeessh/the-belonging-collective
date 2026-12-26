@@ -152,9 +152,10 @@ export function EventDetails({
         // (below) — then the saved count, and a divider.
         <div className="flex flex-col gap-4 border-b border-line-card pb-8">
           {actions && <AttendNote event={event} saved={saved} />}
-          <div className="flex flex-col gap-4 max-sm:hidden sm:flex-row sm:flex-wrap sm:items-center">
+          {/* The main button fills the column (Un-Save beside it once saved). */}
+          <div className="flex flex-col gap-4 max-sm:hidden sm:flex-row sm:items-center">
             {actions && (
-              <div className="flex flex-col gap-4 sm:flex-row [&>*]:max-sm:flex-1">{actions}</div>
+              <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row [&>*]:flex-1">{actions}</div>
             )}
             {start && <div className="max-sm:hidden">{start}</div>}
           </div>
