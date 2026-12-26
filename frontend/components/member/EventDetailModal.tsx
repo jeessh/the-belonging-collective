@@ -13,8 +13,6 @@ import { ShareModal, SharePanel } from "@/components/member/ShareModal";
 import { BackButton } from "@/components/ui/BackButton";
 import { publicEventUrl } from "@/lib/share";
 import { AccessAction, accessStateOf } from "@/components/member/AccessAction";
-import { AttendCard } from "@/components/member/AttendCard";
-import type { Me } from "@/lib/api";
 
 const TITLE_ID = "event-detail-title";
 
@@ -36,10 +34,7 @@ export function EventDetailModal({
   onSignIn,
   readOnly = false,
   asPage = false,
-  me = null,
 }: {
-  /** The signed-in member, named in the page's registration box. */
-  me?: Me | null;
   /** Experiment: a full page over the feed column (Back to events above the
       title) instead of a dialog. */
   asPage?: boolean;
@@ -99,33 +94,6 @@ export function EventDetailModal({
           insetForClose={!asPage}
           pictureRight={asPage}
           actionsInHeader={asPage}
-          headerBlock={
-            asPage && !readOnly ? (
-              // Experiment: the registration box (how you take part, and
-              // the one next step), then Share and Print, then a divider.
-              <div className="flex flex-col gap-6 border-b border-line-card pb-8">
-                <AttendCard
-                  event={event}
-                  saved={saved}
-                  me={me}
-                  busy={requesting}
-                  hideActionOnPhone
-                  onSave={() => onSave(event)}
-                  onUnsave={() => onUnsave(event)}
-                  onRegister={() => onRegister(event)}
-                  onJoinWaitlist={() => onJoinWaitlist(event)}
-                  onLeaveWaitlist={() => onLeaveWaitlist(event)}
-                  onRequestAccess={() => {
-                    setRequesting(true);
-                    void onRequestAccess(event).finally(() => setRequesting(false));
-                  }}
-                />
-                <div className="flex gap-4 max-sm:hidden">
-                  <EventTools event={event} outlined onShare={() => setView("share")} />
-                </div>
-              </div>
-            ) : undefined
-          }
           stickyActions={!asPage}
           tools={
             <EventTools

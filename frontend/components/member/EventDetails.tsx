@@ -59,7 +59,6 @@ export function EventDetails({
   insetForClose = false,
   pictureRight = false,
   actionsInHeader = false,
-  headerBlock,
   stickyActions = false,
   start,
   saved = false,
@@ -99,9 +98,6 @@ export function EventDetails({
       bottom (the event as a page; a phone keeps them pinned at the bottom): the main button first, then Share and
       Print, then Un-Save. */
   actionsInHeader?: boolean;
-  /** With `actionsInHeader`: drawn there instead of the button row (the
-      page's registration box). */
-  headerBlock?: ReactNode;
 }) {
   const meeting = meetingUrl(event);
   const map = event.is_virtual ? null : mapEmbedUrl(event.location);
@@ -148,8 +144,7 @@ export function EventDetails({
           // The rest of the listing runs down the left column, beside the
           // picture, rather than under the whole row.
           <div className="mt-4 flex flex-col gap-8">
-      {actionsInHeader && headerBlock}
-      {actionsInHeader && !headerBlock && (actions || tools) && (
+      {actionsInHeader && (actions || tools) && (
         // On a phone the buttons stay pinned along the bottom instead (below).
         <div className="flex flex-col gap-4 border-b border-line-card pb-8 max-sm:hidden sm:flex-row sm:flex-wrap sm:items-center">
           {actions && (
