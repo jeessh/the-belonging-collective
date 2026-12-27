@@ -49,14 +49,12 @@ function noteOf(event: Event, saved: boolean): Note {
   if (external)
     return {
       title: "Registration required",
-      detail: <>{org} takes sign-ups on {site}. You&apos;ll register there, then we&apos;ll ask if you want to save it here.</>,
+      detail: "This event requires you to register on an external site.",
     };
   if (event.requires_signup)
     return {
       title: "Registration required",
-      detail: event.capacity
-        ? "Spots are limited. Registering saves it to your list and holds your spot for an hour."
-        : "Registering adds it to your saved events, with a reminder the day before.",
+      detail: "This event requires you to register on an external site.",
     };
   return {
     title: "Drop in — no registration needed",
