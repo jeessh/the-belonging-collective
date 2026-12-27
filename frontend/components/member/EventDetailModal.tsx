@@ -100,9 +100,16 @@ export function EventDetailModal({
   const pageActions =
     asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
       going ? (
-        // Going: just the way back out (the label above says it).
-        <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onCancelGoing?.(event)}>
+        // Going: just the way back out (the label above says it). On a
+        // drop-in, not going un-saves it (going is being saved there).
+        <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => (event.requires_signup ? onCancelGoing?.(event) : onUnsave(event))}>
           Not Going
+        </Button>
+      ) : !event.requires_signup ? (
+        // A drop-in: one button, which saves it — going and saved are the
+        // same thing when there's nothing to sign up for.
+        <Button variant="primary" size="lg" onClick={() => onSignUp(event)} trailingIcon={<Check />}>
+          Mark as Going
         </Button>
       ) : (
         <>

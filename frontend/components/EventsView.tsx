@@ -2056,7 +2056,11 @@ export function EventsView({
           {detailFor && EVENT_AS_PAGE && (
             <EventDetailModal
               asPage
-              going={saved.has(detailFor.id) && goingIds.has(detailFor.id)}
+              // A drop-in is going once saved; otherwise going is its own mark.
+              going={
+                saved.has(detailFor.id) &&
+                (!detailFor.requires_signup || goingIds.has(detailFor.id))
+              }
               onSignUp={signUp}
               onCancelGoing={(ev) => markGoing(ev.id, false)}
               // The live copy, so joining the waitlist shows at once.
