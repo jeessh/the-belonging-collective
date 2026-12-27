@@ -121,7 +121,7 @@ export function EventDetailModal({
           </Button>
           {saved ? (
             <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
-              Remove
+              Un-save
             </Button>
           ) : (
             <Button size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
