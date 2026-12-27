@@ -113,9 +113,8 @@ export function EventDetailModal({
         </Button>
       ) : (
         <>
-          {/* Needs registering: Sign up leads (primary, left; on an
-              organizer's own site it sends them there), Save for later
-              beside it (Un-save once saved). */}
+          {/* Needs registering: Sign up (on an organizer's own site it
+              sends them there). */}
           <Button
             variant="primary"
             size="lg"
@@ -124,13 +123,11 @@ export function EventDetailModal({
           >
             Sign up
           </Button>
-          {saved ? (
+          {/* No Save for later any more; one saved earlier (from the feed)
+              can still be un-saved here. */}
+          {saved && (
             <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
               Un-save
-            </Button>
-          ) : (
-            <Button size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
-              Save for later
             </Button>
           )}
         </>
