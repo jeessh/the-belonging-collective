@@ -99,7 +99,6 @@ export function EventDetailModal({
     event.requires_signup && event.registration_mode === "external" && !!event.registration_url;
   const pageActions =
     asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
-      // The main button first (left, and first for Tab), then the save.
       going ? (
         <>
           <Button variant="secondary" size="lg" disabled trailingIcon={<Check />}>
@@ -111,8 +110,19 @@ export function EventDetailModal({
         </>
       ) : (
         <>
+          {/* Save leads (primary, left); marking yourself going is the
+              second step (secondary, right). Once saved, Un-save takes the
+              save's place. */}
+          {saved ? (
+            <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
+              Un-save
+            </Button>
+          ) : (
+            <Button variant="primary" size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
+              Save for later
+            </Button>
+          )}
           <Button
-            variant="primary"
             size="lg"
             onClick={() => onSignUp(event)}
             trailingIcon={external ? <ExternalLink /> : <Check />}
@@ -121,15 +131,6 @@ export function EventDetailModal({
                 otherwise it just marks them going. */}
             {external ? "Sign up" : "Mark as Going"}
           </Button>
-          {saved ? (
-            <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
-              Un-save
-            </Button>
-          ) : (
-            <Button size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
-              Save for later
-            </Button>
-          )}
         </>
       )
     ) : null;
