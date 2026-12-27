@@ -13,7 +13,7 @@ import { waitlistState } from "@/components/member/WaitlistAction";
 
 type Note = { title: string; detail: ReactNode };
 
-function noteOf(event: Event, saved: boolean): Note {
+function noteOf(event: Event, saved: boolean, going: boolean): Note {
   const org = event.host_name;
   const site = <span className="font-medium text-fg">{hostnameOf(event.registration_url)}</span>;
   const external =
@@ -36,16 +36,25 @@ function noteOf(event: Event, saved: boolean): Note {
   if (wait === "join")
     return { title: "This event is full", detail: `Join the waitlist and ${org} will email you if a spot opens up.` };
 
-  if (saved && external)
+  // Prototype: signed up ("going") or only saved for later.
+  if (going)
     return {
-      title: "Saved — have you registered?",
-      detail: <>Saving keeps it in your list but doesn&apos;t sign you up. Registration happens on {site}.</>,
+      title: "You're going",
+      detail: external ? (
+        <>You signed up on {site}. It&apos;s in your saved events, with a reminder the day before.</>
+      ) : (
+        "It's in your saved events. We'll email you a reminder the day before."
+      ),
     };
-  if (saved && event.requires_signup)
-    return { title: "You're registered", detail: "We'll email you a reminder the day before." };
   if (saved)
-    return { title: "Saved to your list", detail: "No need to register — just show up. We'll email you a reminder the day before." };
-
+    return {
+      title: "Saved for later",
+      detail: external ? (
+        <>You haven&apos;t signed up yet. Sign up on {site} when you&apos;re ready.</>
+      ) : (
+        "You haven't signed up yet. Sign up when you're ready."
+      ),
+    };
   if (external)
     return {
       title: "Registration required",
@@ -54,16 +63,25 @@ function noteOf(event: Event, saved: boolean): Note {
   if (event.requires_signup)
     return {
       title: "Registration required",
-      detail: "This event requires you to register on an external site.",
+      detail: `Sign up to save your place with ${org}.`,
     };
   return {
     title: "Drop in — no registration needed",
-    detail: "Just show up. Save it to keep it in your list and get a reminder the day before.",
+    detail: `Sign up to let ${org} know you're coming, or save it for later.`,
   };
 }
 
-export function AttendNote({ event, saved }: { event: Event; saved: boolean }) {
-  const n = noteOf(event, saved);
+export function AttendNote({
+  event,
+  saved,
+  going = false,
+}: {
+  event: Event;
+  saved: boolean;
+  /** Prototype: signed up, not only saved for later. */
+  going?: boolean;
+}) {
+  const n = noteOf(event, saved, going);
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <p className="text-lg font-medium leading-snug text-fg">{n.title}</p>

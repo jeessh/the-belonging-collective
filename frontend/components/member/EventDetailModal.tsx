@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Bookmark, BookmarkCheck, ClipboardPen, Trash2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, ClipboardPen, ExternalLink, Trash2, Users } from "lucide-react";
 import type { Event } from "@/lib/api";
 import { Modal } from "@/components/Modal";
 import { Button } from "@/components/ui/Button";
@@ -34,7 +34,17 @@ export function EventDetailModal({
   onSignIn,
   readOnly = false,
   asPage = false,
+  going = false,
+  onSignUp,
+  onCancelGoing,
 }: {
+  /** Prototype (the page): this member signed up, not only saved it. */
+  going?: boolean;
+  /** Prototype: Sign up — marks going (or, on an organizer's own site,
+      sends them there first). Without it the page keeps Save / Register. */
+  onSignUp?: (event: Event) => void;
+  /** Prototype: no longer going (it stays saved for later). */
+  onCancelGoing?: (event: Event) => void;
   /** Experiment: a full page over the feed column (Back to events above the
       title) instead of a dialog. */
   asPage?: boolean;
@@ -83,12 +93,67 @@ export function EventDetailModal({
   }, [view]);
   const savedHere = !readOnly && saved && canSave && !waitlistState(event);
 
+  // Prototype (the page): Sign up (going) and Save for later (only saved),
+  // on every event the member can save. Secondary on the left, the main
+  // button on the right.
+  const external =
+    event.requires_signup && event.registration_mode === "external" && !!event.registration_url;
+  const pageActions =
+    asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
+      going ? (
+        <>
+          <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onCancelGoing?.(event)}>
+            Not going
+          </Button>
+          <Button variant="secondary" size="lg" disabled trailingIcon={<Check />}>
+            Going
+          </Button>
+        </>
+      ) : (
+        <>
+          {saved ? (
+            <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
+              Remove
+            </Button>
+          ) : (
+            <Button size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
+              Save for later
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => onSignUp(event)}
+            trailingIcon={external ? <ExternalLink /> : <ClipboardPen />}
+          >
+            Sign up
+          </Button>
+        </>
+      )
+    ) : null;
+
   const details = (
         <EventDetails
           event={event}
           titleAs={asPage ? "h1" : "h2"}
           titleId={TITLE_ID}
-          going={<GoingCount capacity={event.capacity} count={event.saved_count} onSignIn={onSignIn} iconClassName="size-7" />}
+          going={
+            pageActions ? (
+              // Prototype: "N going". Stand-in number — the saved count, until
+              // the server tells going from saved.
+              typeof event.saved_count === "number" ? (
+                <span className="inline-flex items-center gap-3 text-fg-muted">
+                  <Users aria-hidden="true" className="shrink-0" />
+                  <span>
+                    <span className="text-fg">{event.saved_count}</span> going
+                  </span>
+                </span>
+              ) : undefined
+            ) : (
+              <GoingCount capacity={event.capacity} count={event.saved_count} onSignIn={onSignIn} iconClassName="size-7" />
+            )
+          }
+          isGoing={going}
           // The × sits top right, over the title's column now: keep the
           // title clear of it.
           insetForClose={!asPage}
@@ -109,7 +174,7 @@ export function EventDetailModal({
           // Once saved: Un-Save alone at the left (from `sm`; on a phone it
           // takes the main button's place instead).
           start={
-            savedHere ? (
+            savedHere && !pageActions ? (
               <Button
                     variant="ghost"
                     size="lg"
@@ -122,7 +187,7 @@ export function EventDetailModal({
                   </Button>
             ) : undefined
           }
-          actions={readOnly ? undefined : (
+          actions={pageActions ?? (readOnly ? undefined : (
             <>
               {!canSave ? (
                 <AccessAction
@@ -186,7 +251,7 @@ export function EventDetailModal({
                 </Button>
               )}
             </>
-          )}
+          ))}
         />
   );
 

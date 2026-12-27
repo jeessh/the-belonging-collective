@@ -60,6 +60,7 @@ export function EventDetails({
   insetForClose = false,
   pictureRight = false,
   actionsInHeader = false,
+  isGoing = false,
   stickyActions = false,
   start,
   saved = false,
@@ -99,6 +100,8 @@ export function EventDetails({
       bottom (the event as a page; a phone keeps them pinned at the bottom): the main button first, then Share and
       Print, then Un-Save. */
   actionsInHeader?: boolean;
+  /** Prototype (the page): signed up ("going"), not only saved. */
+  isGoing?: boolean;
 }) {
   const meeting = meetingUrl(event);
   const map = event.is_virtual ? null : mapEmbedUrl(event.location);
@@ -153,7 +156,7 @@ export function EventDetails({
         // In a box of its own, like a card (the box sets it apart from the
         // details, so no divider under it).
         <div className="flex flex-col gap-4 rounded-card border border-line-card bg-surface p-5 sm:p-6">
-          {actions && <AttendNote event={event} saved={saved} />}
+          {actions && <AttendNote event={event} saved={saved} going={isGoing} />}
           {/* The main button fills the column (Un-Save beside it once saved). */}
           <div className="flex flex-col gap-4 max-sm:hidden sm:flex-row sm:items-center">
             {actions && (
@@ -210,10 +213,10 @@ export function EventDetails({
         }
         side={
           <div className="mt-2 flex flex-col gap-6">
-      {/* The page: Share and Print under the picture (a phone has Share in
-          its pinned bar). */}
+      {/* The page: Share and Print under the picture (Print not on a phone;
+          its pinned bar holds the two main buttons). */}
       {actionsInHeader && tools && (
-        <div className="flex gap-4 max-sm:hidden [&>*]:w-full [&_button]:flex-1">{tools}</div>
+        <div className="flex gap-4 [&>*]:w-full [&_button]:flex-1">{tools}</div>
       )}
       {links.length > 0 && (
         <section className="flex flex-col gap-3">
@@ -301,7 +304,7 @@ export function EventDetails({
             {start && <div className="max-sm:hidden sm:mr-auto">{start}</div>}
             {tools && (
               <div
-                className={`flex items-center gap-1 ${
+                className={`flex items-center gap-1 ${actionsInHeader ? "max-sm:hidden" : ""} ${
                   toolsFill ? "min-w-0 flex-1" : "shrink-0 flex-wrap max-sm:w-full sm:ml-auto"
                 }`}
               >
@@ -310,9 +313,10 @@ export function EventDetails({
             )}
             {actions && (
               <div
-                className={`flex flex-col gap-4 sm:flex-row ${
-                  toolsFill ? "" : "[&>*]:max-sm:flex-1"
-                }`}
+                className={`flex gap-4 sm:flex-row ${
+                  // The page's phone bar: the two buttons side by side.
+                  actionsInHeader ? "flex-row" : "flex-col"
+                } ${toolsFill ? "" : "[&>*]:max-sm:flex-1"}`}
               >
                 {actions}
               </div>

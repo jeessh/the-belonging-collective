@@ -86,6 +86,7 @@ import { placeFromUrl, usePlaceHistory, type Place } from "@/lib/placeHistory";
 import { useReturnPrompt } from "@/lib/useReturnPrompt";
 import { OrgPicker, type OrgOption } from "@/components/member/OrgPicker";
 import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
+import { useProtoGoing } from "@/lib/protoGoing";
 
 /** Experiment: an event's details open as a page over the feed column,
     not a dialog. */
@@ -1395,6 +1396,26 @@ export function EventsView({
   // anything else (the dialog, a list card, another card) saves in place.
   const detailForRef = useRef(detailFor);
   detailForRef.current = detailFor;
+  // PROTOTYPE (event page): Sign up = going; Save for later = only saved.
+  // "Going" lives in this browser only (lib/protoGoing).
+  const { goingIds, markGoing } = useProtoGoing();
+  const signUp = useCallback(
+    (ev: Event) => {
+      if (!signedInRef.current) {
+        void attend(ev); // asks them to log in first
+        return;
+      }
+      if (ev.requires_signup && ev.registration_mode === "external" && ev.registration_url) {
+        // Their site first; on the way back, "Did you sign up?"
+        openRegistration(ev);
+        armReturn(ev);
+        return;
+      }
+      if (!savedRef.current.has(ev.id)) void attend(ev);
+      markGoing(ev.id, true);
+    },
+    [attend, openRegistration, armReturn, markGoing],
+  );
   const saveRegistered = useCallback(
     (ev: Event) => {
       if (viewModeRef.current === "card" && !detailForRef.current && currentIdRef.current === ev.id) {
@@ -2035,6 +2056,9 @@ export function EventsView({
           {detailFor && EVENT_AS_PAGE && (
             <EventDetailModal
               asPage
+              going={saved.has(detailFor.id) && goingIds.has(detailFor.id)}
+              onSignUp={signUp}
+              onCancelGoing={(ev) => markGoing(ev.id, false)}
               // The live copy, so joining the waitlist shows at once.
               event={events.find((e) => e.id === detailFor.id) ?? detailFor}
               saved={saved.has(detailFor.id)}
@@ -2548,7 +2572,20 @@ export function EventsView({
         />
       )}
 
-      {returnedFrom && !saved.has(returnedFrom.id) && (
+      {returnedFrom && EVENT_AS_PAGE && !(saved.has(returnedFrom.id) && goingIds.has(returnedFrom.id)) && (
+        <SaveAfterRegister
+          signUp
+          event={returnedFrom}
+          onClose={clearReturn}
+          onSave={() => {
+            const ev = returnedFrom;
+            clearReturn();
+            if (!savedRef.current.has(ev.id)) void attend(ev);
+            markGoing(ev.id, true);
+          }}
+        />
+      )}
+      {returnedFrom && !EVENT_AS_PAGE && !saved.has(returnedFrom.id) && (
         <SaveAfterRegister
           event={returnedFrom}
           onClose={clearReturn}
