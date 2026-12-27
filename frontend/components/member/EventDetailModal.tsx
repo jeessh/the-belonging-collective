@@ -115,9 +115,11 @@ export function EventDetailModal({
             variant="primary"
             size="lg"
             onClick={() => onSignUp(event)}
-            trailingIcon={external ? <ExternalLink /> : <ClipboardPen />}
+            trailingIcon={external ? <ExternalLink /> : <Check />}
           >
-            Sign up
+            {/* On an organizer's own site it sends them there to sign up;
+                otherwise it just marks them going. */}
+            {external ? "Sign up" : "Mark as Going"}
           </Button>
           {saved ? (
             <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
