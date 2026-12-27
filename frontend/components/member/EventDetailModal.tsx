@@ -240,7 +240,7 @@ export function EventDetailModal({
                   onClick={() => onRegister(event)}
                   trailingIcon={<ClipboardPen />}
                 >
-                  Register
+                  Sign up
                 </Button>
               ) : (
                 <Button

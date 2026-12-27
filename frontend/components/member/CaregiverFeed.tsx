@@ -456,10 +456,10 @@ function MemberEventCard({
                   size="md"
                   onClick={onRegister}
                   trailingIcon={<ClipboardPen />}
-                  aria-label={`Register for ${event.title}`}
+                  aria-label={`Sign up for ${event.title}`}
                   className="max-sm:flex-1 sm:w-44"
                 >
-                  Register
+                  Sign up
                 </Button>
               ) : (
                 <Button
@@ -510,13 +510,13 @@ function MemberEventCard({
               list card has no drag any more). An event that needs registering
               asks first (its name and tooltip say Register). */}
           {saveIcon && !saved && canSave && (
-            <Tooltip text={event.requires_signup ? "Register" : "Save event"} align="end">
+            <Tooltip text={event.requires_signup ? "Sign up" : "Save event"} align="end">
               {(tip) => (
                 <button
                   type="button"
                   aria-label={
                     event.requires_signup
-                      ? `Register for ${event.title}`
+                      ? `Sign up for ${event.title}`
                       : `Save ${event.title}`
                   }
                   aria-describedby={tip}

@@ -29,7 +29,7 @@ export function RegisterConfirm({
   return (
     // Above the event dialog (z-[60]) when it is opened from there.
     <div className="relative z-[70]">
-      <Modal title={`Register for ${event.title}?`} onClose={onClose}>
+      <Modal title={`Sign up for ${event.title}?`} onClose={onClose}>
         <p className="mt-2 text-xl leading-[1.4] text-fg-muted">
           {external ? (
             <>
@@ -59,7 +59,7 @@ export function RegisterConfirm({
             trailingIcon={external ? <ExternalLink /> : <ClipboardPen />}
           >
             {/* Short, so the pair fits any width (the site is named above). */}
-            {external ? "Continue" : "Register"}
+            {external ? "Continue" : "Sign up"}
           </Button>
         </div>
       </Modal>

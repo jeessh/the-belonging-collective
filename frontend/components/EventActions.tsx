@@ -237,7 +237,7 @@ export function EventActions({ event }: { event: Event }) {
           disabled={busy}
           trailingIcon={<ClipboardPen />}
         >
-          Register
+          Sign up
         </Button>
       ) : canSave ? (
         <Button

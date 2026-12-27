@@ -152,9 +152,9 @@ export function FeedCardActions({
         onPointerDown={stop}
         trailingIcon={<ClipboardPen />}
         data-tour="save"
-        aria-label={`Register for ${event.title}`}
+        aria-label={`Sign up for ${event.title}`}
       >
-        Register
+        Sign up
       </Button>
     ) : saved ? (
       // Saved: the button stays where it was, disabled, saying so — the

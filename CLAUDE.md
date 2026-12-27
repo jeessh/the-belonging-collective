@@ -325,6 +325,12 @@ can open.
   40px PNGs with 80px Retina copies through `image-set` (`public/cursors`,
   drawn by `frontend/scripts/make-cursors.html` in headless Chrome — the
   command is in the file); SVG cursors blur.
+- **"Register" now reads "Sign up"** on every member button (feed card,
+  list card and its tooltip, event dialog / page, public page's
+  `EventActions`, `RegisterConfirm`'s title and button); the code names
+  (`onRegister`, `RegisterConfirm`) are unchanged. **The feed card's main
+  button is on the left**, More information on the right (`moreLast`), on
+  every screen.
 - **An event that needs registering says Register, and asks first.** Any
   event with `requires_signup` shows **Register** in place of Save (feed
   card, event dialog, public page's `EventActions`) until it is saved;
