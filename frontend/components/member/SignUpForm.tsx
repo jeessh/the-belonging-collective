@@ -61,11 +61,6 @@ export function SignUpForm({
     <div className="relative z-[70]">
       <Modal title={`Sign up for ${event.title}`} size="form" onClose={onClose}>
         <form onSubmit={submit} noValidate className="mt-2 flex flex-col gap-6">
-          <p className="text-lg leading-[1.4] text-fg-muted">
-            Your name and email go to{" "}
-            <span className="font-medium text-fg">{event.host_name}</span>, so they know you&apos;re
-            coming and can reach you about it.
-          </p>
           <TextField
             label="Name"
             required
