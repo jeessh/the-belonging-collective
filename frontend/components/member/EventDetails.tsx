@@ -1,4 +1,3 @@
-import { meetingUrl } from "@/lib/place";
 import type { ReactNode } from "react";
 import { ExternalLink, FileText } from "lucide-react";
 import { isDerivedTag, tagIcon, tagLabel } from "@/lib/accessibility";
@@ -103,11 +102,9 @@ export function EventDetails({
   /** Prototype (the page): signed up ("going"), not only saved. */
   isGoing?: boolean;
 }) {
-  const meeting = meetingUrl(event);
   const map = event.is_virtual ? null : mapEmbedUrl(event.location);
   const links = [
-    // A virtual event's meeting link comes first: it's how you get in.
-    ...(meeting ? [{ label: "Join online", url: meeting }] : []),
+    // (A virtual event's meeting link is the "where" row now, not a link here.)
     ...(event.links ?? []),
     // The organizer's own posting, where there is one.
     ...(event.registration_url

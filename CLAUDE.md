@@ -908,8 +908,12 @@ can open.
   the right column's group headings — on the details page too), the event
   image, date and time, where (the Virtual / In-Person toggle and its box
   on one row: "Address", required, or "Meeting link", optional — both are
-  `events.location`; `lib/place.ts` shows a link as "Online" on every card
-  and as "Join online" on the event page), and repeats; on the right `Group`s for Description, Cost & sign-up and Who
+  `events.location`; `lib/place.ts` shows a link as "Online" on every card;
+  in the details (dialog / page) a virtual event's "where" row is **a link
+  card to the meeting** — video icon, "Join with Google Meet / Zoom /
+  Microsoft Teams / Webex" (`meetingApp`, by host) or "Join online", the
+  address under it (`shortUrl`); `meetingUrl` also finds the first link in
+  a pasted calendar invite; the meeting is no longer repeated in Links), and repeats; on the right `Group`s for Description, Cost & sign-up and Who
   it's for. **Topics and "What does it offer?" are the Event tags section** (topic
   chips, required — "Pick at least one topic."; then the access-need
   chips); Publish / Save submits straight away, no dialog. **There is no Details & links group** — the form has
