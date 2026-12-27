@@ -113,27 +113,26 @@ export function EventDetailModal({
         </Button>
       ) : (
         <>
-          {/* Save leads (primary, left); marking yourself going is the
-              second step (secondary, right). Once saved, Un-save takes the
-              save's place. */}
+          {/* Needs registering: Sign up leads (primary, left; on an
+              organizer's own site it sends them there), Save for later
+              beside it (Un-save once saved). */}
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => onSignUp(event)}
+            trailingIcon={external ? <ExternalLink /> : <ClipboardPen />}
+          >
+            Sign up
+          </Button>
           {saved ? (
             <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
               Un-save
             </Button>
           ) : (
-            <Button variant="primary" size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
+            <Button size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
               Save for later
             </Button>
           )}
-          <Button
-            size="lg"
-            onClick={() => onSignUp(event)}
-            trailingIcon={external ? <ExternalLink /> : <Check />}
-          >
-            {/* On an organizer's own site it sends them there to sign up;
-                otherwise it just marks them going. */}
-            {external ? "Sign up" : "Mark as Going"}
-          </Button>
         </>
       )
     ) : null;

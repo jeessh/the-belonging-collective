@@ -52,7 +52,7 @@ function noteOf(event: Event, saved: boolean, going: boolean): Note {
       detail: external ? (
         <>You haven&apos;t signed up yet. Sign up on {site} when you&apos;re ready.</>
       ) : (
-        "You're not marked as going yet. Mark as going when you're ready."
+        "You haven't signed up yet. Sign up when you're ready."
       ),
     };
   if (external)
@@ -63,7 +63,7 @@ function noteOf(event: Event, saved: boolean, going: boolean): Note {
   if (event.requires_signup)
     return {
       title: "Registration required",
-      detail: `Mark as going to save your place with ${org}.`,
+      detail: `Sign up to save your place with ${org}.`,
     };
   return {
     title: "Drop in — no registration needed",
