@@ -94,23 +94,31 @@ export function EventDetailModal({
   const savedHere = !readOnly && saved && canSave && !waitlistState(event);
 
   // Prototype (the page): Sign up (going) and Save for later (only saved),
-  // on every event the member can save. Secondary on the left, the main
-  // button on the right.
+  // on every event the member can save.
   const external =
     event.requires_signup && event.registration_mode === "external" && !!event.registration_url;
   const pageActions =
     asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
+      // The main button first (left, and first for Tab), then the save.
       going ? (
         <>
-          <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onCancelGoing?.(event)}>
-            Not going
-          </Button>
           <Button variant="secondary" size="lg" disabled trailingIcon={<Check />}>
             Going
+          </Button>
+          <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onCancelGoing?.(event)}>
+            Not going
           </Button>
         </>
       ) : (
         <>
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => onSignUp(event)}
+            trailingIcon={external ? <ExternalLink /> : <ClipboardPen />}
+          >
+            Sign up
+          </Button>
           {saved ? (
             <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
               Remove
@@ -120,14 +128,6 @@ export function EventDetailModal({
               Save for later
             </Button>
           )}
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={() => onSignUp(event)}
-            trailingIcon={external ? <ExternalLink /> : <ClipboardPen />}
-          >
-            Sign up
-          </Button>
         </>
       )
     ) : null;
