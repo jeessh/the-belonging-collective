@@ -1197,6 +1197,27 @@ can open.
 - New dependencies: `icalendar`, `python-dateutil` (requirements.txt). No
   migration.
 
+## Signing up on the platform (`event_registrations`)
+- **Sign up happens here, not on an agency's site.** On an event that needs
+  registering, every Sign up (feed card, list card, event dialog / page)
+  opens `member/SignUpForm` over the page: **Name** and **Email** (filled in
+  from the account when signed in; signed-out visitors can sign up too) →
+  `POST /events/{id}/registrations` (`routes/registrations.py`, public,
+  rate-limited per IP; one live row per email per event — a repeat answers
+  `already: true`). A signed-in member's sign-up is also saved
+  (`saveRegistered`), so it's in their list with reminders; the event page
+  then says "You're signed up" with **Not Going** (`DELETE
+  /events/{id}/registrations/me`, sets `cancelled_at`; the save stays).
+  `GET /users/me/registrations` is the member's signed-up event ids;
+  signed out, this browser's are kept in `lib/protoGoing`'s store. The
+  organizer's registration link no longer drives the button — it stays in
+  the event's Links. More fields set by the organization are planned.
+- **Console:** an event that needs registering has a **Sign-ups** tab
+  (`?tab=signups`, `host/SignupsPanel`, owners only): name, email, date,
+  Member / Guest, from `GET /events/{id}/registrations`.
+- Migration `0030_event_registrations` (additive: a new table). Nothing is
+  deleted; cancelling sets `cancelled_at`.
+
 ## Waitlist (attendee limit)
 - **A full program waitlists new saves.** `routes/attendance.place` locks the
   event row and counts `saved` rows; at `capacity` the row is written as

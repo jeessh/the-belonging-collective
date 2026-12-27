@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 import type { Event } from "@/lib/api";
-import { hostnameOf } from "@/lib/share";
 import { accessStateOf } from "@/components/member/AccessAction";
 import { waitlistState } from "@/components/member/WaitlistAction";
 
 /**
  * Experiment (the event as a page): a short label over the Save / Register
  * button saying how you take part — drop in and save it, or register (here
- * or on the organizer's site), a waitlist, special access — and, once you
+ * here on the platform), a waitlist, special access — and, once you
  * have, what that did. Saving and registering are told apart by the words.
  */
 
@@ -15,9 +14,6 @@ type Note = { title: string; detail: ReactNode };
 
 function noteOf(event: Event, saved: boolean, going: boolean): Note {
   const org = event.host_name;
-  const site = <span className="font-medium text-fg">{hostnameOf(event.registration_url)}</span>;
-  const external =
-    event.requires_signup && event.registration_mode === "external" && !!event.registration_url;
   const access = accessStateOf(event);
   const wait = waitlistState(event);
 
@@ -36,34 +32,20 @@ function noteOf(event: Event, saved: boolean, going: boolean): Note {
   if (wait === "join")
     return { title: "This event is full", detail: `Join the waitlist and ${org} will email you if a spot opens up.` };
 
-  // Prototype: signed up ("going") or only saved for later.
+  // Signed up (here, on the platform), or only saved.
+  if (going && event.requires_signup)
+    return {
+      title: "You're signed up",
+      detail: `${org} has your name and email. It's in your saved events, with a reminder the day before.`,
+    };
   if (going)
-    return {
-      title: "You're going",
-      detail: external ? (
-        <>You signed up on {site}. It&apos;s in your saved events, with a reminder the day before.</>
-      ) : (
-        "It's in your saved events. We'll email you a reminder the day before."
-      ),
-    };
+    return { title: "You're going", detail: "It's in your saved events. We'll email you a reminder the day before." };
   if (saved)
-    return {
-      title: "Saved for later",
-      detail: external ? (
-        <>You haven&apos;t signed up yet. Sign up on {site} when you&apos;re ready.</>
-      ) : (
-        "You haven't signed up yet. Sign up when you're ready."
-      ),
-    };
-  if (external)
-    return {
-      title: "Registration required",
-      detail: "This event requires you to register on an external site.",
-    };
+    return { title: "Saved for later", detail: "You haven't signed up yet. Sign up when you're ready." };
   if (event.requires_signup)
     return {
       title: "Registration required",
-      detail: `Sign up to save your place with ${org}.`,
+      detail: `Sign up here to save your place with ${org}. It takes a minute.`,
     };
   return {
     title: "Drop-in Event",

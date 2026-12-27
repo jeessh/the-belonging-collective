@@ -30,6 +30,8 @@ import {
   shortName,
   unattendEventFor,
   updateMe,
+  cancelSignUp,
+  fetchMySignUps,
   type CarePerson,
   type Event,
   type Me,
@@ -87,6 +89,7 @@ import { useReturnPrompt } from "@/lib/useReturnPrompt";
 import { OrgPicker, type OrgOption } from "@/components/member/OrgPicker";
 import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
 import { useProtoGoing } from "@/lib/protoGoing";
+import { SignUpForm } from "@/components/member/SignUpForm";
 
 /** Experiment: an event's details open as a page over the feed column,
     not a dialog. */
@@ -1396,25 +1399,42 @@ export function EventsView({
   // anything else (the dialog, a list card, another card) saves in place.
   const detailForRef = useRef(detailFor);
   detailForRef.current = detailFor;
-  // PROTOTYPE (event page): Sign up = going; Save for later = only saved.
-  // "Going" lives in this browser only (lib/protoGoing).
+  // Signing up happens here, on the platform: Sign up opens the form
+  // (`SignUpForm`) wherever it is pressed — feed card, list, dialog, page.
+  // The organizer's own site is no longer where it sends anyone.
+  const [signUpFor, setSignUpFor] = useState<Event | null>(null);
+  const openSignUp = useCallback((ev: Event) => setSignUpFor(ev), []);
+  // Who's signed up: the member's sign-ups from the server, plus — signed
+  // out — the ones made in this browser (lib/protoGoing's store).
   const { goingIds, markGoing } = useProtoGoing();
-  const signUp = useCallback(
+  const [mySignUps, setMySignUps] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!me) {
+      setMySignUps(new Set());
+      return;
+    }
+    fetchMySignUps()
+      .then((ids) => setMySignUps(new Set(ids)))
+      .catch(() => {});
+  }, [me]);
+  const signedUp = useCallback(
+    (id: string) => mySignUps.has(id) || (!me && goingIds.has(id)),
+    [mySignUps, goingIds, me],
+  );
+  const cancelSignUpFor = useCallback(
     (ev: Event) => {
-      if (!signedInRef.current) {
-        void attend(ev); // asks them to log in first
-        return;
-      }
-      if (ev.requires_signup && ev.registration_mode === "external" && ev.registration_url) {
-        // Their site first; on the way back, "Did you sign up?"
-        openRegistration(ev);
-        armReturn(ev);
-        return;
-      }
-      if (!savedRef.current.has(ev.id)) void attend(ev);
-      markGoing(ev.id, true);
+      markGoing(ev.id, false);
+      setMySignUps((s) => {
+        const n = new Set(s);
+        n.delete(ev.id);
+        return n;
+      });
+      if (signedInRef.current)
+        void cancelSignUp(ev.id).catch(() =>
+          toast.show({ title: "Couldn't cancel your sign-up. Please try again.", tone: "alert" }),
+        );
     },
-    [attend, openRegistration, armReturn, markGoing],
+    [markGoing, toast],
   );
   const saveRegistered = useCallback(
     (ev: Event) => {
@@ -1425,6 +1445,19 @@ export function EventsView({
       }
     },
     [attend],
+  );
+
+  const afterSignUp = useCallback(
+    (ev: Event) => {
+      setSignUpFor(null);
+      markGoing(ev.id, true);
+      setMySignUps((s) => new Set(s).add(ev.id));
+      // A member's sign-up is saved too, so it's in their list with a
+      // reminder (the card on screen flies to the board).
+      if (signedInRef.current && !savedRef.current.has(ev.id)) saveRegistered(ev);
+      toast.show({ title: `You're signed up for ${ev.title}` });
+    },
+    [markGoing, toast, saveRegistered],
   );
 
   // ---- browser history: Back returns to the place before ----
@@ -2059,17 +2092,17 @@ export function EventsView({
               // A drop-in is going once saved; otherwise going is its own mark.
               going={
                 saved.has(detailFor.id) &&
-                (!detailFor.requires_signup || goingIds.has(detailFor.id))
+                (!detailFor.requires_signup || signedUp(detailFor.id))
               }
-              onSignUp={signUp}
-              onCancelGoing={(ev) => markGoing(ev.id, false)}
+              onSignUp={(ev) => (ev.requires_signup ? openSignUp(ev) : void attend(ev))}
+              onCancelGoing={cancelSignUpFor}
               // The live copy, so joining the waitlist shows at once.
               event={events.find((e) => e.id === detailFor.id) ?? detailFor}
               saved={saved.has(detailFor.id)}
               onClose={backToEvents}
               onSave={(ev) => void attend(ev)}
               onUnsave={(ev) => void unsave(ev)}
-              onRegister={setRegisterFor}
+              onRegister={openSignUp}
               onJoinWaitlist={(ev) => void attend(ev)}
               onLeaveWaitlist={(ev) => void leaveWaitlist(ev)}
               onRequestAccess={requestAccessFor}
@@ -2208,7 +2241,7 @@ export function EventsView({
                 onOpen={openDetail}
                 onSave={(ev) => void attend(ev)}
                 onUnsave={(ev) => void unsave(ev)}
-                onRegister={setRegisterFor}
+                onRegister={openSignUp}
                 group={byWhen}
                 removeIcon
                 printIcon
@@ -2432,7 +2465,7 @@ export function EventsView({
                           onSave={saveFromButton}
                           onUnsave={() => void unsave(current)}
                           onSignIn={() => toSignIn()}
-                          onRegister={() => setRegisterFor(current)}
+                          onRegister={() => openSignUp(current)}
                           onJoinWaitlist={() => void attend(current)}
                           onLeaveWaitlist={() => void leaveWaitlist(current)}
                         />
@@ -2548,11 +2581,20 @@ export function EventsView({
           onClose={closeDetail}
           onSave={(ev) => void attend(ev)}
           onUnsave={(ev) => void unsave(ev)}
-          onRegister={setRegisterFor}
+          onRegister={openSignUp}
           onJoinWaitlist={(ev) => void attend(ev)}
           onLeaveWaitlist={(ev) => void leaveWaitlist(ev)}
           onRequestAccess={requestAccessFor}
           onSignIn={() => toSignIn()}
+        />
+      )}
+
+      {signUpFor && (
+        <SignUpForm
+          event={signUpFor}
+          me={me}
+          onClose={() => setSignUpFor(null)}
+          onDone={() => afterSignUp(signUpFor)}
         />
       )}
 

@@ -196,6 +196,30 @@ export const decideWaitlist = (eventId: string, userId: string, approve: boolean
     body: JSON.stringify({ approve }),
   });
 
+/** Signing up on the platform (the Sign up form). */
+export type Registration = {
+  id: string;
+  name: string;
+  email: string;
+  created_at: string;
+  /** Signed in when they signed up. */
+  member: boolean;
+};
+
+export const signUpForEvent = (eventId: string, body: { name: string; email: string }) =>
+  api<{ ok: boolean; already: boolean; id: string }>(`/events/${eventId}/registrations`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const cancelSignUp = (eventId: string) =>
+  api<void>(`/events/${eventId}/registrations/me`, { method: "DELETE" });
+
+export const fetchMySignUps = () => api<string[]>("/users/me/registrations");
+
+export const fetchEventSignUps = (eventId: string) =>
+  api<Registration[]>(`/events/${eventId}/registrations`);
+
 export const attendEvent = (eventId: string) =>
   api<AttendResult>(`/events/${eventId}/attend`, { method: "POST" });
 

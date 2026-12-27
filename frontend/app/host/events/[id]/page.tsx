@@ -36,6 +36,7 @@ import { PageHeader } from "@/components/host/PageHeader";
 import { PostedBy } from "@/components/host/PostedBy";
 import { EventAnalyticsPanel } from "@/components/host/EventAnalyticsPanel";
 import { WaitlistPanel } from "@/components/host/WaitlistPanel";
+import { SignupsPanel } from "@/components/host/SignupsPanel";
 import { EventStatus } from "@/components/host/EventStatus";
 import { PosterSection } from "@/components/host/PosterSection";
 import {
@@ -71,12 +72,12 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   // Details | Analytics. ?tab=analytics opens on the numbers, so the tab
   // survives a reload and can be linked to.
   // Details | Waitlist (an event with an attendee limit) | Analytics.
-  const [tab, setTab] = useState<"details" | "waitlist" | "analytics">("details");
+  const [tab, setTab] = useState<"details" | "signups" | "waitlist" | "analytics">("details");
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "analytics" || t === "waitlist") setTab(t);
+    if (t === "analytics" || t === "waitlist" || t === "signups") setTab(t);
   }, []);
-  function chooseTab(next: "details" | "waitlist" | "analytics") {
+  function chooseTab(next: "details" | "signups" | "waitlist" | "analytics") {
     setTab(next);
     const url = new URL(window.location.href);
     if (next === "details") url.searchParams.delete("tab");
@@ -140,14 +141,24 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   // The waitlist: an event with an attendee limit, for its organization.
   const hasWaitlist = owns && event.capacity != null;
   const showWaitlist = hasWaitlist && tab === "waitlist";
+  // Sign-ups: an event that needs registering (signed up on the platform).
+  const hasSignups = owns && event.requires_signup;
+  const showSignups = hasSignups && tab === "signups";
   const tabs = [
     ["details", "Details"],
+    ...(hasSignups ? [["signups", "Sign-ups"]] : []),
     ...(hasWaitlist
       ? [["waitlist", `Waitlist${event.waitlist_count ? ` (${event.waitlist_count})` : ""}`]]
       : []),
     ["analytics", "Analytics"],
-  ] as ["details" | "waitlist" | "analytics", string][];
-  const current = showAnalytics ? "analytics" : showWaitlist ? "waitlist" : "details";
+  ] as ["details" | "signups" | "waitlist" | "analytics", string][];
+  const current = showAnalytics
+    ? "analytics"
+    : showSignups
+      ? "signups"
+      : showWaitlist
+        ? "waitlist"
+        : "details";
 
   async function restore() {
     if (!event) return;
@@ -291,6 +302,10 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
       {showAnalytics ? (
         <div role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics">
           <EventAnalyticsPanel eventId={event.id} />
+        </div>
+      ) : showSignups ? (
+        <div role="tabpanel" id="panel-signups" aria-labelledby="tab-signups">
+          <SignupsPanel eventId={event.id} />
         </div>
       ) : showWaitlist ? (
         <div role="tabpanel" id="panel-waitlist" aria-labelledby="tab-waitlist">

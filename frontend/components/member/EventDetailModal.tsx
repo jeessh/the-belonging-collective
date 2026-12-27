@@ -40,10 +40,10 @@ export function EventDetailModal({
 }: {
   /** Prototype (the page): this member signed up, not only saved it. */
   going?: boolean;
-  /** Prototype: Sign up — marks going (or, on an organizer's own site,
-      sends them there first). Without it the page keeps Save / Register. */
+  /** Sign up — the form for an event that needs it, otherwise a save.
+      Without it the page keeps the dialog's buttons. */
   onSignUp?: (event: Event) => void;
-  /** Prototype: no longer going (it stays saved for later). */
+  /** Cancel the sign-up (the event stays saved). */
   onCancelGoing?: (event: Event) => void;
   /** Experiment: a full page over the feed column (Back to events above the
       title) instead of a dialog. */
@@ -95,8 +95,6 @@ export function EventDetailModal({
 
   // Prototype (the page): Sign up (going) and Save for later (only saved),
   // on every event the member can save.
-  const external =
-    event.requires_signup && event.registration_mode === "external" && !!event.registration_url;
   const pageActions =
     asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
       going ? (
@@ -113,13 +111,13 @@ export function EventDetailModal({
         </Button>
       ) : (
         <>
-          {/* Needs registering: Sign up (on an organizer's own site it
-              sends them there). */}
+          {/* Needs registering: Sign up opens the form, here on the
+              platform. */}
           <Button
             variant="primary"
             size="lg"
             onClick={() => onSignUp(event)}
-            trailingIcon={external ? <ExternalLink /> : <ClipboardPen />}
+            trailingIcon={<ClipboardPen />}
           >
             Sign up
           </Button>
