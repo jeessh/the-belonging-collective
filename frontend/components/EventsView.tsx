@@ -1934,8 +1934,9 @@ export function EventsView({
         {/* Card View / List View at the far right (Accessibility Tools sits on
             the "Discover Events" row). */}
         <div className="flex items-center gap-2 sm:gap-4">
-          {/* The saved page is one list; there is no card / list to pick. */}
-          {view !== "saved" && (
+          {/* The saved page is one list, and an event page one event; there
+              is no card / list to pick on either. */}
+          {view !== "saved" && !(EVENT_AS_PAGE && detailFor) && (
           <div data-tour="view">
             <SegmentedToggle
               label="View"
