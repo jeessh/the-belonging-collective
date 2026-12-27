@@ -1463,6 +1463,15 @@ export function EventsView({
     goRef.current({ event: ev.id });
   }, []);
   const closeDetail = useCallback(() => leaveRef.current("event", { event: null }), []);
+  // The event page's "Back to events": always the feed, in the view (card
+  // or list) the member was last on — out of All Saved Events too, when the
+  // event was opened from there. From the feed it steps back like Back.
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const backToEvents = useCallback(() => {
+    if (viewRef.current === "saved") goRef.current({ event: null, saved: false });
+    else leaveRef.current("event", { event: null });
+  }, []);
 
   // ---- preferences (persist to profile) ----
   const setPref = useCallback(async (patch: MePrefs) => {
@@ -2016,7 +2025,7 @@ export function EventsView({
               // The live copy, so joining the waitlist shows at once.
               event={events.find((e) => e.id === detailFor.id) ?? detailFor}
               saved={saved.has(detailFor.id)}
-              onClose={closeDetail}
+              onClose={backToEvents}
               onSave={(ev) => void attend(ev)}
               onUnsave={(ev) => void unsave(ev)}
               onRegister={setRegisterFor}
