@@ -100,14 +100,10 @@ export function EventDetailModal({
   const pageActions =
     asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
       going ? (
-        <>
-          <Button variant="secondary" size="lg" disabled trailingIcon={<Check />}>
-            Going
-          </Button>
-          <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onCancelGoing?.(event)}>
-            Not going
-          </Button>
-        </>
+        // Going: just the way back out (the label above says it).
+        <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onCancelGoing?.(event)}>
+          Not Going
+        </Button>
       ) : (
         <>
           {/* Save leads (primary, left); marking yourself going is the
