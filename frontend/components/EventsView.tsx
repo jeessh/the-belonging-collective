@@ -1456,8 +1456,21 @@ export function EventsView({
 
   // Each a history move (lib/placeHistory): Back closes the saved page.
   // Closes an open event (the event page would cover the list otherwise).
-  const openSaved = useCallback(() => goRef.current({ saved: true, event: null }), []);
-  const closeSaved = useCallback(() => leaveRef.current("saved", { saved: false }), []);
+  // Opened over an event (which it closes), stepping back would land on
+  // that event: remember, so "Back to events" goes to the feed instead.
+  const savedOverEvent = useRef(false);
+  const openSaved = useCallback(() => {
+    savedOverEvent.current = !!detailForRef.current;
+    goRef.current({ saved: true, event: null });
+  }, []);
+  // All Saved Events' "Back to events": always the feed, in the last view
+  // (card or list) — stepping back like Back when that's where it came from.
+  const closeSaved = useCallback(() => {
+    if (savedOverEvent.current) {
+      savedOverEvent.current = false;
+      goRef.current({ saved: false, event: null });
+    } else leaveRef.current("saved", { saved: false });
+  }, []);
   const openDetail = useCallback((ev: Event) => {
     detailEventRef.current = ev;
     goRef.current({ event: ev.id });

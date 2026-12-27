@@ -690,7 +690,9 @@ can open.
   with the list (no sticky bar, no line); the top bar hides Card View / List View while it is open. **The saved side panel (rail or open panel) stays while All Saved
   Events is open** — it used to step aside, which read as the side menu
   vanishing (the phone's bar still hides); opening it also closes an open
-  event (`openSaved` sets `event: null`). No
+  event (`openSaved` sets `event: null`) — and then its "Back to events"
+  goes to the feed in the last view rather than stepping back onto that
+  event (`savedOverEvent` in EventsView). No
   Google Calendar button here (the sidebar's remains). It has no fetch of
   its own: it is handed the feed's `savedEvents` (and `unsave`), so an
   un-save there and the Undo on its toast show at once. Its dialog is named
