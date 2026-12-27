@@ -66,8 +66,8 @@ function noteOf(event: Event, saved: boolean, going: boolean): Note {
       detail: `Sign up to save your place with ${org}.`,
     };
   return {
-    title: "Drop in — no registration needed",
-    detail: "Mark as going to add it to your saved events, with a reminder the day before.",
+    title: "Drop-in Event",
+    detail: "No event registration is required",
   };
 }
 
