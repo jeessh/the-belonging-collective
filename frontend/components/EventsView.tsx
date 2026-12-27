@@ -1455,8 +1455,7 @@ export function EventsView({
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Each a history move (lib/placeHistory): Back closes the saved page.
-  // Closes an open event (the event page would cover the list otherwise).
-  const openSaved = useCallback(() => goRef.current({ saved: true, event: null }), []);
+  const openSaved = useCallback(() => goRef.current({ saved: true }), []);
   const closeSaved = useCallback(() => leaveRef.current("saved", { saved: false }), []);
   const openDetail = useCallback((ev: Event) => {
     detailEventRef.current = ev;
@@ -1962,10 +1961,9 @@ export function EventsView({
       {/* The saved column sits beside the feed from `sm`; on a phone it is a
           bar under it, so it comes after the feed in the DOM as well. */}
       <div className="relative flex min-h-0 flex-1 max-sm:flex-col">
-        {/* The saved column stays while All Saved Events is open (it used
-            to step aside, which read as the side menu vanishing); the
-            phone's bar still does. */}
-        {!phone && (
+        {/* All Saved Events is the whole list already, so the saved column
+            (or the phone's bar) steps aside while it is open. */}
+        {!phone && view !== "saved" && (
           <SavedSidebar
             ref={dropRef}
             layout={sidebarOpen ? "panel" : "rail"}
