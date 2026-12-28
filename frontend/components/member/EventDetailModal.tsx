@@ -161,7 +161,8 @@ export function EventDetailModal({
           actionsInHeader={asPage}
           saved={saved}
           stickyActions={!asPage}
-          tools={
+          // The page's Share and Print are in the top bar (EventsView).
+          tools={asPage ? undefined :
             <EventTools
               event={event}
               printLeads={readOnly}

@@ -90,6 +90,7 @@ import { OrgPicker, type OrgOption } from "@/components/member/OrgPicker";
 import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
 import { useProtoGoing } from "@/lib/protoGoing";
 import { SignUpForm } from "@/components/member/SignUpForm";
+import { EventTools } from "@/components/member/EventTools";
 
 /** Experiment: an event's details open as a page over the feed column,
     not a dialog. */
@@ -2032,6 +2033,17 @@ export function EventsView({
               soft
             />
           </div>
+          )}
+          {/* On an event page, its Share and Print take the toggle's place
+              (Print not on a phone). */}
+          {EVENT_AS_PAGE && detailFor && view !== "saved" && (
+            <div className="[&_button]:!min-h-10 [&_button]:!px-4 [&_button]:!py-1.5 [&_button]:!text-lg [&_button_svg]:!size-5">
+              <EventTools
+                event={events.find((e) => e.id === detailFor.id) ?? detailFor}
+                outlined
+                printOnPhone={false}
+              />
+            </div>
           )}
         </div>
       </header>
