@@ -92,6 +92,33 @@ export function EventDetailModal({
     share?.focus();
   }, [view]);
   const savedHere = !readOnly && saved && canSave && !waitlistState(event);
+  // "Cancel registration" asks first: it un-saves the event too.
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const cancelDialog = confirmCancel && (
+    <div className="relative z-[70]">
+      <Modal title="Are you sure you want to cancel?" size="md" snug onClose={() => setConfirmCancel(false)}>
+        <p className="mt-2 text-lg leading-[1.4] text-fg-muted">
+          Cancelling will remove this event from your saved list.
+        </p>
+        <div className="modal-footer mt-6 flex gap-3 [&>*]:flex-1">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => {
+              setConfirmCancel(false);
+              onCancelGoing?.(event);
+              onUnsave(event);
+            }}
+          >
+            Continue
+          </Button>
+          <Button size="lg" onClick={() => setConfirmCancel(false)}>
+            Cancel
+          </Button>
+        </div>
+      </Modal>
+    </div>
+  );
 
   // Prototype (the page): Sign up (going) and Save for later (only saved),
   // on every event the member can save.
@@ -100,7 +127,7 @@ export function EventDetailModal({
       going ? (
         // Going or signed up: one full-width button that undoes it (the
         // event stays saved).
-        <Button variant="danger" size="lg" onClick={() => onCancelGoing?.(event)} trailingIcon={<X />}>
+        <Button variant="danger" size="lg" onClick={() => setConfirmCancel(true)} trailingIcon={<X />}>
           Cancel registration
         </Button>
       ) : (
@@ -278,6 +305,8 @@ export function EventDetailModal({
 
   if (asPage)
     return (
+      <>
+      {cancelDialog}
       <EventPage
         event={event}
         onBack={close}
@@ -290,6 +319,7 @@ export function EventDetailModal({
           )
         }
       />
+      </>
     );
 
   return (
