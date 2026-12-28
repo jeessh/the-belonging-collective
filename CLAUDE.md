@@ -1238,7 +1238,8 @@ can open.
   Registration required Yes / No, then the limit, then Cost.
   **The form is 70 / 30 from `lg`**: the fields (Event tags last) on the
   left, the picture on the right — **square**
-  (`ImageDrop frameClassName="aspect-square"`) and sticky. The meeting
+  (`ImageDrop frameClassName="aspect-square"`), not sticky — it scrolls
+  with the page. The meeting
   link dialog is `Modal size="md"` (512px).
   The box holds four switch rows (`Switch labelFirst`: words left, switch
   right): Registration required, Attendee limit (while registering), Paid

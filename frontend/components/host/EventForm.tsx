@@ -690,10 +690,10 @@ export function EventForm({
           large, staying in view as the form scrolls. One column below lg,
           the picture first. The buttons are in the header, top right. */}
       {/* From lg the fields take 70% on the left and the picture 30% on
-          the right (square, staying in view as the form scrolls); one
+          the right (square; it scrolls with the page); one
           column below lg, the picture first. */}
       <div className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
-        <div className="flex min-w-0 flex-col gap-6 lg:order-2 lg:sticky lg:top-6">
+        <div className="flex min-w-0 flex-col gap-6 lg:order-2">
           {/* No label over the picture: it speaks for itself. Its buttons
               still say "Event image" to a screen reader, and a missing one
               on create is in the "Still needed" summary. */}
