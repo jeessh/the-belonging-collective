@@ -981,9 +981,12 @@ can open.
   field's leading icon (`.field-icon`: date, time, place) is 16px, thin and
   grey, 10px from the edge; date and time boxes hide the browser's picker
   button and open the picker on click (`TextField`). **The event form's start / end
-  times are `host/TimeSelect`**: hour, minute and AM / PM dropdowns in one
-  box, minutes 00, 05 … 55 only (a time already saved off that grid keeps
-  its minute as an extra choice). The event screens' information icons (a
+  times are `host/TimeSelect`**: one menu each, every 15 minutes, like a
+  calendar app — a button ("2:30pm") opening a scrolling listbox with the
+  chosen time scrolled to the middle (arrows, Page / Home / End, Enter,
+  Escape). The end time's list starts at the start time and says how long
+  each makes it ("4:15pm (15 mins)", "5:00pm (1 hr)"), with "No end time"
+  first. A time saved off the grid stays in the list. The event screens' information icons (a
   card's or the details page's date / time / place, the going and clicks
   counts, the filter groups) carry `.info-icon` and get the same look, 8px
   from their text; icons on buttons are actions and keep their size. In the event form the

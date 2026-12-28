@@ -802,7 +802,7 @@ export function EventForm({
                 <RequiredMark />
               </p>
               <div className="flex items-start gap-2">
-                {/* Hour, minute (00, 05 … 55) and AM / PM dropdowns — the
+                {/* One menu each, every 15 minutes (as a calendar app) — the
                     browser's time box let any minute be typed. */}
                 <TimeSelect
                   label="Start time"
@@ -817,6 +817,8 @@ export function EventForm({
                 </span>
                 <TimeSelect
                   label="End time"
+                  // The list starts at the start time, with durations.
+                  from={values.time || undefined}
                   value={values.endTime}
                   error={fieldError("endTime")}
                   onChange={(v) => set("endTime", v)}
