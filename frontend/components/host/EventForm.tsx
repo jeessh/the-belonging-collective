@@ -874,8 +874,12 @@ export function EventForm({
                 give any more — a link an event already had is kept as it
                 is. On, it offers an optional attendee limit: a switch, and
                 the number only while it's on (turning it off clears it). */}
-            <div className="field flex flex-col gap-3">
+            {/* In a box: each setting a full-width row, its words on the
+                left and the switch at the right, a line between rows. */}
+            <div className="field flex flex-col divide-y divide-line-card rounded-card border border-line-card">
               <Switch
+                labelFirst
+                className="px-4 py-3"
                 label="Registration required"
                 checked={values.requiresSignup}
                 onChange={(next) => {
@@ -888,28 +892,31 @@ export function EventForm({
                 }}
               />
               {values.requiresSignup && (
-                <Switch
-                  label="Attendee limit"
-                  checked={limitOn}
-                  onChange={(next) => {
-                    setLimitOn(next);
-                    if (!next) set("capacity", "");
-                  }}
-                />
-              )}
-              {values.requiresSignup && limitOn && (
-                <TextField
-                  label="Most people who can come"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  required
-                  className="max-w-[260px]"
-                  value={values.capacity}
-                  onChange={(e) => set("capacity", e.target.value)}
-                  error={fieldError("capacity")}
-                  placeholder="20"
-                />
+                <div className="flex flex-col gap-3 px-4 py-3">
+                  <Switch
+                    labelFirst
+                    label="Attendee limit"
+                    checked={limitOn}
+                    onChange={(next) => {
+                      setLimitOn(next);
+                      if (!next) set("capacity", "");
+                    }}
+                  />
+                  {limitOn && (
+                    <TextField
+                      label="Most people who can come"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      required
+                      className="max-w-[260px]"
+                      value={values.capacity}
+                      onChange={(e) => set("capacity", e.target.value)}
+                      error={fieldError("capacity")}
+                      placeholder="20"
+                    />
+                  )}
+                </div>
               )}
             </div>
             {/* Cost on its own row — Free or Paid, a label only. */}

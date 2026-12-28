@@ -12,16 +12,22 @@ export function Switch({
   checked,
   onChange,
   label,
+  labelFirst = false,
   className = "",
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: ReactNode;
+  /** The label filling the row on the left, the switch at its right end
+      (the event form's settings box). The label flips it too. */
+  labelFirst?: boolean;
   className?: string;
 }) {
   const id = useId();
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
+    <div
+      className={`flex items-center gap-3 ${labelFirst ? "flex-row-reverse justify-between" : ""} ${className}`}
+    >
       <button
         type="button"
         role="switch"
@@ -39,7 +45,11 @@ export function Switch({
           }`}
         />
       </button>
-      <span id={id} className="field-label text-lg font-medium text-fg">
+      <span
+        id={id}
+        onClick={labelFirst ? () => onChange(!checked) : undefined}
+        className={`field-label text-lg font-medium text-fg ${labelFirst ? "flex-1 cursor-pointer select-none" : ""}`}
+      >
         {label}
       </span>
     </div>
