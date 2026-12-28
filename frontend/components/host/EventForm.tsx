@@ -807,6 +807,8 @@ export function EventForm({
                   placeholder="9:00 AM"
                   className="min-w-0 flex-1 [&>label]:sr-only"
                   type="time"
+                  // Minutes in steps of 5 (the picker and the arrow keys).
+                  step={300}
                   icon={<Clock />}
                   required
                   value={values.time}
@@ -822,6 +824,8 @@ export function EventForm({
                   placeholder="11:00 AM"
                   className="min-w-0 flex-1 [&>label]:sr-only"
                   type="time"
+                  // Minutes in steps of 5 (the picker and the arrow keys).
+                  step={300}
                   icon={<Clock />}
                   value={values.endTime}
                   error={fieldError("endTime")}
@@ -875,7 +879,8 @@ export function EventForm({
                 is. On, it offers an optional attendee limit: a switch, and
                 the number only while it's on (turning it off clears it). */}
             {/* In a box: each setting a full-width row, its words on the
-                left and the switch at the right, a line between rows. */}
+                left and its control at the right, a line between rows —
+                registration, attendee limit, cost. */}
             <div className="field flex flex-col divide-y divide-line-card rounded-card border border-line-card">
               <Switch
                 labelFirst
@@ -918,40 +923,40 @@ export function EventForm({
                   )}
                 </div>
               )}
-            </div>
-            {/* Cost on its own row — Free or Paid, a label only. */}
-            <Section title="Cost">
-              {/* The toggle, with the payments note beside it on one row. */}
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-                <SegmentedToggle<"free" | "paid">
-                  size="sm"
-                  label="Cost"
-                  value={paid ? "paid" : "free"}
-                  onChange={(v) =>
-                    // Paid is only a label (no payments here): a plain "Paid"
-                    // unless the event already carries a price of its own.
-                    v === "free"
-                      ? set("pricingModel", "free")
-                      : !paid &&
-                        onChange((prev) => ({
-                          ...prev,
-                          pricingModel: "custom",
-                          priceNote: prev.priceNote.trim() || "Paid",
-                        }))
-                  }
-                  segments={[
-                    { value: "free", label: "Free" },
-                    { value: "paid", label: "Paid" },
-                  ]}
-                />
-                {/* Cost is a label for members, nothing more. */}
-                <p className="min-w-0 text-base text-fg-muted">
+              {/* Cost: the words on the left, Free / Paid at the right, and
+                  the payments note under them — Paid is only a label. */}
+              <div className="flex flex-col gap-2 px-4 py-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="field-label text-lg font-medium text-fg">Cost</span>
+                  <SegmentedToggle<"free" | "paid">
+                    size="sm"
+                    label="Cost"
+                    value={paid ? "paid" : "free"}
+                    onChange={(v) =>
+                      // Paid is only a label (no payments here): a plain "Paid"
+                      // unless the event already carries a price of its own.
+                      v === "free"
+                        ? set("pricingModel", "free")
+                        : !paid &&
+                          onChange((prev) => ({
+                            ...prev,
+                            pricingModel: "custom",
+                            priceNote: prev.priceNote.trim() || "Paid",
+                          }))
+                    }
+                    segments={[
+                      { value: "free", label: "Free" },
+                      { value: "paid", label: "Paid" },
+                    ]}
+                  />
+                </div>
+                <p className="text-base text-fg-muted">
                   This platform doesn&rsquo;t process payments. The cost is
                   only shown to members for their information &mdash; collect
                   any payment yourselves.
                 </p>
               </div>
-            </Section>
+            </div>
             {/* External links (a flyer, a map, the agency's page): a label
                 and an address per row, the first row always there with + to
                 add another beside it, up to LINKS_MAX; later rows have ×. */}
