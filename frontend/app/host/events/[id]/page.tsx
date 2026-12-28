@@ -190,7 +190,7 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
 
   return (
     // Centred with wide margins, like the create / edit pages it mirrors.
-    <div className="mx-auto flex w-full max-w-[1296px] flex-col gap-8 sm:px-4 sm:py-2 lg:px-12 lg:py-4">
+    <div className="mx-auto flex w-full max-w-[1296px] flex-col gap-8 sm:px-8 sm:py-2 lg:px-20 lg:py-4 xl:px-32">
       <PageHeader
         title={event.title}
         titleClassName="event-title"
@@ -337,11 +337,11 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
         // The event form's layout, group for group and in its words, so an
         // event reads back exactly as it was entered — every field, with
         // what an empty one means ("None", "No limit", "Any age").
-        className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+        className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]"
       >
-        {/* The form's picture: on the right from lg, large and staying in
-            view; first in one column. */}
-        <div className="h-[300px] w-full overflow-hidden rounded-control bg-surface-subtle lg:sticky lg:top-6 lg:order-2 lg:h-[520px]">
+        {/* The form's picture: 30% on the right from lg, square, scrolling
+            with the page (as in the edit view); first in one column. */}
+        <div className="aspect-square w-full overflow-hidden rounded-control bg-surface-subtle lg:order-2">
           <EventImg event={event} className="h-full w-full object-cover" />
         </div>
 

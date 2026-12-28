@@ -603,7 +603,7 @@ export function EventForm({
             // Top right: Cancel, the page's own (Un-publish on edit), then
             // the primary — Publish / Save — at the far right.
             <>
-              <Link href={header.backHref} onClick={header.onBack} className={buttonClass("ghost")}>
+              <Link href={header.backHref} onClick={header.onBack} className={buttonClass("secondary")}>
                 Cancel
               </Link>
               {header.actions}
