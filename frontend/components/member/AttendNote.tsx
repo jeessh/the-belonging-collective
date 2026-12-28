@@ -32,16 +32,19 @@ function noteOf(event: Event, saved: boolean, going: boolean): Note {
   if (wait === "join")
     return { title: "This event is full", detail: `Join the waitlist and ${org} will email you if a spot opens up.` };
 
-  // Signed up (here, on the platform), or only saved.
+  // Signed up (here, on the platform) or marked going — either one saves
+  // the event, so it reaches the member's calendar — or only saved.
   if (going && event.requires_signup)
     return {
       title: "You're signed up",
-      detail: `${org} has your name and email. It's in your saved events, with a reminder the day before.`,
+      detail: `${org} has your name and email. It's saved to your calendar, with a reminder the day before.`,
     };
   if (going)
-    return { title: "You're going", detail: "It's in your saved events. We'll email you a reminder the day before." };
-  if (saved)
+    return { title: "You're going", detail: "It's saved to your calendar, with a reminder the day before." };
+  if (saved && event.requires_signup)
     return { title: "Saved for later", detail: "You haven't signed up yet. Sign up when you're ready." };
+  if (saved)
+    return { title: "Saved for later", detail: "Mark as going when you're sure you'll be there." };
   if (event.requires_signup)
     return {
       title: "Registration required",

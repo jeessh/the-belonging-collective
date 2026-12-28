@@ -98,36 +98,33 @@ export function EventDetailModal({
   const pageActions =
     asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
       going ? (
-        // Going: just the way back out (the label above says it). On a
-        // drop-in, not going un-saves it (going is being saved there).
-        <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => (event.requires_signup ? onCancelGoing?.(event) : onUnsave(event))}>
+        // Going (marked, or signed up): just the way back out. The event
+        // stays saved.
+        <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onCancelGoing?.(event)}>
           Not Going
-        </Button>
-      ) : !event.requires_signup ? (
-        // A drop-in: one button, which saves it — going and saved are the
-        // same thing when there's nothing to sign up for.
-        <Button variant="primary" size="lg" onClick={() => onSignUp(event)} trailingIcon={<Check />}>
-          Mark as Going
         </Button>
       ) : (
         <>
-          {/* Needs registering: Sign up opens the form, here on the
-              platform. */}
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={() => onSignUp(event)}
-            trailingIcon={<ClipboardPen />}
-          >
-            Sign up
-          </Button>
-          {/* No Save for later any more; one saved earlier (from the feed)
-              can still be un-saved here. */}
-          {saved && (
+          {/* Save leads (primary, left; Un-save once saved); the second step
+              is secondary — Mark as going for a drop-in, Sign up (the form,
+              here on the platform) for an event that needs it. Either one
+              saves it too, so it reaches the member's calendar. */}
+          {saved ? (
             <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
               Un-save
             </Button>
+          ) : (
+            <Button variant="primary" size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
+              Save event
+            </Button>
           )}
+          <Button
+            size="lg"
+            onClick={() => onSignUp(event)}
+            trailingIcon={event.requires_signup ? <ClipboardPen /> : <Check />}
+          >
+            {event.requires_signup ? "Sign up" : "Mark as going"}
+          </Button>
         </>
       )
     ) : null;

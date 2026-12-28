@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 import {
   Bookmark,
   BookmarkCheck,
+  Check,
   CalendarDays,
   ClipboardPen,
   MoreHorizontal,
@@ -78,7 +79,13 @@ export const CaregiverFeed = memo(function CaregiverFeed({
   savedTag = true,
   group,
   tools,
+  going,
+  onGoing,
 }: {
+  /** Drop-ins marked as going (the list view's "Mark as going"). */
+  going?: Set<string>;
+  /** Mark a drop-in as going, or not (it saves it too). */
+  onGoing?: (event: Event, on: boolean) => void;
   /** In place of Filter, beside the search box (the saved page:
       Share and Print). */
   tools?: ReactNode;
@@ -211,6 +218,8 @@ export const CaregiverFeed = memo(function CaregiverFeed({
               printIcon={printIcon}
               saveIcon={saveIcon}
               savedTag={savedTag}
+                  going={going?.has(ev.id) ?? false}
+                  onGoing={onGoing ? (on) => onGoing(ev, on) : undefined}
                 />
               ))}
             </div>
@@ -306,7 +315,11 @@ function MemberEventCard({
   printIcon = false,
   saveIcon = false,
   savedTag = true,
+  going = false,
+  onGoing,
 }: {
+  going?: boolean;
+  onGoing?: (on: boolean) => void;
   removeIcon?: boolean;
   printIcon?: boolean;
   saveIcon?: boolean;
@@ -445,12 +458,39 @@ function MemberEventCard({
               onPrint={() => setPrinting(true)}
               onUnsave={saved ? onUnsave : undefined}
             />
+            {/* Save leads (primary, at the very right); the second step
+                is secondary beside it — Mark as going for a drop-in, Sign up
+                for an event that needs it. */}
+            {canSave && onGoing && (
+              <Button
+                size="md"
+                onClick={() =>
+                  going ? onGoing(false) : event.requires_signup ? onRegister() : onGoing(true)
+                }
+                aria-pressed={going}
+                trailingIcon={going ? <Check /> : event.requires_signup ? <ClipboardPen /> : <Check />}
+                aria-label={
+                  going
+                    ? `${event.requires_signup ? "Signed up for" : "Going to"} ${event.title}. Press to undo`
+                    : `${event.requires_signup ? "Sign up for" : "Mark as going to"} ${event.title}`
+                }
+                className="max-sm:flex-1 sm:w-44"
+              >
+                {going
+                  ? event.requires_signup
+                    ? "Signed up"
+                    : "Going"
+                  : event.requires_signup
+                    ? "Sign up"
+                    : "Mark as going"}
+              </Button>
+            )}
             {canSave &&
               (saved ? (
                 <Button size="md" disabled trailingIcon={<BookmarkCheck />} className="max-sm:flex-1 sm:w-44">
                   Event saved
                 </Button>
-              ) : event.requires_signup ? (
+              ) : !onGoing && event.requires_signup ? (
                 <Button
                   variant="primary"
                   size="md"

@@ -1436,6 +1436,34 @@ export function EventsView({
     },
     [markGoing, toast],
   );
+
+  // Going, for both kinds: a drop-in marked going (it's saved too), or a
+  // sign-up. The second button on the list cards and the event page.
+  const goingSet = useMemo(() => {
+    const out = new Set<string>(mySignUps);
+    for (const id of goingIds) if (saved.has(id)) out.add(id);
+    return out;
+  }, [mySignUps, goingIds, saved]);
+  const setGoing = useCallback(
+    (ev: Event, on: boolean) => {
+      if (ev.requires_signup) {
+        if (on) openSignUp(ev);
+        else cancelSignUpFor(ev);
+        return;
+      }
+      if (!on) {
+        markGoing(ev.id, false);
+        return;
+      }
+      if (!signedInRef.current) {
+        void attend(ev); // asks them to log in first
+        return;
+      }
+      if (!savedRef.current.has(ev.id)) void attend(ev);
+      markGoing(ev.id, true);
+    },
+    [openSignUp, cancelSignUpFor, markGoing, attend],
+  );
   const saveRegistered = useCallback(
     (ev: Event) => {
       if (viewModeRef.current === "card" && !detailForRef.current && currentIdRef.current === ev.id) {
@@ -2089,13 +2117,9 @@ export function EventsView({
           {detailFor && EVENT_AS_PAGE && (
             <EventDetailModal
               asPage
-              // A drop-in is going once saved; otherwise going is its own mark.
-              going={
-                saved.has(detailFor.id) &&
-                (!detailFor.requires_signup || signedUp(detailFor.id))
-              }
-              onSignUp={(ev) => (ev.requires_signup ? openSignUp(ev) : void attend(ev))}
-              onCancelGoing={cancelSignUpFor}
+              going={goingSet.has(detailFor.id)}
+              onSignUp={(ev) => setGoing(ev, true)}
+              onCancelGoing={(ev) => setGoing(ev, false)}
               // The live copy, so joining the waitlist shows at once.
               event={events.find((e) => e.id === detailFor.id) ?? detailFor}
               saved={saved.has(detailFor.id)}
@@ -2246,6 +2270,8 @@ export function EventsView({
                 removeIcon
                 printIcon
                 saveIcon
+                going={goingSet}
+                onGoing={setGoing}
               />
                 </div>
               </div>
