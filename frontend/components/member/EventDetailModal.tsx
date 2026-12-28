@@ -118,20 +118,28 @@ export function EventDetailModal({
           size="lg"
           aria-pressed={going}
           onClick={() => (going ? onCancelGoing?.(event) : onSignUp(event))}
-          // No icon until pressed; then a green check before the word.
-          leadingIcon={going ? <Check className="!text-tag-free-fg" /> : undefined}
-          // Pressed or not, plain white with the grey edge: the words and
-          // the check say it. One width whatever it says, so pressing it
-          // doesn't move anything.
-          className="sm:w-52"
+          // Pressed: a green check before the word, and on hover / keyboard
+          // focus it says what a press does now.
+          className="group sm:w-52"
+          // Not pressed: its icon after the word (a check, or the clipboard
+          // for Sign up). Pressed: the green check before the word instead.
+          trailingIcon={going ? undefined : event.requires_signup ? <ClipboardPen /> : <Check />}
         >
-          {going
-            ? event.requires_signup
-              ? "Signed up"
-              : "Going"
-            : event.requires_signup
-              ? "Sign up"
-              : "Mark as going"}
+          {going ? (
+            <>
+              <span className="inline-flex items-center gap-3 group-hover:hidden group-focus-visible:hidden">
+                <Check aria-hidden="true" className="size-5 shrink-0 !text-tag-free-fg" />
+                {event.requires_signup ? "Signed up" : "Going"}
+              </span>
+              <span aria-hidden="true" className="hidden group-hover:inline group-focus-visible:inline">
+                {event.requires_signup ? "Cancel sign-up" : "Not going"}
+              </span>
+            </>
+          ) : event.requires_signup ? (
+            "Sign up"
+          ) : (
+            "Mark as going"
+          )}
         </Button>
       </>
     ) : null;
