@@ -1232,6 +1232,12 @@ can open.
   event has is carried through unchanged, and the details page shows it as
   "Registration link (older events)"). The details page mirrors it:
   Registration required Yes / No, then the limit, then Cost.
+  The box holds four switch rows (`Switch labelFirst`: words left, switch
+  right): Registration required, Attendee limit (while registering), Paid
+  event (the payments note under it while on) and **Special access** (on:
+  `AccessPicker inline` — the group picker, "Choose a group", New group /
+  Add members; off is everyone). The grey Special access box is gone from
+  the form (the picker's boxed form remains for other callers).
 - **Console:** an event that needs registering has a **Sign-ups** tab
   (`?tab=signups`, `host/SignupsPanel`, owners only): name, email, date,
   Member / Guest, from `GET /events/{id}/registrations`.

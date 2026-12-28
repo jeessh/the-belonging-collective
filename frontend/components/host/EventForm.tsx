@@ -565,6 +565,8 @@ export function EventForm({
 
   const paid = values.pricingModel !== "free";
   const priceTemplate = templateFor(values.pricingModel);
+  // The Special access switch: on when the event already has a group.
+  const [accessOn, setAccessOn] = useState(() => values.accessMode === "group");
   // The attendee limit's switch: on when the event already has one.
   const [limitOn, setLimitOn] = useState(() => values.capacity.trim() !== "");
 
@@ -918,6 +920,37 @@ export function EventForm({
                   </p>
                 )}
               </div>
+              {/* Special access: a switch; on, a group picker under it
+                  (only that group's approved members see the event). Off
+                  is everyone. */}
+              <div className="flex flex-col gap-3 px-4 py-3">
+                <Switch
+                  labelFirst
+                  label="Special access"
+                  checked={accessOn}
+                  onChange={(next) => {
+                    setAccessOn(next);
+                    if (!next)
+                      onChange((prev) => ({ ...prev, accessMode: "everyone", accessGroupId: null }));
+                  }}
+                />
+                {accessOn && (
+                  <>
+                    <p className="text-base text-fg-muted">
+                      Only the chosen group&rsquo;s approved members will see this event.
+                    </p>
+                    <AccessPicker
+                      inline
+                      hostId={hostId}
+                      mode={values.accessMode}
+                      groupId={values.accessGroupId}
+                      onChange={(accessMode, accessGroupId) =>
+                        onChange((prev) => ({ ...prev, accessMode, accessGroupId }))
+                      }
+                    />
+                  </>
+                )}
+              </div>
             </div>
             {/* External links (a flyer, a map, the agency's page): a label
                 and an address per row, the first row always there with + to
@@ -986,15 +1019,6 @@ export function EventForm({
                 ))}
               </div>
             </Section>
-            {/* Special access: a switch; on, the group picker under it. */}
-            <AccessPicker
-              hostId={hostId}
-              mode={values.accessMode}
-              groupId={values.accessGroupId}
-              onChange={(accessMode, accessGroupId) =>
-                onChange((prev) => ({ ...prev, accessMode, accessGroupId }))
-              }
-            />
           </Group>
           <Group title="Event tags">
             <Section title="Topics" required>
