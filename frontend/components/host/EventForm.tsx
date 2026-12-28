@@ -11,25 +11,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CalendarDays,
-  Link2,
-  MapPin,
   Pencil,
   Plus,
   Upload,
   X,
 } from "lucide-react";
 import type { Event, EventLink } from "@/lib/api";
+import { fetchAllEvents } from "@/lib/api";
 import { ImageDrop } from "@/components/ImageDrop";
 import { Field, RequiredMark, Select, TextArea } from "@/components/AdminTable";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Switch } from "@/components/ui/Switch";
 import { TimeSelect } from "@/components/host/TimeSelect";
+import { LocationField } from "@/components/host/LocationField";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { TextField } from "@/components/ui/TextField";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { Modal } from "@/components/Modal";
-import { SegmentedToggle } from "@/components/ui/SegmentedToggle";
 import { AccessPicker, type AccessMode } from "@/components/host/AccessPicker";
 import { checkPostingLink } from "@/lib/postingLink";
 import { categoryStyle } from "@/lib/categories";
@@ -44,9 +43,6 @@ import {
 import { FREQUENCIES, type Frequency } from "@/lib/recurrence";
 import { Glyph } from "@/components/ui/Glyph";
 import { PageHeader } from "@/components/host/PageHeader";
-
-/** A location that is a meeting app or plainly online, not a place. */
-const ONLINE_PLACE = /\b(online|virtual|zoom|teams|google meet|meet\.google|webex|skype)\b/i;
 
 /** Mirrors DESCRIPTION_MAX and LINKS_MAX in app/schemas/event.py: a new or
     changed description is 500 characters at most; an older, longer one
@@ -514,25 +510,32 @@ export function EventForm({
     key: K,
     v: EventFormValues[K],
   ) => onChange((prev) => ({ ...prev, [key]: v }));
-  // Venue and location answer the same question, so each nudges the other.
-  // Switching venue swaps the box between an address and a meeting link,
-  // keeping whatever was typed in the other one in case they switch back;
-  // typing a meeting app or "online" as an address switches to Virtual.
-  const otherPlace = useRef("");
-  const setVenue = (virtual: boolean) => {
-    onChange((prev) => {
-      if (prev.isVirtual === virtual) return prev;
-      const stashed = otherPlace.current;
-      otherPlace.current = prev.location;
-      return { ...prev, isVirtual: virtual, location: stashed };
-    });
-  };
-  const setLocation = (text: string) =>
-    onChange((prev) => ({
-      ...prev,
-      location: text,
-      isVirtual: prev.isVirtual || ONLINE_PLACE.test(text),
-    }));
+  // The organization's earlier in-person locations, newest first, for the
+  // Location box to offer.
+  const [recentPlaces, setRecentPlaces] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetchAllEvents()
+      .then((events) => {
+        if (!alive) return;
+        const seen = new Set<string>();
+        const places: string[] = [];
+        for (const e of [...events]
+          .filter((e) => e.host_id === hostId && !e.is_virtual && e.location?.trim())
+          .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))) {
+          const place = e.location!.trim();
+          if (!seen.has(place.toLowerCase())) {
+            seen.add(place.toLowerCase());
+            places.push(place);
+          }
+        }
+        setRecentPlaces(places);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [hostId]);
   // How many link rows show: the ones already filled in, then one more each
   // time "Add a link" is pressed.
   const [linkRows, setLinkRows] = useState(
@@ -825,46 +828,18 @@ export function EventForm({
                 />
               </div>
             </div>
-            {/* Venue and its address / meeting link, side by side. */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-              <Section title="Where">
-                <SegmentedToggle<"virtual" | "inperson">
-                  size="sm"
-                  className="self-start"
-                  label="Venue"
-                  value={values.isVirtual ? "virtual" : "inperson"}
-                  onChange={(v) => setVenue(v === "virtual")}
-                  segments={[
-                    { value: "virtual", label: "Virtual" },
-                    { value: "inperson", label: "In-Person" },
-                  ]}
-                />
-              </Section>
-              {values.isVirtual ? (
-                <TextField
-                  key="meeting"
-                  label="Meeting link"
-                  inputMode="url"
-                  autoComplete="off"
-                  icon={<Link2 />}
-                  value={values.location}
-                  error={fieldError("location")}
-                  onChange={(e) => set("location", e.target.value)}
-                  placeholder="https://meet.google.com/…"
-                />
-              ) : (
-                <TextField
-                  key="address"
-                  label="Address"
-                  required
-                  icon={<MapPin />}
-                  value={values.location}
-                  error={fieldError("location")}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Street address or building"
-                />
-              )}
-            </div>
+            {/* Where: one box for an address or a meeting link (what's
+                typed decides the venue), recent locations offered, a map
+                of the place under it. */}
+            <LocationField
+              value={values.location}
+              virtual={values.isVirtual}
+              recent={recentPlaces}
+              error={fieldError("location")}
+              onChange={(text, virtual) =>
+                onChange((prev) => ({ ...prev, location: text, isVirtual: virtual }))
+              }
+            />
             {/* Registration: one switch. Members sign up here on the
                 platform (the Sign up form), so there's no sign-up link to
                 give any more — a link an event already had is kept as it

@@ -1218,6 +1218,14 @@ can open.
   signed out, this browser's are kept in `lib/protoGoing`'s store. The
   organizer's registration link no longer drives the button — it stays in
   the event's Links. More fields set by the organization are planned.
+- **Where is one Location box** (`host/LocationField`, like a calendar
+  app): "Enter location or virtual link"; what's typed decides the venue
+  (a link or "online" → virtual, `looksVirtual`) — no Virtual / In-Person
+  toggle. Focused, it offers the organization's recent in-person locations
+  (from its events, newest first) and a note about pasting a meeting link
+  (no "create a Zoom / Meet" — there's no integration). An in-person place
+  shows a map under the box (debounced 700ms); a link says what members
+  will see ("Join with Google Meet").
 - **The event form asks one thing: a "Registration required" switch**
   (with Attendee limit under it while on), **above Cost** — no Drop-in /
   Registration toggle and no Sign-up link box any more (a link an older
