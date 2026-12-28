@@ -2135,6 +2135,8 @@ export function EventsView({
             onUnsave={(ev) => void unsave(ev)}
             needsSignUp={(ev) => ev.requires_signup && !goingSet.has(ev.id)}
             onSignUp={openSignUp}
+            isSignedUp={(ev) => ev.requires_signup && goingSet.has(ev.id)}
+            onCancelSignUp={cancelSignUpFor}
           />
 
           {/* Experiment: the event as a page over this column. */}

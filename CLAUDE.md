@@ -1258,6 +1258,11 @@ can open.
   yet**: an amber warning icon first in the card's icons
   (`CaregiverFeed needsSignUp`) — now a bare amber icon right after the card title, no box — tooltip "You haven't signed up yet. Sign
   up for this event to attend it."; pressing it opens `SignUpForm`.
+- **All Saved Events' cards are like the list view's**: Share and Print in
+  the ⋯ menu (`CardMenu`) and one worded button at the right — **Cancel
+  registration** for an event the member signed up for
+  (`CaregiverFeed isSignedUp` / `onCancelSignUp`), else **Un-save event**
+  (both the danger style). The shared list page keeps its icons.
 - **Console:** an event that needs registering has a **Sign-ups** tab
   (`?tab=signups`, `host/SignupsPanel`, owners only): name, email, date,
   Member / Guest, from `GET /events/{id}/registrations`.

@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 import {
   Bookmark,
   BookmarkCheck,
+  X,
   AlertCircle,
   Check,
   CalendarDays,
@@ -84,7 +85,13 @@ export const CaregiverFeed = memo(function CaregiverFeed({
   onGoing,
   needsSignUp,
   onSignUp,
+  isSignedUp,
+  onCancelSignUp,
 }: {
+  /** The saved page: events the member signed up for (their button reads
+      Cancel registration). */
+  isSignedUp?: (event: Event) => boolean;
+  onCancelSignUp?: (event: Event) => void;
   /** The saved page: a saved event the member hasn't signed up for yet,
       which needs it — a warning icon on its card. */
   needsSignUp?: (event: Event) => boolean;
@@ -230,6 +237,8 @@ export const CaregiverFeed = memo(function CaregiverFeed({
                   onGoing={onGoing ? (on) => onGoing(ev, on) : undefined}
                   needsSignUp={needsSignUp?.(ev) ?? false}
                   onSignUp={onSignUp ? () => onSignUp(ev) : undefined}
+                  signedUp={isSignedUp?.(ev) ?? false}
+                  onCancelSignUp={onCancelSignUp ? () => onCancelSignUp(ev) : undefined}
                 />
               ))}
             </div>
@@ -329,7 +338,11 @@ function MemberEventCard({
   onGoing,
   needsSignUp = false,
   onSignUp,
+  signedUp = false,
+  onCancelSignUp,
 }: {
+  signedUp?: boolean;
+  onCancelSignUp?: () => void;
   needsSignUp?: boolean;
   onSignUp?: () => void;
   going?: boolean;
@@ -537,6 +550,40 @@ function MemberEventCard({
                 </Button>
               ))}
 
+          </div>
+        ) : removeIcon && saved ? (
+          // The saved page, like the list view: Share and Print in the ⋯
+          // menu, and one worded button at the very right — Cancel
+          // registration for an event they signed up for, else Un-save event.
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            <CardMenu
+              title={event.title}
+              onShare={() => setSharing(true)}
+              onPrint={() => setPrinting(true)}
+            />
+            {signedUp && onCancelSignUp ? (
+              <Button
+                variant="danger"
+                size="md"
+                onClick={onCancelSignUp}
+                trailingIcon={<X />}
+                aria-label={`Cancel your registration for ${event.title}`}
+                className="max-sm:flex-1 sm:w-52"
+              >
+                Cancel registration
+              </Button>
+            ) : (
+              <Button
+                variant="danger"
+                size="md"
+                onClick={onUnsave}
+                trailingIcon={<Trash2 />}
+                aria-label={`Un-save ${event.title}`}
+                className="max-sm:flex-1 sm:w-52"
+              >
+                Un-save event
+              </Button>
+            )}
           </div>
         ) : (
         <div className="flex items-center gap-2 max-sm:order-2">
