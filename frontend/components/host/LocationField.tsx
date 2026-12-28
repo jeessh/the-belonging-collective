@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Info, MapPin, Video } from "lucide-react";
+import { Link2, MapPin, Video } from "lucide-react";
 import { mapEmbedUrl } from "@/lib/share";
 import { meetingApp, meetingUrl } from "@/lib/place";
 import { RequiredMark } from "@/components/AdminTable";
+import { Modal } from "@/components/Modal";
+import { Button } from "@/components/ui/Button";
+import { TextField } from "@/components/ui/TextField";
 
 /** A meeting link or a word like "online": the event is virtual. */
 const VIRTUAL =
@@ -46,6 +49,8 @@ export function LocationField({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
+  // "Add a virtual meeting link": a dialog to paste it into.
+  const [linkOpen, setLinkOpen] = useState(false);
 
   const typed = value.trim().toLowerCase();
   const matches = recent
@@ -70,23 +75,29 @@ export function LocationField({
     setOpen(false);
     setActive(-1);
   }
+  function openLink() {
+    setOpen(false);
+    setActive(-1);
+    setLinkOpen(true);
+  }
   function onKey(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      setActive((i) => Math.min(matches.length - 1, i + 1));
+      setActive((i) => Math.min(matches.length, i + 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((i) => Math.max(-1, i - 1));
-    } else if (e.key === "Enter" && open && active >= 0 && matches[active]) {
+    } else if (e.key === "Enter" && open && active >= 0) {
       e.preventDefault();
-      choose(matches[active]);
+      if (matches[active]) choose(matches[active]);
+      else openLink();
     } else if (e.key === "Escape") {
       setOpen(false);
     }
   }
 
-  const showMenu = open && (matches.length > 0 || !value.trim());
+  const showMenu = open;
   // Hidden only while the menu is actually over it.
   const map = mapFor && !showMenu ? mapEmbedUrl(mapFor) : null;
 
@@ -166,10 +177,18 @@ export function LocationField({
             </>
           )}
           <p className="px-4 pb-1 pt-2 text-sm text-fg-muted">Virtual events</p>
-          <p className="flex items-start gap-3 px-4 py-1 text-sm text-fg-muted">
-            <Info aria-hidden="true" className="mt-0.5 shrink-0" />
-            Have a meeting link (Zoom, Google Meet, Teams)? Paste it above.
-          </p>
+          <button
+            type="button"
+            id={`${id}-opt-${matches.length}`}
+            onPointerEnter={() => setActive(matches.length)}
+            onClick={openLink}
+            className={`flex w-full items-center gap-3 px-4 py-2 text-left text-base text-fg ${
+              active === matches.length ? "bg-surface-subtle" : ""
+            }`}
+          >
+            <Video aria-hidden="true" className="shrink-0 text-fg-muted" />
+            Add a virtual meeting link
+          </button>
         </div>
       )}
 
@@ -193,6 +212,79 @@ export function LocationField({
             : "Virtual event. Paste the meeting link when you have it."}
         </p>
       )}
+      {linkOpen && (
+        <MeetingLinkModal
+          initial={virtual ? value : ""}
+          onClose={() => {
+            setLinkOpen(false);
+            input.current?.focus();
+          }}
+          onSave={(link) => {
+            onChange(link, true);
+            setLinkOpen(false);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/** Paste a meeting link: Zoom, Google Meet, Teams… The event becomes virtual. */
+function MeetingLinkModal({
+  initial,
+  onSave,
+  onClose,
+}: {
+  initial: string;
+  onSave: (link: string) => void;
+  onClose: () => void;
+}) {
+  const [link, setLink] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  function save() {
+    const v = link.trim();
+    // A web address: something.something, with or without https://.
+    if (!/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v)) {
+      setError("Paste the full meeting link, like https://meet.google.com/abc-defg-hij.");
+      return;
+    }
+    onSave(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+  }
+  return (
+    <Modal title="Virtual event link" size="form" onClose={onClose}>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
+        className="mt-2 flex flex-col gap-5"
+      >
+        <p className="text-base text-fg-muted">
+          Paste the link to your Zoom, Google Meet or Teams meeting. Members will see a
+          &ldquo;Join&rdquo; link on the event.
+        </p>
+        <TextField
+          label="Meeting link"
+          autoFocus
+          inputMode="url"
+          autoComplete="off"
+          icon={<Link2 />}
+          placeholder="https://meet.google.com/…"
+          value={link}
+          error={error}
+          onChange={(e) => {
+            setLink(e.target.value);
+            setError(null);
+          }}
+        />
+        <div className="modal-footer flex gap-3 [&>*]:flex-1">
+          <Button type="submit" variant="primary">
+            Add link
+          </Button>
+          <Button onClick={onClose}>Cancel</Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
