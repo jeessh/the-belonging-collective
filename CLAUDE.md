@@ -980,7 +980,11 @@ can open.
   inputs and components 24px apart. A
   field's leading icon (`.field-icon`: date, time, place) is 16px, thin and
   grey, 10px from the edge; date and time boxes hide the browser's picker
-  button and open the picker on click (`TextField`). **The event form's start / end
+  button and open the picker on click (`TextField`). **The event form's date is
+  `host/DatePicker`** (not the browser's): a box reading "Mon, Dec 28,
+  2026" opening a month calendar — chosen day in the cyan, today ringed,
+  Today at the foot; arrows / Page Up-Down / Home-End / Enter / Escape.
+  **The event form's start / end
   times are `host/TimeSelect`**: one menu each, every 15 minutes, like a
   calendar app — a button ("2:30pm") opening a scrolling listbox with the
   chosen time scrolled to the middle (arrows, Page / Home / End, Enter,

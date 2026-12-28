@@ -10,7 +10,6 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  CalendarDays,
   Pencil,
   Plus,
   Upload,
@@ -23,6 +22,7 @@ import { Field, RequiredMark, Select, TextArea } from "@/components/AdminTable";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Switch } from "@/components/ui/Switch";
 import { TimeSelect } from "@/components/host/TimeSelect";
+import { DatePicker } from "@/components/host/DatePicker";
 import { LocationField } from "@/components/host/LocationField";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { TextField } from "@/components/ui/TextField";
@@ -737,23 +737,13 @@ export function EventForm({
           <Group title="Event details">
             {/* Date, with Repeats beside it on the same row (create only). */}
             <div className={`grid grid-cols-1 items-start gap-4 ${mode === "create" ? "sm:grid-cols-2" : ""}`}>
-              <TextField
+              {/* The platform's own calendar, not the browser's. */}
+              <DatePicker
                 label="Date"
-                placeholder="DD/MM/YYYY"
                 required
-                type="date"
-                icon={<CalendarDays />}
                 value={values.date}
                 error={fieldError("date")}
-                // Chrome's date field takes a six-digit year; min/max bound the
-                // spinner and the clamp catches typing.
-                min="2000-01-01"
-                max="2100-12-31"
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (v && (v.length > 10 || Number(v.slice(0, 4)) > 2100)) return;
-                  set("date", v);
-                }}
+                onChange={(v) => set("date", v)}
               />
               {mode === "create" && (
                 <Section title="Repeats">
