@@ -64,7 +64,7 @@ export function TimeSelect({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLUListElement | null>(null);
   const button = useRef<HTMLButtonElement>(null);
 
   const current = toMinutes(value);
@@ -96,20 +96,22 @@ export function TimeSelect({
   );
 
   // Opening: highlight the chosen time (or about 9am, or an hour after the
-  // start) and scroll it to the middle.
+  // start) and scroll it to the middle — done as the list mounts (its ref),
+  // so it's in place on the first frame rather than a frame later.
+  function initialIndex() {
+    if (selectedIndex >= 0) return selectedIndex;
+    const target = start != null ? start + 60 : 9 * 60;
+    return Math.max(0, options.findIndex((o) => o.mins != null && o.mins >= target));
+  }
+  function listMounted(el: HTMLUListElement | null) {
+    list.current = el;
+    if (!el) return;
+    const i = initialIndex();
+    const li = el.children[i] as HTMLElement | undefined;
+    if (li) el.scrollTop = li.offsetTop - el.clientHeight / 2 + li.clientHeight / 2;
+  }
   useEffect(() => {
-    if (!open) return;
-    let i = selectedIndex;
-    if (i < 0) {
-      const target = start != null ? start + 60 : 9 * 60;
-      i = Math.max(0, options.findIndex((o) => o.mins != null && o.mins >= target));
-    }
-    setActive(i);
-    requestAnimationFrame(() => {
-      const el = list.current?.children[i] as HTMLElement | undefined;
-      if (el && list.current)
-        list.current.scrollTop = el.offsetTop - list.current.clientHeight / 2 + el.clientHeight / 2;
-    });
+    if (open) setActive(initialIndex());
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A click outside closes it.
@@ -177,7 +179,7 @@ export function TimeSelect({
       </button>
       {open && (
         <ul
-          ref={list}
+          ref={listMounted}
           id={`${id}-list`}
           role="listbox"
           aria-label={label}
