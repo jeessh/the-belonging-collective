@@ -923,34 +923,25 @@ export function EventForm({
                   )}
                 </div>
               )}
-              {/* Cost: the words on the left, Free / Paid at the right
-                  (Paid is only a label — no payments here). */}
-              <div className="flex flex-col gap-2 px-4 py-3">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="field-label text-lg font-medium text-fg">Cost</span>
-                  <SegmentedToggle<"free" | "paid">
-                    size="sm"
-                    label="Cost"
-                    value={paid ? "paid" : "free"}
-                    onChange={(v) =>
-                      // Paid is only a label (no payments here): a plain "Paid"
-                      // unless the event already carries a price of its own.
-                      v === "free"
-                        ? set("pricingModel", "free")
-                        : !paid &&
-                          onChange((prev) => ({
-                            ...prev,
-                            pricingModel: "custom",
-                            priceNote: prev.priceNote.trim() || "Paid",
-                          }))
-                    }
-                    segments={[
-                      { value: "free", label: "Free" },
-                      { value: "paid", label: "Paid" },
-                    ]}
-                  />
-                </div>
-              </div>
+              {/* Cost: one switch, like the rows above — on is Paid, off
+                  is Free. Paid is only a label (no payments here): a plain
+                  "Paid" unless the event already carries a price of its own. */}
+              <Switch
+                labelFirst
+                className="px-4 py-3"
+                label="Paid event"
+                checked={paid}
+                onChange={(next) =>
+                  !next
+                    ? set("pricingModel", "free")
+                    : !paid &&
+                      onChange((prev) => ({
+                        ...prev,
+                        pricingModel: "custom",
+                        priceNote: prev.priceNote.trim() || "Paid",
+                      }))
+                }
+              />
             </div>
             {/* External links (a flyer, a map, the agency's page): a label
                 and an address per row, the first row always there with + to
