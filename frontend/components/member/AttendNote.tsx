@@ -34,13 +34,8 @@ function noteOf(event: Event, saved: boolean, going: boolean): Note {
 
   // Signed up (here, on the platform) or marked going — either one saves
   // the event, so it reaches the member's calendar — or only saved.
-  if (going && event.requires_signup)
-    return {
-      title: "You're signed up",
-      detail: `${org} has your name and email. It's saved to your calendar, with a reminder the day before.`,
-    };
   if (going)
-    return { title: "You're going", detail: "It's saved to your calendar, with a reminder the day before." };
+    return { title: "Marked as going", detail: "You've successfully signed up for this event" };
   if (saved && event.requires_signup)
     return { title: "Saved for later", detail: "You haven't signed up yet. Sign up when you're ready." };
   if (saved)
