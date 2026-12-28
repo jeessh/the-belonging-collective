@@ -120,7 +120,9 @@ export function EventDetailModal({
           onClick={() => (going ? onCancelGoing?.(event) : onSignUp(event))}
           trailingIcon={going || !event.requires_signup ? <Check /> : <ClipboardPen />}
           // Pressed or not, plain white with the grey edge: the words and
-          // the check say it.
+          // the check say it. One width whatever it says, so pressing it
+          // doesn't move anything.
+          className="sm:w-52"
         >
           {going
             ? event.requires_signup
