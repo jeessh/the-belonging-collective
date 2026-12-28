@@ -162,8 +162,18 @@ export function EventDetails({
             )}
             {start && <div className="max-sm:hidden">{start}</div>}
           </div>
-          {/* The label's 16px line, with a 20px icon. */}
-          {going && <div className="text-base leading-[1.4] [&_svg]:!size-5">{going}</div>}
+          {/* The count, with Share and Print on the same row at the right
+              (the box's 18px button text; Print not on a phone). */}
+          {(going || tools) && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {going && <div className="text-base leading-[1.4] [&_svg]:!size-5">{going}</div>}
+              {tools && (
+                <div className="ml-auto flex gap-2 [&_button]:!min-h-11 [&_button]:!px-4 [&_button]:!py-2 [&_button]:!text-lg [&_button_svg]:!size-5">
+                  {tools}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
       {(event.description || event.notes) && (
@@ -210,11 +220,6 @@ export function EventDetails({
         }
         side={
           <div className="mt-2 flex flex-col gap-6">
-      {/* The page: Share and Print under the picture (Print not on a phone;
-          its pinned bar holds the two main buttons). */}
-      {actionsInHeader && tools && (
-        <div className="flex gap-4 [&>*]:w-full [&_button]:flex-1">{tools}</div>
-      )}
       {links.length > 0 && (
         <section className="flex flex-col gap-3">
           <h3 className={HEADING}>Links</h3>

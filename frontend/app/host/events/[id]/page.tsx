@@ -31,11 +31,11 @@ import { Group } from "@/components/host/EventForm";
 import { useToast } from "@/components/ui/Toast";
 import { eventUrl } from "@/components/CopyLinkButton";
 import { ShareModal } from "@/components/member/ShareModal";
-import { Tooltip } from "@/components/ui/Tooltip";
 import { PageHeader } from "@/components/host/PageHeader";
 import { PostedBy } from "@/components/host/PostedBy";
 import { EventAnalyticsPanel } from "@/components/host/EventAnalyticsPanel";
 import { WaitlistPanel } from "@/components/host/WaitlistPanel";
+import { UnpublishToEdit } from "@/components/host/UnpublishToEdit";
 import { SignupsPanel } from "@/components/host/SignupsPanel";
 import { EventStatus } from "@/components/host/EventStatus";
 import { PosterSection } from "@/components/host/PosterSection";
@@ -69,6 +69,8 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   // Un-published: read from /events/archived/{id}, shown with Restore.
   const [archived, setArchived] = useState(false);
   const [sharing, setSharing] = useState(false);
+  // Edit asks to un-publish first (UnpublishToEdit).
+  const [editing, setEditing] = useState(false);
   // Details | Analytics. ?tab=analytics opens on the numbers, so the tab
   // survives a reload and can be linked to.
   // Details | Waitlist (an event with an attendee limit) | Analytics.
@@ -199,36 +201,23 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
           <span className="flex flex-col items-start gap-2">
             <PostedBy event={event} showPublished />
             <ConsoleCounts event={event} />
+            {/* Share and Print under the count, with their words. */}
+            <span className="mt-1 flex items-center gap-2">
+              {!archived && (
+                <Button onClick={() => setSharing(true)} leadingIcon={<Send />}>
+                  Share
+                </Button>
+              )}
+              <Button onClick={print} leadingIcon={<Printer />}>
+                Print
+              </Button>
+            </span>
           </span>
         }
         status={<EventStatus state={archived ? "unpublished" : "published"} />}
         backHref={archived ? "/host/events?scope=unpublished" : "/host/events"}
         actions={
           <>
-            {/* Share and print are icons (with tooltips saying what they do);
-                Edit keeps its word. */}
-            {!archived && (
-              <Tooltip text="Share by email or link">
-                {(tip) => (
-                  <Button
-                    aria-label={`Share ${event.title}`}
-                    aria-describedby={tip}
-                    onClick={() => setSharing(true)}
-                    leadingIcon={<Send />}
-                  />
-                )}
-              </Tooltip>
-            )}
-            <Tooltip text="Print these details">
-              {(tip) => (
-                <Button
-                  aria-label={`Print the details of ${event.title}`}
-                  aria-describedby={tip}
-                  onClick={print}
-                  leadingIcon={<Printer />}
-                />
-              )}
-            </Tooltip>
             {archived && (
               <Button
                 variant="primary"
@@ -241,13 +230,10 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
             )}
             {canManage && (
               <>
-                <Link
-                  href={`/host/events/${event.id}/edit`}
-                  className={buttonClass("secondary")}
-                >
-                  <Pencil aria-hidden="true" className="size-6" />
+                {/* Un-published first (it asks), then the edit form. */}
+                <Button leadingIcon={<Pencil />} onClick={() => setEditing(true)}>
                   Edit
-                </Link>
+                </Button>
                 <Button
                   variant="danger"
                   trailingIcon={<ArchiveX />}
@@ -475,6 +461,7 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
           onClose={() => setSharing(false)}
         />
       )}
+      {editing && <UnpublishToEdit event={event} onClose={() => setEditing(false)} />}
       {unpublishing && (
         <UnpublishModal
           event={event}
