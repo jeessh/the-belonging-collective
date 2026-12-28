@@ -118,7 +118,8 @@ export function EventDetailModal({
           aria-pressed={going}
           onClick={() => (going ? onCancelGoing?.(event) : onSignUp(event))}
           trailingIcon={going || !event.requires_signup ? <Check /> : <ClipboardPen />}
-          className={going ? "!border-primary-border !bg-primary-soft" : ""}
+          // Pressed: a neutral grey fill, not the accent.
+          className={going ? "!bg-surface-subtle" : ""}
         >
           {going
             ? event.requires_signup
