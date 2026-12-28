@@ -926,22 +926,31 @@ export function EventForm({
               {/* Cost: one switch, like the rows above — on is Paid, off
                   is Free. Paid is only a label (no payments here): a plain
                   "Paid" unless the event already carries a price of its own. */}
-              <Switch
-                labelFirst
-                className="px-4 py-3"
-                label="Paid event"
-                checked={paid}
-                onChange={(next) =>
-                  !next
-                    ? set("pricingModel", "free")
-                    : !paid &&
-                      onChange((prev) => ({
-                        ...prev,
-                        pricingModel: "custom",
-                        priceNote: prev.priceNote.trim() || "Paid",
-                      }))
-                }
-              />
+              <div className="flex flex-col gap-2 px-4 py-3">
+                <Switch
+                  labelFirst
+                  label="Paid event"
+                  checked={paid}
+                  onChange={(next) =>
+                    !next
+                      ? set("pricingModel", "free")
+                      : !paid &&
+                        onChange((prev) => ({
+                          ...prev,
+                          pricingModel: "custom",
+                          priceNote: prev.priceNote.trim() || "Paid",
+                        }))
+                  }
+                />
+                {/* Once it's paid: what that does and doesn't mean here. */}
+                {paid && (
+                  <p className="text-base text-fg-muted">
+                    This platform doesn&rsquo;t process payments. The cost is
+                    only shown to members for their information &mdash;
+                    collect any payment yourselves.
+                  </p>
+                )}
+              </div>
             </div>
             {/* External links (a flyer, a map, the agency's page): a label
                 and an address per row, the first row always there with + to
