@@ -2278,8 +2278,6 @@ export function EventsView({
                 removeIcon
                 printIcon
                 saveIcon
-                going={goingSet}
-                onGoing={setGoing}
               />
                 </div>
               </div>

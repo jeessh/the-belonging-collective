@@ -490,17 +490,6 @@ function MemberEventCard({
                 <Button size="md" disabled trailingIcon={<BookmarkCheck />} className="max-sm:flex-1 sm:w-44">
                   Event saved
                 </Button>
-              ) : !onGoing && event.requires_signup ? (
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={onRegister}
-                  trailingIcon={<ClipboardPen />}
-                  aria-label={`Sign up for ${event.title}`}
-                  className="max-sm:flex-1 sm:w-44"
-                >
-                  Sign up
-                </Button>
               ) : (
                 <Button
                   variant="primary"
