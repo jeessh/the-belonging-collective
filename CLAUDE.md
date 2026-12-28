@@ -980,7 +980,10 @@ can open.
   inputs and components 24px apart. A
   field's leading icon (`.field-icon`: date, time, place) is 16px, thin and
   grey, 10px from the edge; date and time boxes hide the browser's picker
-  button and open the picker on click (`TextField`). The event screens' information icons (a
+  button and open the picker on click (`TextField`). **The event form's start / end
+  times are `host/TimeSelect`**: hour, minute and AM / PM dropdowns in one
+  box, minutes 00, 05 … 55 only (a time already saved off that grid keeps
+  its minute as an extra choice). The event screens' information icons (a
   card's or the details page's date / time / place, the going and clicks
   counts, the filter groups) carry `.info-icon` and get the same look, 8px
   from their text; icons on buttons are actions and keep their size. In the event form the

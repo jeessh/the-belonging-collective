@@ -11,7 +11,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CalendarDays,
-  Clock,
   Link2,
   MapPin,
   Pencil,
@@ -24,6 +23,7 @@ import { ImageDrop } from "@/components/ImageDrop";
 import { Field, RequiredMark, Select, TextArea } from "@/components/AdminTable";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Switch } from "@/components/ui/Switch";
+import { TimeSelect } from "@/components/host/TimeSelect";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { TextField } from "@/components/ui/TextField";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -802,34 +802,24 @@ export function EventForm({
                 <RequiredMark />
               </p>
               <div className="flex items-start gap-2">
-                <TextField
+                {/* Hour, minute (00, 05 … 55) and AM / PM dropdowns — the
+                    browser's time box let any minute be typed. */}
+                <TimeSelect
                   label="Start time"
-                  placeholder="9:00 AM"
-                  className="min-w-0 flex-1 [&>label]:sr-only"
-                  type="time"
-                  // Minutes in steps of 5 (the picker and the arrow keys).
-                  step={300}
-                  icon={<Clock />}
                   required
                   value={values.time}
                   error={fieldError("time")}
-                  onChange={(e) => set("time", e.target.value)}
+                  onChange={(v) => set("time", v)}
                 />
                 {/* Centred on the boxes (36px), whatever errors show under them. */}
                 <span aria-hidden="true" className="flex h-9 shrink-0 items-center">
                   <span className="h-px w-3 bg-fg-icon-muted" />
                 </span>
-                <TextField
+                <TimeSelect
                   label="End time"
-                  placeholder="11:00 AM"
-                  className="min-w-0 flex-1 [&>label]:sr-only"
-                  type="time"
-                  // Minutes in steps of 5 (the picker and the arrow keys).
-                  step={300}
-                  icon={<Clock />}
                   value={values.endTime}
                   error={fieldError("endTime")}
-                  onChange={(e) => set("endTime", e.target.value)}
+                  onChange={(v) => set("endTime", v)}
                 />
               </div>
             </div>
