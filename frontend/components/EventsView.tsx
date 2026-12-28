@@ -1461,8 +1461,12 @@ export function EventsView({
       }
       if (!savedRef.current.has(ev.id)) void attend(ev);
       markGoing(ev.id, true);
+      toast.show({
+        title: `${ev.title} is saved`,
+        description: "You're marked as going, and it's in your calendar.",
+      });
     },
-    [openSignUp, cancelSignUpFor, markGoing, attend],
+    [openSignUp, cancelSignUpFor, markGoing, attend, toast],
   );
   const saveRegistered = useCallback(
     (ev: Event) => {
@@ -1483,7 +1487,11 @@ export function EventsView({
       // A member's sign-up is saved too, so it's in their list with a
       // reminder (the card on screen flies to the board).
       if (signedInRef.current && !savedRef.current.has(ev.id)) saveRegistered(ev);
-      toast.show({ title: `You're signed up for ${ev.title}` });
+      toast.show(
+        signedInRef.current
+          ? { title: `${ev.title} is saved`, description: "You're signed up, and it's in your calendar." }
+          : { title: `You're signed up for ${ev.title}` },
+      );
     },
     [markGoing, toast, saveRegistered],
   );

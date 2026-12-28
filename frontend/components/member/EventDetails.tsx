@@ -153,7 +153,9 @@ export function EventDetails({
         // In a box of its own, like a card (the box sets it apart from the
         // details, so no divider under it).
         <div className="flex flex-col gap-4 rounded-card border border-line-card bg-surface p-5 sm:p-6">
-          {actions && <AttendNote event={event} saved={saved} going={isGoing} />}
+          {/* The label says how you take part; it stays the same as you save
+              or mark going (only the buttons change). */}
+          {actions && <AttendNote event={event} saved={false} />}
           {/* The main button fills the column (Un-Save beside it once saved). */}
           <div className="flex flex-col gap-4 max-sm:hidden sm:flex-row sm:items-center">
             {actions && (

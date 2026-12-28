@@ -97,36 +97,38 @@ export function EventDetailModal({
   // on every event the member can save.
   const pageActions =
     asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
-      going ? (
-        // Going (marked, or signed up): just the way back out. The event
-        // stays saved.
-        <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onCancelGoing?.(event)}>
-          Not Going
-        </Button>
-      ) : (
-        <>
-          {/* Save leads (primary, left; Un-save once saved); the second step
-              is secondary — Mark as going for a drop-in, Sign up (the form,
-              here on the platform) for an event that needs it. Either one
-              saves it too, so it reaches the member's calendar. */}
-          {saved ? (
-            <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
-              Un-save
-            </Button>
-          ) : (
-            <Button variant="primary" size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
-              Save event
-            </Button>
-          )}
-          <Button
-            size="lg"
-            onClick={() => onSignUp(event)}
-            trailingIcon={event.requires_signup ? <ClipboardPen /> : <Check />}
-          >
-            {event.requires_signup ? "Sign up" : "Mark as going"}
+      <>
+        {/* Save leads (primary, left; Un-save once saved); the second step
+            is secondary: Mark as going for a drop-in, Sign up (the form,
+            here on the platform) for an event that needs it. Either one
+            saves it too, so it reaches the member's calendar. Pressing one
+            changes only that button ("Going" / "Signed up", pressed again to
+            undo); the box around them stays as it is. */}
+        {saved ? (
+          <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
+            Un-save
           </Button>
-        </>
-      )
+        ) : (
+          <Button variant="primary" size="lg" onClick={() => onSave(event)} trailingIcon={<Bookmark />}>
+            Save event
+          </Button>
+        )}
+        <Button
+          size="lg"
+          aria-pressed={going}
+          onClick={() => (going ? onCancelGoing?.(event) : onSignUp(event))}
+          trailingIcon={going || !event.requires_signup ? <Check /> : <ClipboardPen />}
+          className={going ? "!border-primary-border !bg-primary-soft" : ""}
+        >
+          {going
+            ? event.requires_signup
+              ? "Signed up"
+              : "Going"
+            : event.requires_signup
+              ? "Sign up"
+              : "Mark as going"}
+        </Button>
+      </>
     ) : null;
 
   const details = (
