@@ -1,11 +1,10 @@
-import { placeLabel } from "@/lib/place";
-import { mapsUrl } from "@/lib/share";
+import { meetingApp, meetingUrl, placeLabel, shortUrl } from "@/lib/place";
 import { PostedBy } from "@/components/host/PostedBy";
 import type { ReactNode } from "react";
 import {
   CalendarDays,
-  ExternalLink,
   MapPin,
+  Video,
 } from "lucide-react";
 import type { Event } from "@/lib/api";
 import { whenLine } from "@/lib/time";
@@ -113,6 +112,7 @@ export function EventSummary({
   className = "",
   aboveTitle,
   headingInset = false,
+  pictureRight = false,
   body: detailBody,
   side,
 }: {
@@ -127,6 +127,9 @@ export function EventSummary({
   actions?: ReactNode;
   /** Keep the title row clear of a dialog's top-right ×. */
   headingInset?: boolean;
+  /** `detail` only: the picture column on the right instead of the left
+      (the event as a page). */
+  pictureRight?: boolean;
   /** `detail` only: what follows the facts in the left column (the
       description, poster, links), so it runs beside the picture column. */
   body?: ReactNode;
@@ -152,8 +155,9 @@ export function EventSummary({
   const tile = layout === "tile";
   const when = whenLine(event, { fixed: fixedDates });
   const where = placeLabel(event);
-  const mapLink =
-    layout === "detail" && !event.is_virtual ? mapsUrl(event.location) : null;
+  // A virtual event's meeting link: in the details it is the "where" row,
+  // as a card that opens the meeting.
+  const meeting = meetingUrl(event);
   // Ages and spots left are no longer shown to members (the data stays).
 
   // The type scale, as drawn: the card's 24/32 over 20/24, the row's 24 over
@@ -263,32 +267,39 @@ export function EventSummary({
           {when.time && <p className="text-fg-muted">{when.time}</p>}
         </div>
       </div>
-      <div className="flex items-start gap-3">
-        <MapPin
-          aria-hidden="true"
-          className={`mt-0.5 shrink-0 text-fg-muted ${icon}`}
-        />
-        {/* On the event's dialog and page the address itself is the link
-            to Google Maps, with an external-link icon (no separate See on
-            Map button); cards open the details instead. */}
-        {mapLink ? (
-          <a
-            href={mapLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group min-w-0 rounded-control text-fg underline decoration-line decoration-1 underline-offset-4 transition-colors hover:text-link hover:decoration-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-border"
-          >
-            {where}
-            <ExternalLink
+      {detail && meeting ? (
+        // A virtual event with a meeting link (details only): the whole row
+        // opens the meeting — "Join with Google Meet" over its address.
+        <a
+          href={meeting}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group -mx-3 flex items-center gap-3 rounded-control px-3 py-2 transition-colors hover:bg-surface-subtle focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-border"
+        >
+          <Video aria-hidden="true" className={`shrink-0 text-fg-muted ${icon}`} />
+          <span className="flex min-w-0 flex-col">
+            <span className="font-medium text-link underline-offset-4 group-hover:underline">
+              {meetingApp(meeting) ? `Join with ${meetingApp(meeting)}` : "Join online"}
+            </span>
+            <span className="truncate text-base text-fg-muted">{shortUrl(meeting)}</span>
+          </span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ) : (
+        <div className="flex items-start gap-3">
+          {event.is_virtual ? (
+            <Video aria-hidden="true" className={`mt-0.5 shrink-0 text-fg-muted ${icon}`} />
+          ) : (
+            <MapPin
               aria-hidden="true"
-              className="ml-2 inline size-5 -translate-y-0.5 text-fg-muted transition-colors group-hover:text-link"
+              className={`mt-0.5 shrink-0 text-fg-muted ${icon}`}
             />
-            <span className="sr-only"> (opens Google Maps)</span>
-          </a>
-        ) : (
+          )}
+          {/* Plain text everywhere: the event's dialog and page show a map
+              of it under the description instead (EventDetails). */}
           <p className="min-w-0 text-fg">{where}</p>
-        )}
-      </div>
+        </div>
+      )}
       {/* Only three facts on any summary: when, where and the saved
           count. Cost and registration are the tags beside the title. */}
       {/* The details put the count under the picture instead (below). */}
@@ -334,7 +345,11 @@ export function EventSummary({
                   // the left, the text and facts on the right. The text stays
                   // first in the DOM (Tab and screen readers start with the
                   // title); a phone stacks the picture on top.
-                  "sm:flex-row-reverse gap-6"
+                  // (On the event-as-page experiment the picture is on the
+                  // right: `pictureRight`.)
+                  pictureRight
+                  ? "sm:flex-row gap-6 lg:gap-12"
+                  : "sm:flex-row-reverse gap-6"
                 : "sm:flex-row gap-6"
           }`}
         >

@@ -164,7 +164,9 @@ can open.
   `lg`), so heading, filters and card share a left edge and the filters and
   Accessibility Tools end at the card's right edge; the list (search and
   cards) is the card's width. The column reserves its scrollbar
-  (`scrollbar-gutter: stable`) so the two views' edges never differ.
+  (`scrollbar-gutter: stable`) so the two views' edges never differ — **not
+  on a phone** (`max-sm:[scrollbar-gutter:auto]`), where the reserved gutter
+  pushed the heading, chips and card off centre.
 - **The feed's heading says whose events are showing, and is a menu**
   (`member/OrgPicker`, card and list view): "All Events" by default, or
   "{Organization}'s Events" ("…’ Events" for a name ending in s), picked
@@ -323,6 +325,12 @@ can open.
   40px PNGs with 80px Retina copies through `image-set` (`public/cursors`,
   drawn by `frontend/scripts/make-cursors.html` in headless Chrome — the
   command is in the file); SVG cursors blur.
+- **"Register" now reads "Sign up"** on every member button (feed card,
+  list card and its tooltip, event dialog / page, public page's
+  `EventActions`, `RegisterConfirm`'s title and button); the code names
+  (`onRegister`, `RegisterConfirm`) are unchanged. **The feed card's main
+  button is on the left**, More information on the right (`moreLast`), on
+  every screen.
 - **An event that needs registering says Register, and asks first.** Any
   event with `requires_signup` shows **Register** in place of Save (feed
   card, event dialog, public page's `EventActions`) until it is saved;
@@ -548,10 +556,12 @@ can open.
   Un-Save Event (secondary, red text) takes the disabled button's
   full-width place; no per-event
   Add to Google Calendar any more) and bottom `actions` (Save / Register;
-  See on Map is no longer an action or a button: in the `detail` layout
-  **the address itself is the link** to Google Maps (new tab), underlined
-  with an external-link icon after it, turning `link` blue (#006699, WCAG
-  AA on white and grey) on hover; not for a virtual event). **From the event dialog, Share swaps the dialog's content** (details ⇄
+  See on Map is no longer an action or a button, and **the address is plain
+  text** (it used to link to Google Maps): `EventDetails` shows **a Location
+  section under Details** — an embedded Google map of the address
+  (`mapEmbedUrl` in `lib/share`, `?q=…&output=embed`, no API key; 256px,
+  lazy-loaded, hidden on paper; not for a virtual event or one without a
+  location). Its own "Open in Maps" is the way out to Google Maps). **From the event dialog, Share swaps the dialog's content** (details ⇄
   share) instead of stacking a second dialog: `SharePanel` (in
   `ShareModal.tsx`) — "Share this event?", the fields, a divider inside the
   padding, then Back (to the details, focus back on Share) | Done (primary,
@@ -683,7 +693,12 @@ can open.
   older ones drop off the page (the attendance row is kept). No Upcoming /
   Past toggle, no Filter or Sort. "N Saved Events" counts
   upcoming programs. Back and the title sit at the top and scroll away
-  with the list (no sticky bar, no line); the top bar hides Card View / List View while it is open. No
+  with the list (no sticky bar, no line); the top bar hides Card View / List View while it is open. **The saved side panel (rail or open panel) stays while All Saved
+  Events is open** — it used to step aside, which read as the side menu
+  vanishing (the phone's bar still hides); opening it also closes an open
+  event (`openSaved` sets `event: null`) — and then its "Back to events"
+  goes to the feed in the last view rather than stepping back onto that
+  event (`savedOverEvent` in EventsView). No
   Google Calendar button here (the sidebar's remains). It has no fetch of
   its own: it is handed the feed's `savedEvents` (and `unsave`), so an
   un-save there and the Undo on its toast show at once. Its dialog is named
@@ -893,8 +908,12 @@ can open.
   the right column's group headings — on the details page too), the event
   image, date and time, where (the Virtual / In-Person toggle and its box
   on one row: "Address", required, or "Meeting link", optional — both are
-  `events.location`; `lib/place.ts` shows a link as "Online" on every card
-  and as "Join online" on the event page), and repeats; on the right `Group`s for Description, Cost & sign-up and Who
+  `events.location`; `lib/place.ts` shows a link as "Online" on every card;
+  in the details (dialog / page) a virtual event's "where" row is **a link
+  card to the meeting** — video icon, "Join with Google Meet / Zoom /
+  Microsoft Teams / Webex" (`meetingApp`, by host) or "Join online", the
+  address under it (`shortUrl`); `meetingUrl` also finds the first link in
+  a pasted calendar invite; the meeting is no longer repeated in Links), and repeats; on the right `Group`s for Description, Cost & sign-up and Who
   it's for. **Topics and "What does it offer?" are the Event tags section** (topic
   chips, required — "Pick at least one topic."; then the access-need
   chips); Publish / Save submits straight away, no dialog. **There is no Details & links group** — the form has
@@ -961,7 +980,17 @@ can open.
   inputs and components 24px apart. A
   field's leading icon (`.field-icon`: date, time, place) is 16px, thin and
   grey, 10px from the edge; date and time boxes hide the browser's picker
-  button and open the picker on click (`TextField`). The event screens' information icons (a
+  button and open the picker on click (`TextField`). **The event form's date is
+  `host/DatePicker`** (not the browser's): a box reading "Mon, Dec 28,
+  2026" opening a month calendar — chosen day in the cyan, today ringed,
+  Today at the foot; arrows / Page Up-Down / Home-End / Enter / Escape.
+  **The event form's start / end
+  times are `host/TimeSelect`**: one menu each, every 15 minutes, like a
+  calendar app — a button ("2:30pm") opening a scrolling listbox with the
+  chosen time scrolled to the middle (arrows, Page / Home / End, Enter,
+  Escape). The end time's list starts at the start time and says how long
+  each makes it ("4:15pm (15 mins)", "5:00pm (1 hr)"), with "No end time"
+  first. A time saved off the grid stays in the list. The event screens' information icons (a
   card's or the details page's date / time / place, the going and clicks
   counts, the filter groups) carry `.info-icon` and get the same look, 8px
   from their text; icons on buttons are actions and keep their size. In the event form the
@@ -1177,6 +1206,68 @@ can open.
   the Who.
 - New dependencies: `icalendar`, `python-dateutil` (requirements.txt). No
   migration.
+
+## Signing up on the platform (`event_registrations`)
+- **Sign up happens here, not on an agency's site.** On an event that needs
+  registering, every Sign up (feed card, list card, event dialog / page)
+  opens `member/SignUpForm` over the page: **Name** and **Email** (filled in
+  from the account when signed in; signed-out visitors can sign up too) →
+  `POST /events/{id}/registrations` (`routes/registrations.py`, public,
+  rate-limited per IP; one live row per email per event — a repeat answers
+  `already: true`). A signed-in member's sign-up is also saved
+  (`saveRegistered`), so it's in their list with reminders; the event page
+  then says "You're signed up" with **Not Going** (`DELETE
+  /events/{id}/registrations/me`, sets `cancelled_at`; the save stays).
+  `GET /users/me/registrations` is the member's signed-up event ids;
+  signed out, this browser's are kept in `lib/protoGoing`'s store. The
+  organizer's registration link no longer drives the button — it stays in
+  the event's Links. More fields set by the organization are planned.
+- **Where is one Location box** (`host/LocationField`, like a calendar
+  app): "Enter location or virtual link"; what's typed decides the venue
+  (a link or "online" → virtual, `looksVirtual`) — no Virtual / In-Person
+  toggle. Focused, it offers the organization's recent in-person locations
+  (from its events, newest first) and a note about pasting a meeting link
+  (no "create a Zoom / Meet" — there's no integration). An in-person place
+  shows a map under the box (debounced 700ms); a link says what members
+  will see ("Join with Google Meet").
+- **The event form asks one thing: a "Registration required" switch**
+  (with Attendee limit under it while on), **above Cost** — no Drop-in /
+  Registration toggle and no Sign-up link box any more (a link an older
+  event has is carried through unchanged, and the details page shows it as
+  "Registration link (older events)"). The details page mirrors it:
+  Registration required Yes / No, then the limit, then Cost.
+  **The form is 70 / 30 from `lg`**: the fields (Event tags last) on the
+  left, the picture on the right — **square**
+  (`ImageDrop frameClassName="aspect-square"`), not sticky — it scrolls
+  with the page. The meeting
+  link dialog is `Modal size="md"` (512px).
+  The box holds four switch rows (`Switch labelFirst`: words left, switch
+  right): Registration required, Attendee limit (while registering), Paid
+  event (the payments note under it while on) and **Special access** (on:
+  `AccessPicker inline` — the group picker, "Choose a group", New group /
+  Add members; off is everyone). The grey Special access box is gone from
+  the form (the picker's boxed form remains for other callers).
+- **Saving an event that needs registering asks first** (list cards and
+  the event page; `saveOrRemind` in EventsView → `member/SignUpReminder`):
+  "Sign up too?" — "{org} asks people to sign up for {event}, so they know
+  you're coming. Saving only adds it to your list." · **Sign up** (primary,
+  opens `SignUpForm`) | **Just save**, with a "Don't remind me again"
+  checkbox (`tbc.skip_signup_reminder` in localStorage, try/catch). Every
+  time, until that's ticked.
+- **All Saved Events flags a saved event that needs signing up and isn't
+  yet**: an amber warning icon first in the card's icons
+  (`CaregiverFeed needsSignUp`) — now a bare amber icon right after the card title, no box — tooltip "You haven't signed up yet. Sign
+  up for this event to attend it."; pressing it opens `SignUpForm`.
+- **All Saved Events' cards are like the list view's**: Share and Print in
+  the ⋯ menu (`CardMenu`) and one worded button at the right — **Cancel
+  registration** for an event the member signed up for
+  (`CaregiverFeed isSignedUp` / `onCancelSignUp`), else **Un-save event**
+  (both the danger style). The shared list page keeps its icons.
+- **Console:** an event that needs registering has a **Sign-ups** tab
+  (`?tab=signups`, `host/SignupsPanel`, owners only): name, email, date,
+  Member / Guest, from `GET /events/{id}/registrations`.
+- Migration `0030_event_registrations` (additive: a new table). Nothing is
+  deleted; cancelling sets `cancelled_at`.
 
 ## Waitlist (attendee limit)
 - **A full program waitlists new saves.** `routes/attendance.place` locks the

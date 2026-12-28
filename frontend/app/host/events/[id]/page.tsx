@@ -31,11 +31,12 @@ import { Group } from "@/components/host/EventForm";
 import { useToast } from "@/components/ui/Toast";
 import { eventUrl } from "@/components/CopyLinkButton";
 import { ShareModal } from "@/components/member/ShareModal";
-import { Tooltip } from "@/components/ui/Tooltip";
 import { PageHeader } from "@/components/host/PageHeader";
 import { PostedBy } from "@/components/host/PostedBy";
 import { EventAnalyticsPanel } from "@/components/host/EventAnalyticsPanel";
 import { WaitlistPanel } from "@/components/host/WaitlistPanel";
+import { UnpublishToEdit } from "@/components/host/UnpublishToEdit";
+import { SignupsPanel } from "@/components/host/SignupsPanel";
 import { EventStatus } from "@/components/host/EventStatus";
 import { PosterSection } from "@/components/host/PosterSection";
 import {
@@ -68,15 +69,17 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   // Un-published: read from /events/archived/{id}, shown with Restore.
   const [archived, setArchived] = useState(false);
   const [sharing, setSharing] = useState(false);
+  // Edit asks to un-publish first (UnpublishToEdit).
+  const [editing, setEditing] = useState(false);
   // Details | Analytics. ?tab=analytics opens on the numbers, so the tab
   // survives a reload and can be linked to.
   // Details | Waitlist (an event with an attendee limit) | Analytics.
-  const [tab, setTab] = useState<"details" | "waitlist" | "analytics">("details");
+  const [tab, setTab] = useState<"details" | "signups" | "waitlist" | "analytics">("details");
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "analytics" || t === "waitlist") setTab(t);
+    if (t === "analytics" || t === "waitlist" || t === "signups") setTab(t);
   }, []);
-  function chooseTab(next: "details" | "waitlist" | "analytics") {
+  function chooseTab(next: "details" | "signups" | "waitlist" | "analytics") {
     setTab(next);
     const url = new URL(window.location.href);
     if (next === "details") url.searchParams.delete("tab");
@@ -140,14 +143,24 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   // The waitlist: an event with an attendee limit, for its organization.
   const hasWaitlist = owns && event.capacity != null;
   const showWaitlist = hasWaitlist && tab === "waitlist";
+  // Sign-ups: an event that needs registering (signed up on the platform).
+  const hasSignups = owns && event.requires_signup;
+  const showSignups = hasSignups && tab === "signups";
   const tabs = [
     ["details", "Details"],
+    ...(hasSignups ? [["signups", "Sign-ups"]] : []),
     ...(hasWaitlist
       ? [["waitlist", `Waitlist${event.waitlist_count ? ` (${event.waitlist_count})` : ""}`]]
       : []),
     ["analytics", "Analytics"],
-  ] as ["details" | "waitlist" | "analytics", string][];
-  const current = showAnalytics ? "analytics" : showWaitlist ? "waitlist" : "details";
+  ] as ["details" | "signups" | "waitlist" | "analytics", string][];
+  const current = showAnalytics
+    ? "analytics"
+    : showSignups
+      ? "signups"
+      : showWaitlist
+        ? "waitlist"
+        : "details";
 
   async function restore() {
     if (!event) return;
@@ -179,7 +192,7 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
 
   return (
     // Centred with wide margins, like the create / edit pages it mirrors.
-    <div className="mx-auto flex w-full max-w-[1296px] flex-col gap-8 sm:px-4 sm:py-2 lg:px-12 lg:py-4">
+    <div className="mx-auto flex w-full max-w-[1296px] flex-col gap-8 sm:px-8 sm:py-2 lg:px-20 lg:py-4 xl:px-32">
       <PageHeader
         title={event.title}
         titleClassName="event-title"
@@ -188,36 +201,23 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
           <span className="flex flex-col items-start gap-2">
             <PostedBy event={event} showPublished />
             <ConsoleCounts event={event} />
+            {/* Share and Print under the count, with their words. */}
+            <span className="mt-1 flex items-center gap-2">
+              {!archived && (
+                <Button onClick={() => setSharing(true)} leadingIcon={<Send />}>
+                  Share
+                </Button>
+              )}
+              <Button onClick={print} leadingIcon={<Printer />}>
+                Print
+              </Button>
+            </span>
           </span>
         }
         status={<EventStatus state={archived ? "unpublished" : "published"} />}
         backHref={archived ? "/host/events?scope=unpublished" : "/host/events"}
         actions={
           <>
-            {/* Share and print are icons (with tooltips saying what they do);
-                Edit keeps its word. */}
-            {!archived && (
-              <Tooltip text="Share by email or link">
-                {(tip) => (
-                  <Button
-                    aria-label={`Share ${event.title}`}
-                    aria-describedby={tip}
-                    onClick={() => setSharing(true)}
-                    leadingIcon={<Send />}
-                  />
-                )}
-              </Tooltip>
-            )}
-            <Tooltip text="Print these details">
-              {(tip) => (
-                <Button
-                  aria-label={`Print the details of ${event.title}`}
-                  aria-describedby={tip}
-                  onClick={print}
-                  leadingIcon={<Printer />}
-                />
-              )}
-            </Tooltip>
             {archived && (
               <Button
                 variant="primary"
@@ -230,13 +230,10 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
             )}
             {canManage && (
               <>
-                <Link
-                  href={`/host/events/${event.id}/edit`}
-                  className={buttonClass("secondary")}
-                >
-                  <Pencil aria-hidden="true" className="size-6" />
+                {/* Un-published first (it asks), then the edit form. */}
+                <Button leadingIcon={<Pencil />} onClick={() => setEditing(true)}>
                   Edit
-                </Link>
+                </Button>
                 <Button
                   variant="danger"
                   trailingIcon={<ArchiveX />}
@@ -292,6 +289,10 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
         <div role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics">
           <EventAnalyticsPanel eventId={event.id} />
         </div>
+      ) : showSignups ? (
+        <div role="tabpanel" id="panel-signups" aria-labelledby="tab-signups">
+          <SignupsPanel eventId={event.id} />
+        </div>
       ) : showWaitlist ? (
         <div role="tabpanel" id="panel-waitlist" aria-labelledby="tab-waitlist">
           <WaitlistPanel
@@ -322,11 +323,11 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
         // The event form's layout, group for group and in its words, so an
         // event reads back exactly as it was entered — every field, with
         // what an empty one means ("None", "No limit", "Any age").
-        className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+        className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]"
       >
-        {/* The form's picture: on the right from lg, large and staying in
-            view; first in one column. */}
-        <div className="h-[300px] w-full overflow-hidden rounded-control bg-surface-subtle lg:sticky lg:top-6 lg:order-2 lg:h-[520px]">
+        {/* The form's picture: 30% on the right from lg, square, scrolling
+            with the page (as in the edit view); first in one column. */}
+        <div className="aspect-square w-full overflow-hidden rounded-control bg-surface-subtle lg:order-2">
           <EventImg event={event} className="h-full w-full object-cover" />
         </div>
 
@@ -370,35 +371,32 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
               )}
             </ReadField>
           </div>
-          {/* As on the form: cost on its own row (paid details under it),
-              then how people join with the sign-up link beside it. */}
-          <ReadField label="Cost">{event.is_free ? "Free" : "Paid"}</ReadField>
-          {!event.is_free && event.price_label && event.price_label !== "Paid" && (
-            <ReadField label="Price">{event.price_label}</ReadField>
-          )}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-            <ReadField label="How people join">
-              {event.requires_signup ? "Registration" : "Drop-in"}
-            </ReadField>
-              <ReadField label={event.requires_signup ? "Sign-up link" : "Posting link"}>
-                {event.registration_url ? (
-                  <a
-                    href={event.registration_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="break-all underline underline-offset-4"
-                  >
-                    {event.registration_url}
-                  </a>
-                ) : (
-                  "None"
-                )}
-              </ReadField>
-          </div>
+          {/* As on the form: registration (and its attendee limit) first,
+              then cost. An older event's registration link, if it has one,
+              is shown under it. */}
+          <ReadField label="Registration required">
+            {event.requires_signup ? "Yes" : "No"}
+          </ReadField>
           {event.requires_signup && (
             <ReadField label="Attendee limit">
               {event.capacity != null ? `${event.capacity} people` : "No limit"}
             </ReadField>
+          )}
+          {event.registration_url && (
+            <ReadField label="Registration link (older events)">
+              <a
+                href={event.registration_url}
+                target="_blank"
+                rel="noreferrer"
+                className="break-all underline underline-offset-4"
+              >
+                {event.registration_url}
+              </a>
+            </ReadField>
+          )}
+          <ReadField label="Cost">{event.is_free ? "Free" : "Paid"}</ReadField>
+          {!event.is_free && event.price_label && event.price_label !== "Paid" && (
+            <ReadField label="Price">{event.price_label}</ReadField>
           )}
           <ReadField label="External links">
             {event.links?.length ? (
@@ -463,6 +461,7 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
           onClose={() => setSharing(false)}
         />
       )}
+      {editing && <UnpublishToEdit event={event} onClose={() => setEditing(false)} />}
       {unpublishing && (
         <UnpublishModal
           event={event}

@@ -30,6 +30,8 @@ import {
   shortName,
   unattendEventFor,
   updateMe,
+  cancelSignUp,
+  fetchMySignUps,
   type CarePerson,
   type Event,
   type Me,
@@ -86,6 +88,13 @@ import { placeFromUrl, usePlaceHistory, type Place } from "@/lib/placeHistory";
 import { useReturnPrompt } from "@/lib/useReturnPrompt";
 import { OrgPicker, type OrgOption } from "@/components/member/OrgPicker";
 import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
+import { useProtoGoing } from "@/lib/protoGoing";
+import { SignUpForm } from "@/components/member/SignUpForm";
+import { SignUpReminder, skipSignUpReminder } from "@/components/member/SignUpReminder";
+
+/** Experiment: an event's details open as a page over the feed column,
+    not a dialog. */
+const EVENT_AS_PAGE = true;
 
 /* The top card's shadow lives on its turn wrapper (not on FeedCard), so a
    turn can deepen it as the card lifts and let it fade as the card goes back
@@ -1391,6 +1400,88 @@ export function EventsView({
   // anything else (the dialog, a list card, another card) saves in place.
   const detailForRef = useRef(detailFor);
   detailForRef.current = detailFor;
+  // Signing up happens here, on the platform: Sign up opens the form
+  // (`SignUpForm`) wherever it is pressed — feed card, list, dialog, page.
+  // The organizer's own site is no longer where it sends anyone.
+  const [signUpFor, setSignUpFor] = useState<Event | null>(null);
+  const openSignUp = useCallback((ev: Event) => setSignUpFor(ev), []);
+  // Who's signed up: the member's sign-ups from the server, plus — signed
+  // out — the ones made in this browser (lib/protoGoing's store).
+  const { goingIds, markGoing } = useProtoGoing();
+  const [mySignUps, setMySignUps] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!me) {
+      setMySignUps(new Set());
+      return;
+    }
+    fetchMySignUps()
+      .then((ids) => setMySignUps(new Set(ids)))
+      .catch(() => {});
+  }, [me]);
+  const signedUp = useCallback(
+    (id: string) => mySignUps.has(id) || (!me && goingIds.has(id)),
+    [mySignUps, goingIds, me],
+  );
+  const cancelSignUpFor = useCallback(
+    (ev: Event) => {
+      markGoing(ev.id, false);
+      setMySignUps((s) => {
+        const n = new Set(s);
+        n.delete(ev.id);
+        return n;
+      });
+      if (signedInRef.current)
+        void cancelSignUp(ev.id).catch(() =>
+          toast.show({ title: "Couldn't cancel your sign-up. Please try again.", tone: "alert" }),
+        );
+    },
+    [markGoing, toast],
+  );
+
+  // Saving an event that needs registering asks first: "Sign up too?"
+  // (SignUpReminder), every time unless the member ticked "Don't remind
+  // me again" in this browser.
+  const [remindFor, setRemindFor] = useState<Event | null>(null);
+  const saveOrRemind = useCallback(
+    (ev: Event) => {
+      if (ev.requires_signup && !savedRef.current.has(ev.id) && !skipSignUpReminder())
+        setRemindFor(ev);
+      else void attend(ev);
+    },
+    [attend],
+  );
+
+  // Going, for both kinds: a drop-in marked going (it's saved too), or a
+  // sign-up. The second button on the list cards and the event page.
+  const goingSet = useMemo(() => {
+    const out = new Set<string>(mySignUps);
+    for (const id of goingIds) if (saved.has(id)) out.add(id);
+    return out;
+  }, [mySignUps, goingIds, saved]);
+  const setGoing = useCallback(
+    (ev: Event, on: boolean) => {
+      if (ev.requires_signup) {
+        if (on) openSignUp(ev);
+        else cancelSignUpFor(ev);
+        return;
+      }
+      if (!on) {
+        markGoing(ev.id, false);
+        return;
+      }
+      if (!signedInRef.current) {
+        void attend(ev); // asks them to log in first
+        return;
+      }
+      if (!savedRef.current.has(ev.id)) void attend(ev);
+      markGoing(ev.id, true);
+      toast.show({
+        title: `${ev.title} is saved`,
+        description: "You're marked as going, and it's in your calendar.",
+      });
+    },
+    [openSignUp, cancelSignUpFor, markGoing, attend, toast],
+  );
   const saveRegistered = useCallback(
     (ev: Event) => {
       if (viewModeRef.current === "card" && !detailForRef.current && currentIdRef.current === ev.id) {
@@ -1400,6 +1491,23 @@ export function EventsView({
       }
     },
     [attend],
+  );
+
+  const afterSignUp = useCallback(
+    (ev: Event) => {
+      setSignUpFor(null);
+      markGoing(ev.id, true);
+      setMySignUps((s) => new Set(s).add(ev.id));
+      // A member's sign-up is saved too, so it's in their list with a
+      // reminder (the card on screen flies to the board).
+      if (signedInRef.current && !savedRef.current.has(ev.id)) saveRegistered(ev);
+      toast.show(
+        signedInRef.current
+          ? { title: `${ev.title} is saved`, description: "You're signed up, and it's in your calendar." }
+          : { title: `You're signed up for ${ev.title}` },
+      );
+    },
+    [markGoing, toast, saveRegistered],
   );
 
   // ---- browser history: Back returns to the place before ----
@@ -1451,13 +1559,36 @@ export function EventsView({
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Each a history move (lib/placeHistory): Back closes the saved page.
-  const openSaved = useCallback(() => goRef.current({ saved: true }), []);
-  const closeSaved = useCallback(() => leaveRef.current("saved", { saved: false }), []);
+  // Closes an open event (the event page would cover the list otherwise).
+  // Opened over an event (which it closes), stepping back would land on
+  // that event: remember, so "Back to events" goes to the feed instead.
+  const savedOverEvent = useRef(false);
+  const openSaved = useCallback(() => {
+    savedOverEvent.current = !!detailForRef.current;
+    goRef.current({ saved: true, event: null });
+  }, []);
+  // All Saved Events' "Back to events": always the feed, in the last view
+  // (card or list) — stepping back like Back when that's where it came from.
+  const closeSaved = useCallback(() => {
+    if (savedOverEvent.current) {
+      savedOverEvent.current = false;
+      goRef.current({ saved: false, event: null });
+    } else leaveRef.current("saved", { saved: false });
+  }, []);
   const openDetail = useCallback((ev: Event) => {
     detailEventRef.current = ev;
     goRef.current({ event: ev.id });
   }, []);
   const closeDetail = useCallback(() => leaveRef.current("event", { event: null }), []);
+  // The event page's "Back to events": always the feed, in the view (card
+  // or list) the member was last on — out of All Saved Events too, when the
+  // event was opened from there. From the feed it steps back like Back.
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const backToEvents = useCallback(() => {
+    if (viewRef.current === "saved") goRef.current({ event: null, saved: false });
+    else leaveRef.current("event", { event: null });
+  }, []);
 
   // ---- preferences (persist to profile) ----
   const setPref = useCallback(async (patch: MePrefs) => {
@@ -1930,8 +2061,9 @@ export function EventsView({
         {/* Card View / List View at the far right (Accessibility Tools sits on
             the "Discover Events" row). */}
         <div className="flex items-center gap-2 sm:gap-4">
-          {/* The saved page is one list; there is no card / list to pick. */}
-          {view !== "saved" && (
+          {/* The saved page is one list, and an event page one event; there
+              is no card / list to pick on either. */}
+          {view !== "saved" && !(EVENT_AS_PAGE && detailFor) && (
           <div data-tour="view">
             <SegmentedToggle
               label="View"
@@ -1957,9 +2089,10 @@ export function EventsView({
       {/* The saved column sits beside the feed from `sm`; on a phone it is a
           bar under it, so it comes after the feed in the DOM as well. */}
       <div className="relative flex min-h-0 flex-1 max-sm:flex-col">
-        {/* All Saved Events is the whole list already, so the saved column
-            (or the phone's bar) steps aside while it is open. */}
-        {!phone && view !== "saved" && (
+        {/* The saved column stays while All Saved Events is open (it used
+            to step aside, which read as the side menu vanishing); the
+            phone's bar still does. */}
+        {!phone && (
           <SavedSidebar
             ref={dropRef}
             layout={sidebarOpen ? "panel" : "rail"}
@@ -2000,11 +2133,36 @@ export function EventsView({
             }}
             onOpen={openDetail}
             onUnsave={(ev) => void unsave(ev)}
+            needsSignUp={(ev) => ev.requires_signup && !goingSet.has(ev.id)}
+            onSignUp={openSignUp}
+            isSignedUp={(ev) => ev.requires_signup && goingSet.has(ev.id)}
+            onCancelSignUp={cancelSignUpFor}
           />
+
+          {/* Experiment: the event as a page over this column. */}
+          {detailFor && EVENT_AS_PAGE && (
+            <EventDetailModal
+              asPage
+              going={goingSet.has(detailFor.id)}
+              onSignUp={(ev) => setGoing(ev, true)}
+              onCancelGoing={(ev) => setGoing(ev, false)}
+              // The live copy, so joining the waitlist shows at once.
+              event={events.find((e) => e.id === detailFor.id) ?? detailFor}
+              saved={saved.has(detailFor.id)}
+              onClose={backToEvents}
+              onSave={saveOrRemind}
+              onUnsave={(ev) => void unsave(ev)}
+              onRegister={openSignUp}
+              onJoinWaitlist={(ev) => void attend(ev)}
+              onLeaveWaitlist={(ev) => void leaveWaitlist(ev)}
+              onRequestAccess={requestAccessFor}
+              onSignIn={() => toSignIn()}
+            />
+          )}
 
           <div
             // Card view gets the 48px cursor (globals.css `.big-cursor`).
-            className={`flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] p-4 max-sm:pb-24 max-sm:pt-2.5 sm:gap-10 sm:p-6 lg:gap-12 lg:px-16 lg:py-9 xl:px-24 short:!gap-10 short:!py-6 [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-[1200px] ${
+            className={`flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] max-sm:[scrollbar-gutter:auto] p-4 max-sm:pb-24 max-sm:pt-2.5 sm:gap-10 sm:p-6 lg:gap-12 lg:px-16 lg:py-9 xl:px-24 short:!gap-10 short:!py-6 [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-[1200px] ${
               // On a phone both views start 10px under the top bar (the
               // title 64px down), and the card view's filters sit 20px above
               // the card.
@@ -2131,9 +2289,9 @@ export function EventsView({
                 events={listFeed}
                 saved={saved}
                 onOpen={openDetail}
-                onSave={(ev) => void attend(ev)}
+                onSave={saveOrRemind}
                 onUnsave={(ev) => void unsave(ev)}
-                onRegister={setRegisterFor}
+                onRegister={openSignUp}
                 group={byWhen}
                 removeIcon
                 printIcon
@@ -2202,7 +2360,7 @@ export function EventsView({
                             <div className="pointer-events-none">
                               <FeedCard
                                 preview
-                                moreLast={false}
+                                moreLast
                                 event={upNext}
                                 saved={saved.has(upNext.id)}
                                 recommended={recommendedKeys.has(programKey(upNext))}
@@ -2349,7 +2507,7 @@ export function EventsView({
                         } rounded-card`}
                       >
                         <FeedCard
-                          moreLast={false}
+                          moreLast
                           event={current}
                           saved={saved.has(current.id)}
                           recommended={recommendedKeys.has(programKey(current))}
@@ -2357,7 +2515,7 @@ export function EventsView({
                           onSave={saveFromButton}
                           onUnsave={() => void unsave(current)}
                           onSignIn={() => toSignIn()}
-                          onRegister={() => setRegisterFor(current)}
+                          onRegister={() => openSignUp(current)}
                           onJoinWaitlist={() => void attend(current)}
                           onLeaveWaitlist={() => void leaveWaitlist(current)}
                         />
@@ -2447,7 +2605,8 @@ export function EventsView({
         {/* On a phone the saved bar is a pinned bottom bar: the bookmark
             button (count on its corner, and the fly-to-save target) and, in
             card view, the ↑ / ↓ arrows. */}
-        {phone && view !== "saved" && (
+        {/* (Not over the event page, whose buttons are pinned there.) */}
+        {phone && view !== "saved" && !(EVENT_AS_PAGE && detailFor) && (
           <SavedFab
             ref={dropRef}
             count={savedList.length}
@@ -2464,19 +2623,44 @@ export function EventsView({
         )}
       </div>
 
-      {detailFor && (
+      {detailFor && !EVENT_AS_PAGE && (
         <EventDetailModal
           // The live copy, so joining the waitlist shows at once.
           event={events.find((e) => e.id === detailFor.id) ?? detailFor}
           saved={saved.has(detailFor.id)}
           onClose={closeDetail}
-          onSave={(ev) => void attend(ev)}
+          onSave={saveOrRemind}
           onUnsave={(ev) => void unsave(ev)}
-          onRegister={setRegisterFor}
+          onRegister={openSignUp}
           onJoinWaitlist={(ev) => void attend(ev)}
           onLeaveWaitlist={(ev) => void leaveWaitlist(ev)}
           onRequestAccess={requestAccessFor}
           onSignIn={() => toSignIn()}
+        />
+      )}
+
+      {remindFor && (
+        <SignUpReminder
+          event={remindFor}
+          onClose={() => setRemindFor(null)}
+          onSignUp={() => {
+            const ev = remindFor;
+            setRemindFor(null);
+            openSignUp(ev);
+          }}
+          onSave={() => {
+            const ev = remindFor;
+            setRemindFor(null);
+            void attend(ev);
+          }}
+        />
+      )}
+      {signUpFor && (
+        <SignUpForm
+          event={signUpFor}
+          me={me}
+          onClose={() => setSignUpFor(null)}
+          onDone={() => afterSignUp(signUpFor)}
         />
       )}
 
@@ -2500,7 +2684,20 @@ export function EventsView({
         />
       )}
 
-      {returnedFrom && !saved.has(returnedFrom.id) && (
+      {returnedFrom && EVENT_AS_PAGE && !(saved.has(returnedFrom.id) && goingIds.has(returnedFrom.id)) && (
+        <SaveAfterRegister
+          signUp
+          event={returnedFrom}
+          onClose={clearReturn}
+          onSave={() => {
+            const ev = returnedFrom;
+            clearReturn();
+            if (!savedRef.current.has(ev.id)) void attend(ev);
+            markGoing(ev.id, true);
+          }}
+        />
+      )}
+      {returnedFrom && !EVENT_AS_PAGE && !saved.has(returnedFrom.id) && (
         <SaveAfterRegister
           event={returnedFrom}
           onClose={clearReturn}

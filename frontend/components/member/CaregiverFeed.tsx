@@ -15,6 +15,9 @@ import { motion } from "framer-motion";
 import {
   Bookmark,
   BookmarkCheck,
+  X,
+  AlertCircle,
+  Check,
   CalendarDays,
   ClipboardPen,
   MoreHorizontal,
@@ -78,7 +81,26 @@ export const CaregiverFeed = memo(function CaregiverFeed({
   savedTag = true,
   group,
   tools,
+  going,
+  onGoing,
+  needsSignUp,
+  onSignUp,
+  isSignedUp,
+  onCancelSignUp,
 }: {
+  /** The saved page: events the member signed up for (their button reads
+      Cancel registration). */
+  isSignedUp?: (event: Event) => boolean;
+  onCancelSignUp?: (event: Event) => void;
+  /** The saved page: a saved event the member hasn't signed up for yet,
+      which needs it — a warning icon on its card. */
+  needsSignUp?: (event: Event) => boolean;
+  /** That icon's click: the sign-up form. */
+  onSignUp?: (event: Event) => void;
+  /** Drop-ins marked as going (the list view's "Mark as going"). */
+  going?: Set<string>;
+  /** Mark a drop-in as going, or not (it saves it too). */
+  onGoing?: (event: Event, on: boolean) => void;
   /** In place of Filter, beside the search box (the saved page:
       Share and Print). */
   tools?: ReactNode;
@@ -211,6 +233,12 @@ export const CaregiverFeed = memo(function CaregiverFeed({
               printIcon={printIcon}
               saveIcon={saveIcon}
               savedTag={savedTag}
+                  going={going?.has(ev.id) ?? false}
+                  onGoing={onGoing ? (on) => onGoing(ev, on) : undefined}
+                  needsSignUp={needsSignUp?.(ev) ?? false}
+                  onSignUp={onSignUp ? () => onSignUp(ev) : undefined}
+                  signedUp={isSignedUp?.(ev) ?? false}
+                  onCancelSignUp={onCancelSignUp ? () => onCancelSignUp(ev) : undefined}
                 />
               ))}
             </div>
@@ -306,7 +334,19 @@ function MemberEventCard({
   printIcon = false,
   saveIcon = false,
   savedTag = true,
+  going = false,
+  onGoing,
+  needsSignUp = false,
+  onSignUp,
+  signedUp = false,
+  onCancelSignUp,
 }: {
+  signedUp?: boolean;
+  onCancelSignUp?: () => void;
+  needsSignUp?: boolean;
+  onSignUp?: () => void;
+  going?: boolean;
+  onGoing?: (on: boolean) => void;
   removeIcon?: boolean;
   printIcon?: boolean;
   saveIcon?: boolean;
@@ -404,6 +444,26 @@ function MemberEventCard({
           >
             {event.title}
           </button>
+          {/* Saved but not signed up, on an event that needs it: an amber
+              warning icon right after the title (no box); its tooltip says
+              why, and it opens the sign-up form. Above the card's ::after. */}
+          {needsSignUp && (
+            <span className="relative z-10 ml-2 inline-flex align-middle">
+              <Tooltip text="You haven't signed up yet. Sign up for this event to attend it.">
+                {(tip) => (
+                  <button
+                    type="button"
+                    aria-label={`You haven't signed up for ${event.title} yet. Sign up`}
+                    aria-describedby={tip}
+                    onClick={onSignUp}
+                    className="grid size-8 place-items-center rounded-control text-[#B07A00] transition-colors hover:text-tag-dropin-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-border"
+                  >
+                    <AlertCircle aria-hidden="true" className="size-6" />
+                  </button>
+                )}
+              </Tooltip>
+            </span>
+          )}
         </h3>
         {/* Who posted it, right under the title (the saved count isn't on
             the card — it's in the details). */}
@@ -445,21 +505,37 @@ function MemberEventCard({
               onPrint={() => setPrinting(true)}
               onUnsave={saved ? onUnsave : undefined}
             />
+            {/* Save leads (primary, at the very right); the second step
+                is secondary beside it — Mark as going for a drop-in, Sign up
+                for an event that needs it. */}
+            {canSave && onGoing && (
+              <Button
+                size="md"
+                onClick={() =>
+                  going ? onGoing(false) : event.requires_signup ? onRegister() : onGoing(true)
+                }
+                aria-pressed={going}
+                trailingIcon={going ? <Check /> : event.requires_signup ? <ClipboardPen /> : <Check />}
+                aria-label={
+                  going
+                    ? `${event.requires_signup ? "Signed up for" : "Going to"} ${event.title}. Press to undo`
+                    : `${event.requires_signup ? "Sign up for" : "Mark as going to"} ${event.title}`
+                }
+                className="max-sm:flex-1 sm:w-44"
+              >
+                {going
+                  ? event.requires_signup
+                    ? "Signed up"
+                    : "Going"
+                  : event.requires_signup
+                    ? "Sign up"
+                    : "Mark as going"}
+              </Button>
+            )}
             {canSave &&
               (saved ? (
                 <Button size="md" disabled trailingIcon={<BookmarkCheck />} className="max-sm:flex-1 sm:w-44">
                   Event saved
-                </Button>
-              ) : event.requires_signup ? (
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={onRegister}
-                  trailingIcon={<ClipboardPen />}
-                  aria-label={`Register for ${event.title}`}
-                  className="max-sm:flex-1 sm:w-44"
-                >
-                  Register
                 </Button>
               ) : (
                 <Button
@@ -474,6 +550,40 @@ function MemberEventCard({
                 </Button>
               ))}
 
+          </div>
+        ) : removeIcon && saved ? (
+          // The saved page, like the list view: Share and Print in the ⋯
+          // menu, and one worded button at the very right — Cancel
+          // registration for an event they signed up for, else Un-save event.
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            <CardMenu
+              title={event.title}
+              onShare={() => setSharing(true)}
+              onPrint={() => setPrinting(true)}
+            />
+            {signedUp && onCancelSignUp ? (
+              <Button
+                variant="danger"
+                size="md"
+                onClick={onCancelSignUp}
+                trailingIcon={<X />}
+                aria-label={`Cancel your registration for ${event.title}`}
+                className="max-sm:flex-1 sm:w-52"
+              >
+                Cancel registration
+              </Button>
+            ) : (
+              <Button
+                variant="danger"
+                size="md"
+                onClick={onUnsave}
+                trailingIcon={<Trash2 />}
+                aria-label={`Un-save ${event.title}`}
+                className="max-sm:flex-1 sm:w-52"
+              >
+                Un-save event
+              </Button>
+            )}
           </div>
         ) : (
         <div className="flex items-center gap-2 max-sm:order-2">
@@ -510,13 +620,13 @@ function MemberEventCard({
               list card has no drag any more). An event that needs registering
               asks first (its name and tooltip say Register). */}
           {saveIcon && !saved && canSave && (
-            <Tooltip text={event.requires_signup ? "Register" : "Save event"} align="end">
+            <Tooltip text={event.requires_signup ? "Sign up" : "Save event"} align="end">
               {(tip) => (
                 <button
                   type="button"
                   aria-label={
                     event.requires_signup
-                      ? `Register for ${event.title}`
+                      ? `Sign up for ${event.title}`
                       : `Save ${event.title}`
                   }
                   aria-describedby={tip}

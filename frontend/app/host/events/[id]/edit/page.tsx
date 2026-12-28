@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ApiError, api, apiMessage, type Event } from "@/lib/api";
+import { restoreEvent } from "@/components/host/UnpublishModal";
 import { AdminShell, loginAgainHref, type ConsoleContext } from "@/components/AdminShell";
 import { useToast } from "@/components/ui/Toast";
 import { PageHeader } from "@/components/host/PageHeader";
 import { PostedBy } from "@/components/host/PostedBy";
 import { EventStatus } from "@/components/host/EventStatus";
 import { eventImage } from "@/lib/eventImage";
-import { ArchiveX } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { UnpublishModal, unpublishedToast } from "@/components/host/UnpublishModal";
 import {
   EventForm,
   payloadFrom,
@@ -39,8 +37,9 @@ function EditEvent({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   const [missing, setMissing] = useState("");
   const [values, setValues] = useState<EventFormValues | null>(null);
   const [busy, setBusy] = useState(false);
+  // Un-published to be edited (Edit asks first): saving puts it back.
+  const [archived, setArchived] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [unpublishing, setUnpublishing] = useState(false);
   const { onBack, dialog } = useLeaveGuard(
     !!event &&
       !!values &&
@@ -48,7 +47,15 @@ function EditEvent({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   );
 
   useEffect(() => {
+    // A published event, or one un-published to be edited.
     api<Event>(`/events/${id}`)
+      .catch((e) => {
+        if (!(e instanceof ApiError && e.status === 404)) throw e;
+        return api<Event>(`/events/archived/${id}`).then((ev) => {
+          setArchived(true);
+          return ev;
+        });
+      })
       .then((ev) => {
         // Admins manage their own programming; superadmins manage anyone's.
         // The API enforces it — this keeps a read-only viewer off a form
@@ -83,16 +90,33 @@ function EditEvent({ id, ctx }: { id: string; ctx: ConsoleContext }) {
     setBusy(true);
     setError(null);
     try {
+      // Un-published for the edit: put it back first, so the changes land
+      // on the live dates (a repeating event's later ones too).
+      if (archived) await restoreEvent(event.id);
       const saved = await api<Event>(`/events/${event.id}`, {
         method: "PATCH",
         body: JSON.stringify(payloadFrom(values)),
       });
-      show({ title: saved.title, description: "was successfully edited" });
+      show({
+        title: saved.title,
+        description: archived ? "was edited and published again" : "was successfully edited",
+      });
       router.push(`/host/events/${event.id}`);
     } catch (e) {
       setError(apiMessage(e, "Couldn't save this event. Please try again."));
       setBusy(false);
     }
+  }
+
+  async function cancelEdit(e: MouseEvent<HTMLElement>) {
+    e.preventDefault();
+    if (!event) return;
+    try {
+      await restoreEvent(event.id);
+    } catch {
+      // Still un-published; the details page offers Restore.
+    }
+    router.push(`/host/events/${event.id}`);
   }
 
   if (event === null) {
@@ -112,7 +136,13 @@ function EditEvent({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   return (
     // Wider margins than other console pages, centred: the form (1200px at
     // most) sits in the middle of the page.
-    <div className="mx-auto flex w-full max-w-[1296px] flex-col sm:px-4 sm:py-2 lg:px-12 lg:py-4">
+    <div className="mx-auto flex w-full max-w-[1296px] flex-col sm:px-8 sm:py-2 lg:px-20 lg:py-4 xl:px-32">
+      {archived && (
+        <p role="status" className="mb-4 rounded-control bg-tag-dropin-bg px-4 py-3 text-base text-tag-dropin-fg">
+          This event is un-published while you edit it. Save &amp; publish puts it back with
+          your changes; Cancel puts it back as it was.
+        </p>
+      )}
       <EventForm
         id={FORM_ID}
         mode="edit"
@@ -123,39 +153,22 @@ function EditEvent({ id, ctx }: { id: string; ctx: ConsoleContext }) {
         submitting={busy}
         onSubmit={() => void save()}
         error={error}
-        submitLabel="Save Edits"
+        submitLabel={archived ? "Save & publish" : "Save Edits"}
         submittingLabel="Saving…"
         imageFallback={eventImage(event)}
         header={{
           backHref: `/host/events/${event.id}`,
           backLabel: "Back to event details",
-          onBack,
+          // Cancel on an event un-published for this edit puts it back as
+          // it was.
+          onBack: archived ? cancelEdit : onBack,
           subtitle: <PostedBy event={event} showPublished />,
-          status: <EventStatus state="published" />,
-          actions: (
-            <Button
-              variant="danger"
-              trailingIcon={<ArchiveX />}
-              disabled={busy}
-              onClick={() => setUnpublishing(true)}
-            >
-              Un-publish
-            </Button>
-          ),
+          status: <EventStatus state={archived ? "unpublished" : "published"} />,
+          // No Un-publish here: that's done from the event's details page
+          // or the list, not mid-edit. Just Cancel and Save Edits.
         }}
       />
       {dialog}
-      {unpublishing && (
-        <UnpublishModal
-          event={event}
-          onClose={() => setUnpublishing(false)}
-          onDone={() => {
-            setUnpublishing(false);
-            unpublishedToast(show, event, () => router.push(`/host/events/${event.id}`));
-            router.push("/host/events");
-          }}
-        />
-      )}
     </div>
   );
 }

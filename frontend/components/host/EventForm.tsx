@@ -10,26 +10,25 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  CalendarDays,
-  Clock,
-  Link2,
-  MapPin,
   Pencil,
   Plus,
   Upload,
   X,
 } from "lucide-react";
 import type { Event, EventLink } from "@/lib/api";
+import { fetchAllEvents } from "@/lib/api";
 import { ImageDrop } from "@/components/ImageDrop";
 import { Field, RequiredMark, Select, TextArea } from "@/components/AdminTable";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Switch } from "@/components/ui/Switch";
+import { TimeSelect } from "@/components/host/TimeSelect";
+import { DatePicker } from "@/components/host/DatePicker";
+import { LocationField } from "@/components/host/LocationField";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { TextField } from "@/components/ui/TextField";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { Modal } from "@/components/Modal";
-import { SegmentedToggle } from "@/components/ui/SegmentedToggle";
 import { AccessPicker, type AccessMode } from "@/components/host/AccessPicker";
 import { checkPostingLink } from "@/lib/postingLink";
 import { categoryStyle } from "@/lib/categories";
@@ -44,9 +43,6 @@ import {
 import { FREQUENCIES, type Frequency } from "@/lib/recurrence";
 import { Glyph } from "@/components/ui/Glyph";
 import { PageHeader } from "@/components/host/PageHeader";
-
-/** A location that is a meeting app or plainly online, not a place. */
-const ONLINE_PLACE = /\b(online|virtual|zoom|teams|google meet|meet\.google|webex|skype)\b/i;
 
 /** Mirrors DESCRIPTION_MAX and LINKS_MAX in app/schemas/event.py: a new or
     changed description is 500 characters at most; an older, longer one
@@ -514,25 +510,32 @@ export function EventForm({
     key: K,
     v: EventFormValues[K],
   ) => onChange((prev) => ({ ...prev, [key]: v }));
-  // Venue and location answer the same question, so each nudges the other.
-  // Switching venue swaps the box between an address and a meeting link,
-  // keeping whatever was typed in the other one in case they switch back;
-  // typing a meeting app or "online" as an address switches to Virtual.
-  const otherPlace = useRef("");
-  const setVenue = (virtual: boolean) => {
-    onChange((prev) => {
-      if (prev.isVirtual === virtual) return prev;
-      const stashed = otherPlace.current;
-      otherPlace.current = prev.location;
-      return { ...prev, isVirtual: virtual, location: stashed };
-    });
-  };
-  const setLocation = (text: string) =>
-    onChange((prev) => ({
-      ...prev,
-      location: text,
-      isVirtual: prev.isVirtual || ONLINE_PLACE.test(text),
-    }));
+  // The organization's earlier in-person locations, newest first, for the
+  // Location box to offer.
+  const [recentPlaces, setRecentPlaces] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetchAllEvents()
+      .then((events) => {
+        if (!alive) return;
+        const seen = new Set<string>();
+        const places: string[] = [];
+        for (const e of [...events]
+          .filter((e) => e.host_id === hostId && !e.is_virtual && e.location?.trim())
+          .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))) {
+          const place = e.location!.trim();
+          if (!seen.has(place.toLowerCase())) {
+            seen.add(place.toLowerCase());
+            places.push(place);
+          }
+        }
+        setRecentPlaces(places);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [hostId]);
   // How many link rows show: the ones already filled in, then one more each
   // time "Add a link" is pressed.
   const [linkRows, setLinkRows] = useState(
@@ -562,11 +565,10 @@ export function EventForm({
 
   const paid = values.pricingModel !== "free";
   const priceTemplate = templateFor(values.pricingModel);
+  // The Special access switch: on when the event already has a group.
+  const [accessOn, setAccessOn] = useState(() => values.accessMode === "group");
   // The attendee limit's switch: on when the event already has one.
   const [limitOn, setLimitOn] = useState(() => values.capacity.trim() !== "");
-  const signupHint = values.requiresSignup
-    ? checkPostingLink(values.registrationUrl)
-    : null;
 
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -601,7 +603,7 @@ export function EventForm({
             // Top right: Cancel, the page's own (Un-publish on edit), then
             // the primary — Publish / Save — at the far right.
             <>
-              <Link href={header.backHref} onClick={header.onBack} className={buttonClass("ghost")}>
+              <Link href={header.backHref} onClick={header.onBack} className={buttonClass("secondary")}>
                 Cancel
               </Link>
               {header.actions}
@@ -687,8 +689,11 @@ export function EventForm({
           sections with a rule between them, and the picture on the right,
           large, staying in view as the form scrolls. One column below lg,
           the picture first. The buttons are in the header, top right. */}
-      <div className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-6 lg:order-2 lg:sticky lg:top-6">
+      {/* From lg the fields take 70% on the left and the picture 30% on
+          the right (square; it scrolls with the page); one
+          column below lg, the picture first. */}
+      <div className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+        <div className="flex min-w-0 flex-col gap-6 lg:order-2">
           {/* No label over the picture: it speaks for itself. Its buttons
               still say "Event image" to a screen reader, and a missing one
               on create is in the "Still needed" summary. */}
@@ -696,7 +701,8 @@ export function EventForm({
             <ImageDrop
               compact
               square
-              frameClassName="h-[300px] lg:h-[520px]"
+              // As tall as it is wide.
+              frameClassName="aspect-square"
               fallback={imageFallback}
               label="Event image"
               value={values.coverImageUrl}
@@ -735,23 +741,13 @@ export function EventForm({
           <Group title="Event details">
             {/* Date, with Repeats beside it on the same row (create only). */}
             <div className={`grid grid-cols-1 items-start gap-4 ${mode === "create" ? "sm:grid-cols-2" : ""}`}>
-              <TextField
+              {/* The platform's own calendar, not the browser's. */}
+              <DatePicker
                 label="Date"
-                placeholder="DD/MM/YYYY"
                 required
-                type="date"
-                icon={<CalendarDays />}
                 value={values.date}
                 error={fieldError("date")}
-                // Chrome's date field takes a six-digit year; min/max bound the
-                // spinner and the clamp catches typing.
-                min="2000-01-01"
-                max="2100-12-31"
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (v && (v.length > 10 || Number(v.slice(0, 4)) > 2100)) return;
-                  set("date", v);
-                }}
+                onChange={(v) => set("date", v)}
               />
               {mode === "create" && (
                 <Section title="Repeats">
@@ -805,85 +801,101 @@ export function EventForm({
                 <RequiredMark />
               </p>
               <div className="flex items-start gap-2">
-                <TextField
+                {/* One menu each, every 15 minutes (as a calendar app) — the
+                    browser's time box let any minute be typed. */}
+                <TimeSelect
                   label="Start time"
-                  placeholder="9:00 AM"
-                  className="min-w-0 flex-1 [&>label]:sr-only"
-                  type="time"
-                  icon={<Clock />}
                   required
                   value={values.time}
                   error={fieldError("time")}
-                  onChange={(e) => set("time", e.target.value)}
+                  onChange={(v) => set("time", v)}
                 />
                 {/* Centred on the boxes (36px), whatever errors show under them. */}
                 <span aria-hidden="true" className="flex h-9 shrink-0 items-center">
                   <span className="h-px w-3 bg-fg-icon-muted" />
                 </span>
-                <TextField
+                <TimeSelect
                   label="End time"
-                  placeholder="11:00 AM"
-                  className="min-w-0 flex-1 [&>label]:sr-only"
-                  type="time"
-                  icon={<Clock />}
+                  // The list starts at the start time, with durations.
+                  from={values.time || undefined}
                   value={values.endTime}
                   error={fieldError("endTime")}
-                  onChange={(e) => set("endTime", e.target.value)}
+                  onChange={(v) => set("endTime", v)}
                 />
               </div>
             </div>
-            {/* Venue and its address / meeting link, side by side. */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-              <Section title="Where">
-                <SegmentedToggle<"virtual" | "inperson">
-                  size="sm"
-                  className="self-start"
-                  label="Venue"
-                  value={values.isVirtual ? "virtual" : "inperson"}
-                  onChange={(v) => setVenue(v === "virtual")}
-                  segments={[
-                    { value: "virtual", label: "Virtual" },
-                    { value: "inperson", label: "In-Person" },
-                  ]}
-                />
-              </Section>
-              {values.isVirtual ? (
-                <TextField
-                  key="meeting"
-                  label="Meeting link"
-                  inputMode="url"
-                  autoComplete="off"
-                  icon={<Link2 />}
-                  value={values.location}
-                  error={fieldError("location")}
-                  onChange={(e) => set("location", e.target.value)}
-                  placeholder="https://meet.google.com/…"
-                />
-              ) : (
-                <TextField
-                  key="address"
-                  label="Address"
-                  required
-                  icon={<MapPin />}
-                  value={values.location}
-                  error={fieldError("location")}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Street address or building"
-                />
+            {/* Where: one box for an address or a meeting link (what's
+                typed decides the venue), recent locations offered, a map
+                of the place under it. */}
+            <LocationField
+              value={values.location}
+              virtual={values.isVirtual}
+              recent={recentPlaces}
+              error={fieldError("location")}
+              onChange={(text, virtual) =>
+                onChange((prev) => ({ ...prev, location: text, isVirtual: virtual }))
+              }
+            />
+            {/* Registration: one switch. Members sign up here on the
+                platform (the Sign up form), so there's no sign-up link to
+                give any more — a link an event already had is kept as it
+                is. On, it offers an optional attendee limit: a switch, and
+                the number only while it's on (turning it off clears it). */}
+            {/* In a box: each setting a full-width row, its words on the
+                left and its control at the right, a line between rows —
+                registration, attendee limit, cost. */}
+            <div className="field flex flex-col divide-y divide-line-card rounded-card border border-line-card">
+              <Switch
+                labelFirst
+                className="px-4 py-3"
+                label="Registration required"
+                checked={values.requiresSignup}
+                onChange={(next) => {
+                  set("requiresSignup", next);
+                  // A drop-in has no attendee limit.
+                  if (!next) {
+                    setLimitOn(false);
+                    set("capacity", "");
+                  }
+                }}
+              />
+              {values.requiresSignup && (
+                <div className="flex flex-col gap-3 px-4 py-3">
+                  <Switch
+                    labelFirst
+                    label="Attendee limit"
+                    checked={limitOn}
+                    onChange={(next) => {
+                      setLimitOn(next);
+                      if (!next) set("capacity", "");
+                    }}
+                  />
+                  {limitOn && (
+                    <TextField
+                      label="Most people who can come"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      required
+                      className="max-w-[260px]"
+                      value={values.capacity}
+                      onChange={(e) => set("capacity", e.target.value)}
+                      error={fieldError("capacity")}
+                      placeholder="20"
+                    />
+                  )}
+                </div>
               )}
-            </div>
-            {/* Cost on its own row — Free or Paid, a label only. */}
-            <Section title="Cost">
-              {/* The toggle, with the payments note beside it on one row. */}
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-                <SegmentedToggle<"free" | "paid">
-                  size="sm"
-                  label="Cost"
-                  value={paid ? "paid" : "free"}
-                  onChange={(v) =>
-                    // Paid is only a label (no payments here): a plain "Paid"
-                    // unless the event already carries a price of its own.
-                    v === "free"
+              {/* Cost: one switch, like the rows above — on is Paid, off
+                  is Free. Paid is only a label (no payments here): a plain
+                  "Paid" unless the event already carries a price of its own. */}
+              <div className="flex flex-col gap-2 px-4 py-3">
+                <Switch
+                  labelFirst
+                  label="Paid event"
+                  checked={paid}
+                  onChange={(next) =>
+                    !next
                       ? set("pricingModel", "free")
                       : !paid &&
                         onChange((prev) => ({
@@ -892,103 +904,48 @@ export function EventForm({
                           priceNote: prev.priceNote.trim() || "Paid",
                         }))
                   }
-                  segments={[
-                    { value: "free", label: "Free" },
-                    { value: "paid", label: "Paid" },
-                  ]}
                 />
-                {/* Cost is a label for members, nothing more. */}
-                <p className="min-w-0 text-base text-fg-muted">
-                  This platform doesn&rsquo;t process payments. The cost is
-                  only shown to members for their information &mdash; collect
-                  any payment yourselves.
-                </p>
-              </div>
-            </Section>
-            {/* How people join, on its own row; choosing Registration puts
-                the sign-up link beside it. A drop-in that already carries a
-                posting link keeps the box, so it can be changed or cleared
-                rather than silently kept. */}
-            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-              <Section title="How people join">
-                <div className="flex flex-col items-start gap-4">
-                  <SegmentedToggle<"dropin" | "registration">
-                    size="sm"
-                    label="Registration"
-                    value={values.requiresSignup ? "registration" : "dropin"}
-                    onChange={(v) => {
-                      set("requiresSignup", v === "registration");
-                      // A drop-in has no attendee limit.
-                      if (v === "dropin") {
-                        setLimitOn(false);
-                        set("capacity", "");
-                      }
-                    }}
-                    segments={[
-                      { value: "dropin", label: "Drop-in" },
-                      { value: "registration", label: "Registration" },
-                    ]}
-                  />
-                </div>
-              </Section>
-              {(values.requiresSignup || values.registrationUrl.trim() !== "") && (
-                <div className="flex min-w-0 flex-col gap-2">
-                  <TextField
-                    label={values.requiresSignup ? "Sign-up link" : "Posting link"}
-                    type="text"
-                    inputMode="url"
-                    value={values.registrationUrl}
-                    onChange={(e) => set("registrationUrl", e.target.value)}
-                    placeholder="yourorg.ca/register"
-                    error={
-                      signupHint?.tone === "error" ? signupHint.message : null
-                    }
-                  />
-                  {/* A caution, not a refusal: some agencies really do have
-                      one page, and blocking that gets the link left out. */}
-                  <p
-                    role="status"
-                    className={
-                      signupHint?.tone === "warn"
-                        ? "rounded-control bg-tag-dropin-bg px-3 py-2 text-base text-tag-dropin-fg"
-                        : "sr-only"
-                    }
-                  >
-                    {signupHint?.tone === "warn" ? signupHint.message : ""}
+                {/* Once it's paid: what that does and doesn't mean here. */}
+                {paid && (
+                  <p className="text-base text-fg-muted">
+                    This platform doesn&rsquo;t process payments. The cost is
+                    only shown to members for their information &mdash;
+                    collect any payment yourselves.
                   </p>
-                </div>
-              )}
-            </div>
-            {/* Registration only: an optional cap on how many people can come — a switch, and the
-                number only while it's on (turning it off clears it). Saving
-                still never refuses anyone: the first saves each hold a spot
-                for an hour while spots last (core/holds). */}
-            {values.requiresSignup && (
-              <div className="field flex flex-col gap-3">
-                <Switch
-                  label="Attendee limit"
-                  checked={limitOn}
-                  onChange={(next) => {
-                    setLimitOn(next);
-                    if (!next) set("capacity", "");
-                  }}
-                />
-                {limitOn && (
-                  <TextField
-                    label="Most people who can come"
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    required
-                    className="max-w-[260px]"
-                    value={values.capacity}
-                    onChange={(e) => set("capacity", e.target.value)}
-                    error={fieldError("capacity")}
-                    placeholder="20"
-                  />
                 )}
               </div>
-            )}
+              {/* Special access: a switch; on, a group picker under it
+                  (only that group's approved members see the event). Off
+                  is everyone. */}
+              <div className="flex flex-col gap-3 px-4 py-3">
+                <Switch
+                  labelFirst
+                  label="Special access"
+                  checked={accessOn}
+                  onChange={(next) => {
+                    setAccessOn(next);
+                    if (!next)
+                      onChange((prev) => ({ ...prev, accessMode: "everyone", accessGroupId: null }));
+                  }}
+                />
+                {accessOn && (
+                  <>
+                    <p className="text-base text-fg-muted">
+                      Only the chosen group&rsquo;s approved members will see this event.
+                    </p>
+                    <AccessPicker
+                      inline
+                      hostId={hostId}
+                      mode={values.accessMode}
+                      groupId={values.accessGroupId}
+                      onChange={(accessMode, accessGroupId) =>
+                        onChange((prev) => ({ ...prev, accessMode, accessGroupId }))
+                      }
+                    />
+                  </>
+                )}
+              </div>
+            </div>
             {/* External links (a flyer, a map, the agency's page): a label
                 and an address per row, the first row always there with + to
                 add another beside it, up to LINKS_MAX; later rows have ×. */}
@@ -1056,15 +1013,6 @@ export function EventForm({
                 ))}
               </div>
             </Section>
-            {/* Special access: a switch; on, the group picker under it. */}
-            <AccessPicker
-              hostId={hostId}
-              mode={values.accessMode}
-              groupId={values.accessGroupId}
-              onChange={(accessMode, accessGroupId) =>
-                onChange((prev) => ({ ...prev, accessMode, accessGroupId }))
-              }
-            />
           </Group>
           <Group title="Event tags">
             <Section title="Topics" required>
@@ -1101,7 +1049,6 @@ export function EventForm({
               </div>
             </Section>
           </Group>
-
         </div>
       </div>
     </form>

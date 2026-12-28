@@ -32,7 +32,11 @@ export function AccessPicker({
   mode,
   groupId,
   onChange,
+  inline = false,
 }: {
+  /** Just the group row — no grey box or heading (the event form's
+      settings box, under its Special access switch). */
+  inline?: boolean;
   /** The organization the program belongs to. */
   hostId: string;
   mode: AccessMode;
@@ -59,22 +63,7 @@ export function AccessPicker({
   }, [hostId]);
 
 
-  return (
-    // In a light grey box with a lock, so it reads as its own setting.
-    <div className="flex w-full flex-col items-start gap-4 rounded-card border border-line/60 bg-surface-subtle/70 p-4">
-      {/* No switch: the group picker is the choice — "None" means everyone
-          can see it, a group restricts it to that group's members. */}
-      <div className="flex flex-col gap-1">
-        <p className="inline-flex items-center gap-2 text-lg font-medium text-fg">
-          <Lock aria-hidden="true" className="text-fg-icon" />
-          Special access
-        </p>
-        <p className="text-base text-fg-muted">
-          Choose a group to show it only to that group&rsquo;s approved members.
-          Leave it on None and everyone can see it.
-        </p>
-      </div>
-
+  const picker = (
       <div className="flex w-full flex-col gap-3">
           <div className="flex flex-wrap items-end gap-3">
             <Field label="Group" className="min-w-[240px] flex-1 sm:max-w-[420px]">
@@ -88,7 +77,11 @@ export function AccessPicker({
                 disabled={groups === null}
               >
                 <option value="">
-                  {groups === null ? "Loading…" : "None — everyone can see it"}
+                  {groups === null
+                    ? "Loading…"
+                    : inline
+                      ? "Choose a group"
+                      : "None — everyone can see it"}
                 </option>
                 {(groups ?? []).map((g) => (
                   <option key={g.id} value={g.id}>
@@ -138,6 +131,22 @@ export function AccessPicker({
             />
           )}
         </div>
+  );
+  if (inline) return picker;
+  return (
+    // In a light grey box with a lock, so it reads as its own setting.
+    <div className="flex w-full flex-col items-start gap-4 rounded-card border border-line/60 bg-surface-subtle/70 p-4">
+      <div className="flex flex-col gap-1">
+        <p className="inline-flex items-center gap-2 text-lg font-medium text-fg">
+          <Lock aria-hidden="true" className="text-fg-icon" />
+          Special access
+        </p>
+        <p className="text-base text-fg-muted">
+          Choose a group to show it only to that group&rsquo;s approved members.
+          Leave it on None and everyone can see it.
+        </p>
+      </div>
+      {picker}
     </div>
   );
 }

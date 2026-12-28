@@ -23,6 +23,7 @@ from app.api.routes import (
     imports,
     internal,
     invites,
+    registrations,
     share,
     users,
 )
@@ -76,6 +77,7 @@ app.include_router(access.router)
 app.include_router(analytics.router)
 app.include_router(imports.router)
 app.include_router(share.router)
+app.include_router(registrations.router)
 app.include_router(internal.router)
 
 # STORAGE_BACKEND=local: serve the upload folder. A route rather than a

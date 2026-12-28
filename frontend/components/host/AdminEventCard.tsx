@@ -19,6 +19,7 @@ import { EventStatus, type EventState } from "@/components/host/EventStatus";
 import { savedLine } from "@/components/host/ConsoleCounts";
 import { eventUrl } from "@/components/CopyLinkButton";
 import { ShareModal } from "@/components/member/ShareModal";
+import { UnpublishToEdit } from "@/components/host/UnpublishToEdit";
 import { EventImg } from "@/components/ui/EventImg";
 
 /**
@@ -55,6 +56,8 @@ export const AdminEventCard = memo(function AdminEventCard({
 
   // Edit, Share and Un-publish live in one ⋯ menu at the top right.
   const [menuOpen, setMenuOpen] = useState(false);
+  // Edit asks to un-publish first.
+  const [editing, setEditing] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menuOpen) return;
@@ -114,14 +117,19 @@ export const AdminEventCard = memo(function AdminEventCard({
           ) : (
           <>
           {canManage && (
-            <Link
+            // Un-published first (it asks), then the edit form.
+            <button
+              type="button"
               role="menuitem"
-              href={`/host/events/${event.id}/edit`}
+              onClick={() => {
+                setMenuOpen(false);
+                setEditing(true);
+              }}
               className={item}
             >
               <Pencil aria-hidden="true" className="size-4 shrink-0" />
               Edit
-            </Link>
+            </button>
           )}
           <button
             type="button"
@@ -210,6 +218,7 @@ export const AdminEventCard = memo(function AdminEventCard({
           {tools}
         </div>
       </div>
+      {editing && <UnpublishToEdit event={event} onClose={() => setEditing(false)} />}
       {sharing && (
         <ShareModal
           title="Share this event?"
