@@ -112,7 +112,7 @@ function EditEvent({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   return (
     // Wider margins than other console pages, centred: the form (1200px at
     // most) sits in the middle of the page.
-    <div className="mx-auto flex w-full max-w-[1296px] flex-col sm:px-4 sm:py-2 lg:px-12 lg:py-4">
+    <div className="mx-auto flex w-full max-w-[1296px] flex-col sm:px-8 sm:py-2 lg:px-20 lg:py-4 xl:px-32">
       <EventForm
         id={FORM_ID}
         mode="edit"
