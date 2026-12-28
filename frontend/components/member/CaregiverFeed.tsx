@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 import {
   Bookmark,
   BookmarkCheck,
+  AlertCircle,
   Check,
   CalendarDays,
   ClipboardPen,
@@ -81,7 +82,14 @@ export const CaregiverFeed = memo(function CaregiverFeed({
   tools,
   going,
   onGoing,
+  needsSignUp,
+  onSignUp,
 }: {
+  /** The saved page: a saved event the member hasn't signed up for yet,
+      which needs it — a warning icon on its card. */
+  needsSignUp?: (event: Event) => boolean;
+  /** That icon's click: the sign-up form. */
+  onSignUp?: (event: Event) => void;
   /** Drop-ins marked as going (the list view's "Mark as going"). */
   going?: Set<string>;
   /** Mark a drop-in as going, or not (it saves it too). */
@@ -220,6 +228,8 @@ export const CaregiverFeed = memo(function CaregiverFeed({
               savedTag={savedTag}
                   going={going?.has(ev.id) ?? false}
                   onGoing={onGoing ? (on) => onGoing(ev, on) : undefined}
+                  needsSignUp={needsSignUp?.(ev) ?? false}
+                  onSignUp={onSignUp ? () => onSignUp(ev) : undefined}
                 />
               ))}
             </div>
@@ -317,7 +327,11 @@ function MemberEventCard({
   savedTag = true,
   going = false,
   onGoing,
+  needsSignUp = false,
+  onSignUp,
 }: {
+  needsSignUp?: boolean;
+  onSignUp?: () => void;
   going?: boolean;
   onGoing?: (on: boolean) => void;
   removeIcon?: boolean;
@@ -506,6 +520,23 @@ function MemberEventCard({
           </div>
         ) : (
         <div className="flex items-center gap-2 max-sm:order-2">
+          {/* Saved but not signed up, on an event that needs it: a warning
+              icon first; its tooltip says why, and it opens the form. */}
+          {needsSignUp && (
+            <Tooltip text="You haven't signed up yet. Sign up for this event to attend it." align="end">
+              {(tip) => (
+                <button
+                  type="button"
+                  aria-label={`You haven't signed up for ${event.title} yet. Sign up`}
+                  aria-describedby={tip}
+                  onClick={onSignUp}
+                  className="grid size-11 place-items-center rounded-control border border-tag-dropin-fg/30 bg-tag-dropin-bg text-tag-dropin-fg transition-colors hover:brightness-95"
+                >
+                  <AlertCircle aria-hidden="true" className="size-6" />
+                </button>
+              )}
+            </Tooltip>
+          )}
           <Tooltip text="Share by email or link" align="end">
             {(tip) => (
               <button

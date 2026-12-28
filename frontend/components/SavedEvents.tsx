@@ -68,6 +68,9 @@ type Props = {
   onOpen: (event: Event) => void;
   /** Un-saves from a card (everything here is saved already). */
   onUnsave: (event: Event) => void;
+  /** A saved event that needs signing up and isn't yet: a warning icon. */
+  needsSignUp?: (event: Event) => boolean;
+  onSignUp?: (event: Event) => void;
 };
 
 /**
@@ -86,6 +89,8 @@ export const SavedEvents = memo(function SavedEvents({
   onSignIn,
   onOpen,
   onUnsave,
+  needsSignUp,
+  onSignUp,
 }: Props) {
   const [sub, setSub] = useState<"share" | "print" | null>(null);
 
@@ -216,6 +221,8 @@ export const SavedEvents = memo(function SavedEvents({
                   saved={savedIds}
                   removeIcon
                   printIcon
+                  needsSignUp={needsSignUp}
+                  onSignUp={onSignUp}
                   savedTag={false}
                   group={sections}
                   tools={
