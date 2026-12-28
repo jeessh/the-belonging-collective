@@ -118,7 +118,8 @@ export function EventDetailModal({
           size="lg"
           aria-pressed={going}
           onClick={() => (going ? onCancelGoing?.(event) : onSignUp(event))}
-          trailingIcon={going || !event.requires_signup ? <Check /> : <ClipboardPen />}
+          // No icon until pressed; then a green check before the word.
+          leadingIcon={going ? <Check className="!text-tag-free-fg" /> : undefined}
           // Pressed or not, plain white with the grey edge: the words and
           // the check say it. One width whatever it says, so pressing it
           // doesn't move anything.
