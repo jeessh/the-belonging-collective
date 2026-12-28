@@ -251,7 +251,7 @@ function MeetingLinkModal({
     onSave(/^https?:\/\//i.test(v) ? v : `https://${v}`);
   }
   return (
-    <Modal title="Virtual event link" size="form" onClose={onClose}>
+    <Modal title="Virtual event link" size="md" snug onClose={onClose}>
       <form
         noValidate
         onSubmit={(e) => {

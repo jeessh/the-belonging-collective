@@ -1236,6 +1236,12 @@ can open.
   event has is carried through unchanged, and the details page shows it as
   "Registration link (older events)"). The details page mirrors it:
   Registration required Yes / No, then the limit, then Cost.
+  **The form's picture is square** (`ImageDrop frameClassName="aspect-square"`,
+  no longer 520px tall or sticky) **with Event tags (Topics, What does it
+  offer?) under it** in the right column from `lg` — CSS grid areas
+  `'left pic' 'left tags'` (rows `auto 1fr`, so the tags stay right under
+  the picture); below `lg` it is picture, fields, then tags. The meeting
+  link dialog is `Modal size="md"` (512px).
   The box holds four switch rows (`Switch labelFirst`: words left, switch
   right): Registration required, Attendee limit (while registering), Paid
   event (the payments note under it while on) and **Special access** (on:
