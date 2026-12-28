@@ -385,35 +385,32 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
               )}
             </ReadField>
           </div>
-          {/* As on the form: cost on its own row (paid details under it),
-              then how people join with the sign-up link beside it. */}
-          <ReadField label="Cost">{event.is_free ? "Free" : "Paid"}</ReadField>
-          {!event.is_free && event.price_label && event.price_label !== "Paid" && (
-            <ReadField label="Price">{event.price_label}</ReadField>
-          )}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-            <ReadField label="How people join">
-              {event.requires_signup ? "Registration" : "Drop-in"}
-            </ReadField>
-              <ReadField label={event.requires_signup ? "Sign-up link" : "Posting link"}>
-                {event.registration_url ? (
-                  <a
-                    href={event.registration_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="break-all underline underline-offset-4"
-                  >
-                    {event.registration_url}
-                  </a>
-                ) : (
-                  "None"
-                )}
-              </ReadField>
-          </div>
+          {/* As on the form: registration (and its attendee limit) first,
+              then cost. An older event's registration link, if it has one,
+              is shown under it. */}
+          <ReadField label="Registration required">
+            {event.requires_signup ? "Yes" : "No"}
+          </ReadField>
           {event.requires_signup && (
             <ReadField label="Attendee limit">
               {event.capacity != null ? `${event.capacity} people` : "No limit"}
             </ReadField>
+          )}
+          {event.registration_url && (
+            <ReadField label="Registration link (older events)">
+              <a
+                href={event.registration_url}
+                target="_blank"
+                rel="noreferrer"
+                className="break-all underline underline-offset-4"
+              >
+                {event.registration_url}
+              </a>
+            </ReadField>
+          )}
+          <ReadField label="Cost">{event.is_free ? "Free" : "Paid"}</ReadField>
+          {!event.is_free && event.price_label && event.price_label !== "Paid" && (
+            <ReadField label="Price">{event.price_label}</ReadField>
           )}
           <ReadField label="External links">
             {event.links?.length ? (

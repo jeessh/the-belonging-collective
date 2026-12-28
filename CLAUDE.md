@@ -1212,6 +1212,12 @@ can open.
   signed out, this browser's are kept in `lib/protoGoing`'s store. The
   organizer's registration link no longer drives the button — it stays in
   the event's Links. More fields set by the organization are planned.
+- **The event form asks one thing: a "Registration required" switch**
+  (with Attendee limit under it while on), **above Cost** — no Drop-in /
+  Registration toggle and no Sign-up link box any more (a link an older
+  event has is carried through unchanged, and the details page shows it as
+  "Registration link (older events)"). The details page mirrors it:
+  Registration required Yes / No, then the limit, then Cost.
 - **Console:** an event that needs registering has a **Sign-ups** tab
   (`?tab=signups`, `host/SignupsPanel`, owners only): name, email, date,
   Member / Guest, from `GET /events/{id}/registrations`.

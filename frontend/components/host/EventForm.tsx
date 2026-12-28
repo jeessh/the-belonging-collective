@@ -564,9 +564,6 @@ export function EventForm({
   const priceTemplate = templateFor(values.pricingModel);
   // The attendee limit's switch: on when the event already has one.
   const [limitOn, setLimitOn] = useState(() => values.capacity.trim() !== "");
-  const signupHint = values.requiresSignup
-    ? checkPostingLink(values.registrationUrl)
-    : null;
 
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -872,6 +869,49 @@ export function EventForm({
                 />
               )}
             </div>
+            {/* Registration: one switch. Members sign up here on the
+                platform (the Sign up form), so there's no sign-up link to
+                give any more — a link an event already had is kept as it
+                is. On, it offers an optional attendee limit: a switch, and
+                the number only while it's on (turning it off clears it). */}
+            <div className="field flex flex-col gap-3">
+              <Switch
+                label="Registration required"
+                checked={values.requiresSignup}
+                onChange={(next) => {
+                  set("requiresSignup", next);
+                  // A drop-in has no attendee limit.
+                  if (!next) {
+                    setLimitOn(false);
+                    set("capacity", "");
+                  }
+                }}
+              />
+              {values.requiresSignup && (
+                <Switch
+                  label="Attendee limit"
+                  checked={limitOn}
+                  onChange={(next) => {
+                    setLimitOn(next);
+                    if (!next) set("capacity", "");
+                  }}
+                />
+              )}
+              {values.requiresSignup && limitOn && (
+                <TextField
+                  label="Most people who can come"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  required
+                  className="max-w-[260px]"
+                  value={values.capacity}
+                  onChange={(e) => set("capacity", e.target.value)}
+                  error={fieldError("capacity")}
+                  placeholder="20"
+                />
+              )}
+            </div>
             {/* Cost on its own row — Free or Paid, a label only. */}
             <Section title="Cost">
               {/* The toggle, with the payments note beside it on one row. */}
@@ -905,90 +945,6 @@ export function EventForm({
                 </p>
               </div>
             </Section>
-            {/* How people join, on its own row; choosing Registration puts
-                the sign-up link beside it. A drop-in that already carries a
-                posting link keeps the box, so it can be changed or cleared
-                rather than silently kept. */}
-            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-              <Section title="How people join">
-                <div className="flex flex-col items-start gap-4">
-                  <SegmentedToggle<"dropin" | "registration">
-                    size="sm"
-                    label="Registration"
-                    value={values.requiresSignup ? "registration" : "dropin"}
-                    onChange={(v) => {
-                      set("requiresSignup", v === "registration");
-                      // A drop-in has no attendee limit.
-                      if (v === "dropin") {
-                        setLimitOn(false);
-                        set("capacity", "");
-                      }
-                    }}
-                    segments={[
-                      { value: "dropin", label: "Drop-in" },
-                      { value: "registration", label: "Registration" },
-                    ]}
-                  />
-                </div>
-              </Section>
-              {(values.requiresSignup || values.registrationUrl.trim() !== "") && (
-                <div className="flex min-w-0 flex-col gap-2">
-                  <TextField
-                    label={values.requiresSignup ? "Sign-up link" : "Posting link"}
-                    type="text"
-                    inputMode="url"
-                    value={values.registrationUrl}
-                    onChange={(e) => set("registrationUrl", e.target.value)}
-                    placeholder="yourorg.ca/register"
-                    error={
-                      signupHint?.tone === "error" ? signupHint.message : null
-                    }
-                  />
-                  {/* A caution, not a refusal: some agencies really do have
-                      one page, and blocking that gets the link left out. */}
-                  <p
-                    role="status"
-                    className={
-                      signupHint?.tone === "warn"
-                        ? "rounded-control bg-tag-dropin-bg px-3 py-2 text-base text-tag-dropin-fg"
-                        : "sr-only"
-                    }
-                  >
-                    {signupHint?.tone === "warn" ? signupHint.message : ""}
-                  </p>
-                </div>
-              )}
-            </div>
-            {/* Registration only: an optional cap on how many people can come — a switch, and the
-                number only while it's on (turning it off clears it). Saving
-                still never refuses anyone: the first saves each hold a spot
-                for an hour while spots last (core/holds). */}
-            {values.requiresSignup && (
-              <div className="field flex flex-col gap-3">
-                <Switch
-                  label="Attendee limit"
-                  checked={limitOn}
-                  onChange={(next) => {
-                    setLimitOn(next);
-                    if (!next) set("capacity", "");
-                  }}
-                />
-                {limitOn && (
-                  <TextField
-                    label="Most people who can come"
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    required
-                    className="max-w-[260px]"
-                    value={values.capacity}
-                    onChange={(e) => set("capacity", e.target.value)}
-                    error={fieldError("capacity")}
-                    placeholder="20"
-                  />
-                )}
-              </div>
-            )}
             {/* External links (a flyer, a map, the agency's page): a label
                 and an address per row, the first row always there with + to
                 add another beside it, up to LINKS_MAX; later rows have ×. */}
