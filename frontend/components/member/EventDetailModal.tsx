@@ -161,7 +161,7 @@ export function EventDetailModal({
           actionsInHeader={asPage}
           saved={saved}
           stickyActions={!asPage}
-          // The page's Share and Print are in the top bar (EventsView).
+          // The page's Share and Print sit beside Back to events (EventPage).
           tools={asPage ? undefined :
             <EventTools
               event={event}
@@ -256,7 +256,21 @@ export function EventDetailModal({
         />
   );
 
-  if (asPage) return <EventPage event={event} onBack={close} details={details} share={view === "share"} onShareClose={() => setView("details")} />;
+  if (asPage)
+    return (
+      <EventPage
+        event={event}
+        onBack={close}
+        details={details}
+        share={view === "share"}
+        onShareClose={() => setView("details")}
+        tools={
+          readOnly ? undefined : (
+            <EventTools event={event} outlined printOnPhone={false} onShare={() => setView("share")} />
+          )
+        }
+      />
+    );
 
   return (
     // Lifts the fixed Modal above the feed chrome, which sits at z-50.
@@ -304,8 +318,11 @@ function EventPage({
   onBack,
   share,
   onShareClose,
+  tools,
 }: {
   event: Event;
+  /** Share and Print, on Back to events' row at the right. */
+  tools?: ReactNode;
   details: ReactNode;
   onBack: () => void;
   share: boolean;
@@ -330,7 +347,14 @@ function EventPage({
           "mx-auto flex w-full max-w-[calc(1012px+12rem)] flex-1 flex-col gap-6 px-4 pt-4 sm:px-6 sm:pb-12 sm:pt-6 lg:px-16 lg:pt-9 xl:px-24 "
         }
       >
-        <BackButton label="Back to events" onClick={onBack} />
+        <div className="flex items-center justify-between gap-3">
+          <BackButton label="Back to events" onClick={onBack} />
+          {tools && (
+            <div className="[&_button]:!min-h-10 [&_button]:!px-4 [&_button]:!py-1.5 [&_button]:!text-lg [&_button_svg]:!size-5">
+              {tools}
+            </div>
+          )}
+        </div>
         {details}
       </div>
       {share && (
