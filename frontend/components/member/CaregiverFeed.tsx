@@ -431,6 +431,26 @@ function MemberEventCard({
           >
             {event.title}
           </button>
+          {/* Saved but not signed up, on an event that needs it: an amber
+              warning icon right after the title (no box); its tooltip says
+              why, and it opens the sign-up form. Above the card's ::after. */}
+          {needsSignUp && (
+            <span className="relative z-10 ml-2 inline-flex align-middle">
+              <Tooltip text="You haven't signed up yet. Sign up for this event to attend it.">
+                {(tip) => (
+                  <button
+                    type="button"
+                    aria-label={`You haven't signed up for ${event.title} yet. Sign up`}
+                    aria-describedby={tip}
+                    onClick={onSignUp}
+                    className="grid size-8 place-items-center rounded-control text-[#B07A00] transition-colors hover:text-tag-dropin-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-border"
+                  >
+                    <AlertCircle aria-hidden="true" className="size-6" />
+                  </button>
+                )}
+              </Tooltip>
+            </span>
+          )}
         </h3>
         {/* Who posted it, right under the title (the saved count isn't on
             the card — it's in the details). */}
@@ -520,23 +540,6 @@ function MemberEventCard({
           </div>
         ) : (
         <div className="flex items-center gap-2 max-sm:order-2">
-          {/* Saved but not signed up, on an event that needs it: a warning
-              icon first; its tooltip says why, and it opens the form. */}
-          {needsSignUp && (
-            <Tooltip text="You haven't signed up yet. Sign up for this event to attend it." align="end">
-              {(tip) => (
-                <button
-                  type="button"
-                  aria-label={`You haven't signed up for ${event.title} yet. Sign up`}
-                  aria-describedby={tip}
-                  onClick={onSignUp}
-                  className="grid size-11 place-items-center rounded-control border border-tag-dropin-fg/30 bg-tag-dropin-bg text-tag-dropin-fg transition-colors hover:brightness-95"
-                >
-                  <AlertCircle aria-hidden="true" className="size-6" />
-                </button>
-              )}
-            </Tooltip>
-          )}
           <Tooltip text="Share by email or link" align="end">
             {(tip) => (
               <button

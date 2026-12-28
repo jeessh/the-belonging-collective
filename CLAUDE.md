@@ -1256,7 +1256,7 @@ can open.
   time, until that's ticked.
 - **All Saved Events flags a saved event that needs signing up and isn't
   yet**: an amber warning icon first in the card's icons
-  (`CaregiverFeed needsSignUp`), tooltip "You haven't signed up yet. Sign
+  (`CaregiverFeed needsSignUp`) — now a bare amber icon right after the card title, no box — tooltip "You haven't signed up yet. Sign
   up for this event to attend it."; pressing it opens `SignUpForm`.
 - **Console:** an event that needs registering has a **Sign-ups** tab
   (`?tab=signups`, `host/SignupsPanel`, owners only): name, email, date,
