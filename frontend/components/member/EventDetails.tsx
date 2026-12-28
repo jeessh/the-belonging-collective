@@ -160,7 +160,9 @@ export function EventDetails({
           <div className="flex flex-col gap-4 max-sm:hidden sm:flex-row sm:items-center">
             {actions && (
               // The box's own text size (18px, as its label) on the button.
-              <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row [&>*]:flex-1 [&_button]:!text-lg [&_button_svg]:!size-5">{actions}</div>
+              // The first (Save / Un-save) fills the row; the second (Mark
+              // as going / Sign up) is as wide as its words.
+              <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row [&>*:first-child]:flex-1 sm:[&>*:not(:first-child)]:shrink-0 [&_button]:!text-lg [&_button_svg]:!size-5">{actions}</div>
             )}
             {start && <div className="max-sm:hidden">{start}</div>}
           </div>
