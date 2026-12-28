@@ -105,7 +105,8 @@ export function EventDetailModal({
             changes only that button ("Going" / "Signed up", pressed again to
             undo); the box around them stays as it is. */}
         {saved ? (
-          <Button size="lg" className="!text-danger-fg [&_svg]:!text-danger-fg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
+          // The danger style: pink fill, red edge (as Un-publish).
+          <Button variant="danger" size="lg" onClick={() => onUnsave(event)} trailingIcon={<Trash2 />}>
             Un-save
           </Button>
         ) : (
