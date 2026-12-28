@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Bookmark, BookmarkCheck, Check, ClipboardPen, ExternalLink, Trash2, Users } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, ClipboardPen, ExternalLink, Trash2, Users, X } from "lucide-react";
 import type { Event } from "@/lib/api";
 import { Modal } from "@/components/Modal";
 import { Button } from "@/components/ui/Button";
@@ -97,6 +97,13 @@ export function EventDetailModal({
   // on every event the member can save.
   const pageActions =
     asPage && onSignUp && !readOnly && canSave && !waitlistState(event) ? (
+      going ? (
+        // Going or signed up: one full-width button that undoes it (the
+        // event stays saved).
+        <Button variant="danger" size="lg" onClick={() => onCancelGoing?.(event)} trailingIcon={<X />}>
+          Cancel registration
+        </Button>
+      ) : (
       <>
         {/* Save leads (primary, left; Un-save once saved); the second step
             is secondary: Mark as going for a drop-in, Sign up (the form,
@@ -142,6 +149,7 @@ export function EventDetailModal({
           )}
         </Button>
       </>
+      )
     ) : null;
 
   const details = (
