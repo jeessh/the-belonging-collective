@@ -689,12 +689,11 @@ export function EventForm({
           sections with a rule between them, and the picture on the right,
           large, staying in view as the form scrolls. One column below lg,
           the picture first. The buttons are in the header, top right. */}
-      {/* Grid areas: one column below lg — picture, the fields, then the
-          tags; from lg the fields on the left, the picture on the right
-          with Event tags under it (the second row takes any extra height,
-          so the tags stay right under the picture). */}
-      <div className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 [grid-template-areas:'pic'_'left'_'tags'] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:[grid-template-areas:'left_pic'_'left_tags']">
-        <div className="flex min-w-0 flex-col gap-6 [grid-area:pic]">
+      {/* From lg the fields take 70% on the left and the picture 30% on
+          the right (square, staying in view as the form scrolls); one
+          column below lg, the picture first. */}
+      <div className="grid max-w-[1200px] items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+        <div className="flex min-w-0 flex-col gap-6 lg:order-2 lg:sticky lg:top-6">
           {/* No label over the picture: it speaks for itself. Its buttons
               still say "Event image" to a screen reader, and a missing one
               on create is in the "Still needed" summary. */}
@@ -712,7 +711,7 @@ export function EventForm({
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-8 [grid-area:left]">
+        <div className="flex min-w-0 flex-col gap-8 lg:order-1">
           <Group title="Description">
             <Field
               label={`Brief Description (Max ${DESCRIPTION_MAX} Characters)`}
@@ -1015,11 +1014,6 @@ export function EventForm({
               </div>
             </Section>
           </Group>
-
-        </div>
-
-        {/* Under the picture from lg; last on a phone. */}
-        <div className="flex min-w-0 flex-col gap-8 [grid-area:tags]">
           <Group title="Event tags">
             <Section title="Topics" required>
               <div role="group" aria-label="Topics" className="flex flex-wrap gap-2">

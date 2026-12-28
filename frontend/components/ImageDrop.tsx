@@ -118,7 +118,7 @@ export function ImageDrop({
             disabled={busy}
             onClick={() => inputRef.current?.click()}
             aria-label={`${label}: replace image`}
-            className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-control bg-black/55 px-4 py-2 text-base font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/70 disabled:opacity-70"
+            className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-control bg-black/55 px-4 py-2 text-base font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/70 disabled:opacity-70"
           >
             <ImageUp aria-hidden="true" className="size-4" />
             {busy ? "Uploading…" : "Replace image"}
