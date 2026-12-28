@@ -1247,6 +1247,13 @@ can open.
   `AccessPicker inline` — the group picker, "Choose a group", New group /
   Add members; off is everyone). The grey Special access box is gone from
   the form (the picker's boxed form remains for other callers).
+- **Saving an event that needs registering asks first** (list cards and
+  the event page; `saveOrRemind` in EventsView → `member/SignUpReminder`):
+  "Sign up too?" — "{org} asks people to sign up for {event}, so they know
+  you're coming. Saving only adds it to your list." · **Sign up** (primary,
+  opens `SignUpForm`) | **Just save**, with a "Don't remind me again"
+  checkbox (`tbc.skip_signup_reminder` in localStorage, try/catch). Every
+  time, until that's ticked.
 - **Console:** an event that needs registering has a **Sign-ups** tab
   (`?tab=signups`, `host/SignupsPanel`, owners only): name, email, date,
   Member / Guest, from `GET /events/{id}/registrations`.

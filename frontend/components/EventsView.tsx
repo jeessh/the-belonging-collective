@@ -90,6 +90,7 @@ import { OrgPicker, type OrgOption } from "@/components/member/OrgPicker";
 import { SaveAfterRegister } from "@/components/member/SaveAfterRegister";
 import { useProtoGoing } from "@/lib/protoGoing";
 import { SignUpForm } from "@/components/member/SignUpForm";
+import { SignUpReminder, skipSignUpReminder } from "@/components/member/SignUpReminder";
 
 /** Experiment: an event's details open as a page over the feed column,
     not a dialog. */
@@ -1437,6 +1438,19 @@ export function EventsView({
     [markGoing, toast],
   );
 
+  // Saving an event that needs registering asks first: "Sign up too?"
+  // (SignUpReminder), every time unless the member ticked "Don't remind
+  // me again" in this browser.
+  const [remindFor, setRemindFor] = useState<Event | null>(null);
+  const saveOrRemind = useCallback(
+    (ev: Event) => {
+      if (ev.requires_signup && !savedRef.current.has(ev.id) && !skipSignUpReminder())
+        setRemindFor(ev);
+      else void attend(ev);
+    },
+    [attend],
+  );
+
   // Going, for both kinds: a drop-in marked going (it's saved too), or a
   // sign-up. The second button on the list cards and the event page.
   const goingSet = useMemo(() => {
@@ -2132,7 +2146,7 @@ export function EventsView({
               event={events.find((e) => e.id === detailFor.id) ?? detailFor}
               saved={saved.has(detailFor.id)}
               onClose={backToEvents}
-              onSave={(ev) => void attend(ev)}
+              onSave={saveOrRemind}
               onUnsave={(ev) => void unsave(ev)}
               onRegister={openSignUp}
               onJoinWaitlist={(ev) => void attend(ev)}
@@ -2271,7 +2285,7 @@ export function EventsView({
                 events={listFeed}
                 saved={saved}
                 onOpen={openDetail}
-                onSave={(ev) => void attend(ev)}
+                onSave={saveOrRemind}
                 onUnsave={(ev) => void unsave(ev)}
                 onRegister={openSignUp}
                 group={byWhen}
@@ -2611,7 +2625,7 @@ export function EventsView({
           event={events.find((e) => e.id === detailFor.id) ?? detailFor}
           saved={saved.has(detailFor.id)}
           onClose={closeDetail}
-          onSave={(ev) => void attend(ev)}
+          onSave={saveOrRemind}
           onUnsave={(ev) => void unsave(ev)}
           onRegister={openSignUp}
           onJoinWaitlist={(ev) => void attend(ev)}
@@ -2621,6 +2635,22 @@ export function EventsView({
         />
       )}
 
+      {remindFor && (
+        <SignUpReminder
+          event={remindFor}
+          onClose={() => setRemindFor(null)}
+          onSignUp={() => {
+            const ev = remindFor;
+            setRemindFor(null);
+            openSignUp(ev);
+          }}
+          onSave={() => {
+            const ev = remindFor;
+            setRemindFor(null);
+            void attend(ev);
+          }}
+        />
+      )}
       {signUpFor && (
         <SignUpForm
           event={signUpFor}
