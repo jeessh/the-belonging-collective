@@ -923,8 +923,8 @@ export function EventForm({
                   )}
                 </div>
               )}
-              {/* Cost: the words on the left, Free / Paid at the right, and
-                  the payments note under them — Paid is only a label. */}
+              {/* Cost: the words on the left, Free / Paid at the right
+                  (Paid is only a label — no payments here). */}
               <div className="flex flex-col gap-2 px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <span className="field-label text-lg font-medium text-fg">Cost</span>
@@ -950,11 +950,6 @@ export function EventForm({
                     ]}
                   />
                 </div>
-                <p className="text-base text-fg-muted">
-                  This platform doesn&rsquo;t process payments. The cost is
-                  only shown to members for their information &mdash; collect
-                  any payment yourselves.
-                </p>
               </div>
             </div>
             {/* External links (a flyer, a map, the agency's page): a label
