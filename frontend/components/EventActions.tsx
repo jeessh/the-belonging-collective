@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOSED_LABEL, signUpClosed } from "@/lib/signups";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Bookmark, BookmarkCheck, ClipboardPen } from "lucide-react";
@@ -226,6 +227,10 @@ export function EventActions({ event }: { event: Event }) {
           onJoin={() => void save()}
           onLeave={() => void leaveWaitlist()}
         />
+      ) : canSave && event.requires_signup && !saved && signUpClosed(event) ? (
+        <Button variant="secondary" size="lg" disabled>
+          {CLOSED_LABEL[signUpClosed(event)!]}
+        </Button>
       ) : canSave && event.requires_signup && !saved ? (
         // Needs registering: Register, confirmed first — confirming opens
         // the organizer's page (and saving is offered on the way back), or

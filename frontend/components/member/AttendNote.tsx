@@ -40,6 +40,18 @@ function noteOf(event: Event, saved: boolean, going: boolean): Note {
     return { title: "Saved for later", detail: "You haven't signed up yet. Sign up when you're ready." };
   if (saved)
     return { title: "Saved for later", detail: "Mark as going when you're sure you'll be there." };
+  if (event.requires_signup && event.registration_mode === "external" && event.registration_url) {
+    let site = event.registration_url;
+    try {
+      site = new URL(/^https?:\/\//i.test(site) ? site : `https://${site}`).hostname.replace(/^www\./, "");
+    } catch {
+      /* shown as typed */
+    }
+    return {
+      title: "Registration required",
+      detail: `${org} takes sign-ups on their own site, ${site}.`,
+    };
+  }
   if (event.requires_signup)
     return {
       title: "Registration required",

@@ -294,6 +294,10 @@ class EventOut(EventBase):
     # A capacity that's reached: a new save goes on the waitlist. Filled by
     # core/holds.annotate (saved rows ≥ capacity).
     is_full: bool = False
+    # Sign-ups (on this platform) have reached the attendee limit: the Sign
+    # up buttons say "No spots left" and the API refuses more. Filled by
+    # routes/registrations.mark_signups_full (live sign-ups ≥ capacity).
+    signups_full: bool = False
     # The signed-in member's own row: "saved", "waitlisted", "declined" — or
     # null (never saved, or un-saved / left the waitlist).
     viewer_status: str | None = None

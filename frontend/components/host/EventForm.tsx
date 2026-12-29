@@ -10,8 +10,15 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlignLeft,
+  CalendarDays,
+  ChevronDown,
+  ClipboardPen,
+  Clock,
   Pencil,
   Plus,
+  Repeat,
+  Tag,
   Upload,
   X,
 } from "lucide-react";
@@ -19,9 +26,8 @@ import type { Event, EventLink } from "@/lib/api";
 import { fetchAllEvents } from "@/lib/api";
 import { ImageDrop } from "@/components/ImageDrop";
 import { Field, RequiredMark, Select, TextArea } from "@/components/AdminTable";
-import { Checkbox } from "@/components/ui/Checkbox";
 import { Switch } from "@/components/ui/Switch";
-import { TimeSelect } from "@/components/host/TimeSelect";
+import { TimeCard } from "@/components/host/TimeCard";
 import { DatePicker } from "@/components/host/DatePicker";
 import { LocationField } from "@/components/host/LocationField";
 import { FilterChip } from "@/components/ui/FilterChip";
@@ -29,6 +35,9 @@ import { TextField } from "@/components/ui/TextField";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { Modal } from "@/components/Modal";
+import { RegistrationModal } from "@/components/host/RegistrationModal";
+import { DescriptionModal } from "@/components/host/DescriptionModal";
+import { TopicsModal } from "@/components/host/TopicsModal";
 import { AccessPicker, type AccessMode } from "@/components/host/AccessPicker";
 import { checkPostingLink } from "@/lib/postingLink";
 import { categoryStyle } from "@/lib/categories";
@@ -40,7 +49,7 @@ import {
   templateFor,
   type PricingModel,
 } from "@/lib/pricing";
-import { FREQUENCIES, type Frequency } from "@/lib/recurrence";
+import { FREQUENCIES, repeatChoiceLabel, type Frequency } from "@/lib/recurrence";
 import { Glyph } from "@/components/ui/Glyph";
 import { PageHeader } from "@/components/host/PageHeader";
 
@@ -60,6 +69,9 @@ export type EventFormValues = {
   notes: string;
   /** The typed sign-up link — where "Registration" sends people. */
   registrationUrl: string;
+  /** Where people sign up, when registration is on: our own Sign up form
+   *  ("here") or the organization's site (`registrationUrl`). */
+  signupWhere: "here" | "external";
   /** Always LINKS_MAX rows; blank rows are dropped on save. */
   links: EventLink[];
   coverImageUrl: string;
@@ -107,6 +119,7 @@ export const EMPTY_FORM: EventFormValues = {
   description: "",
   notes: "",
   registrationUrl: "",
+  signupWhere: "here",
   links: EMPTY_LINKS(),
   coverImageUrl: "",
   categories: [],
@@ -153,6 +166,10 @@ export function valuesFromEvent(event: Event): EventFormValues {
     description: event.description ?? "",
     notes: event.notes ?? "",
     registrationUrl: event.registration_url ?? "",
+    signupWhere:
+      event.requires_signup && event.registration_mode === "external" && event.registration_url
+        ? "external"
+        : "here",
     links,
     coverImageUrl: event.cover_image_url ?? "",
     categories: event.categories?.length
@@ -218,8 +235,10 @@ export function payloadFrom(v: EventFormValues) {
     is_virtual: v.isVirtual,
     is_youth: v.isYouth,
     requires_signup: v.requiresSignup,
-    // A sign-up link is what makes registration external.
-    registration_mode: registrationUrl ? "external" : "internal",
+    // Registration on the organization's own site needs its link; otherwise
+    // people sign up here (a link an older event has is kept as it is).
+    registration_mode:
+      v.requiresSignup && v.signupWhere === "external" && registrationUrl ? "external" : "internal",
     registration_url: registrationUrl || null,
     links: v.links
       .map((l) => ({ label: l.label.trim(), url: l.url.trim() }))
@@ -282,7 +301,6 @@ export function missingRequired(
     need("endTime", "an end time after the start", "End after the start time.");
   // A virtual program happens online; there is no place to give.
   if (!v.isVirtual && !v.location.trim()) need("location", "location");
-  if (!v.description.trim()) need("description", "description");
   const descriptionKept = savedDescription !== undefined && v.description === savedDescription;
   if (descriptionKept) {
     /* posted before the limit, and unchanged: fine as it is */
@@ -306,6 +324,12 @@ export function missingRequired(
     need("priceNote", "cost description");
   if (v.frequency !== "once" && !v.repeatForever && !v.occurrenceCount.trim())
     need("occurrenceCount", "how many times it repeats");
+  if (v.requiresSignup && v.signupWhere === "external") {
+    if (!v.registrationUrl.trim())
+      need("registrationUrl", "the sign-up link", "Paste the page where people sign up.");
+    else if (checkPostingLink(v.registrationUrl)?.tone === "error")
+      need("registrationUrl", "a valid sign-up link", "That doesn't look like a web address.");
+  }
   if (v.accessMode === "group" && !v.accessGroupId)
     need("accessGroupId", "which group can see it");
   // Blank is fine (no limit, any age); what's typed has to make sense.
@@ -425,14 +449,52 @@ function Section({
 export const CARD =
   "rounded-card border border-line/70 bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_20px_rgba(0,0,0,0.04)] sm:p-6";
 
-export function Group({ title, children }: { title: string; children: ReactNode }) {
+export function Group({
+  title,
+  action,
+  hideTitle = false,
+  plain = false,
+  children,
+}: {
+  title: string;
+  /** The heading for screen readers only (the event form's first section). */
+  hideTitle?: boolean;
+  /** No rule above it, and the heading in a field label's type (Event
+   *  registration, which reads as part of the details above). */
+  plain?: boolean;
+  /** A control at the heading's right end (Event registration's switch). */
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     // Sections share one card (the column's), a divider between each.
-    <section className="event-group flex min-w-0 flex-col gap-4 border-t border-line/70 pt-6 first:border-t-0 first:pt-0">
-      <h2 className="group-heading text-xl font-medium text-fg">{title}</h2>
+    <section
+      className={`event-group flex min-w-0 flex-col ${
+        plain ? "gap-2" : "gap-4 border-t border-line/70 pt-6 first:border-t-0 first:pt-0"
+      }`}
+    >
+      {action ? (
+        <div className="flex items-center justify-between gap-4">
+          <h2 className={plain ? "field-label !text-[14px] font-medium text-fg" : "group-heading text-xl font-medium text-fg"}>
+            {title}
+          </h2>
+          {action}
+        </div>
+      ) : (
+        <h2 className={hideTitle ? "sr-only" : "group-heading text-xl font-medium text-fg"}>{title}</h2>
+      )}
       {children}
     </section>
   );
+}
+
+/** "yourorg.ca" from a sign-up link, for the registration summary. */
+function siteOf(url: string): string {
+  try {
+    return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
 /* ---------------- the form ---------------- */
@@ -567,8 +629,12 @@ export function EventForm({
   const priceTemplate = templateFor(values.pricingModel);
   // The Special access switch: on when the event already has a group.
   const [accessOn, setAccessOn] = useState(() => values.accessMode === "group");
-  // The attendee limit's switch: on when the event already has one.
-  const [limitOn, setLimitOn] = useState(() => values.capacity.trim() !== "");
+  // The topics dialog.
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  // The description's dialog.
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  // The registration dialog.
+  const [registrationOpen, setRegistrationOpen] = useState(false);
 
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -632,7 +698,7 @@ export function EventForm({
                 <span className="inline-grid min-w-0 max-w-full">
                   <span
                     aria-hidden="true"
-                    className="event-title invisible col-start-1 row-start-1 overflow-hidden whitespace-pre border border-transparent px-2 py-1 font-medium"
+                    className="event-title invisible col-start-1 row-start-1 -ml-2 overflow-hidden whitespace-pre border border-transparent px-2 py-1 font-medium"
                   >
                     {(values.title || "Name of Event") + " "}
                   </span>
@@ -645,6 +711,9 @@ export function EventForm({
                   onChange={(e) => set("title", e.target.value)}
                   placeholder="Name of Event"
                   autoComplete="off"
+                  // The hidden copy above sets the width, not the input's own
+                  // default size (about 20 characters).
+                  size={1}
                   className={`event-title col-start-1 row-start-1 -ml-2 w-full min-w-0 rounded-control border bg-transparent px-2 py-1 font-medium text-fg placeholder:text-fg-muted hover:border-line focus:border-line focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#5b5bd6] ${
                     fieldError("title") ? "border-danger-border" : "border-transparent"
                   }`}
@@ -671,7 +740,8 @@ export function EventForm({
         id={`${id}-missing`}
         ref={summaryRef}
         tabIndex={-1}
-        className="flex flex-col gap-2 outline-none"
+        // Empty until something is missing: no gap of its own until then.
+        className="flex flex-col gap-2 outline-none empty:hidden"
       >
         {showMissing && missing.length > 0 && (
           <p role="alert" className="text-lg font-medium text-danger-fg">
@@ -712,117 +782,90 @@ export function EventForm({
         </div>
 
         <div className="flex min-w-0 flex-col gap-8 lg:order-1">
-          <Group title="Description">
-            <Field
-              label={`Brief Description (Max ${DESCRIPTION_MAX} Characters)`}
-              required
-              aside={
-                <span
-                  className={`text-base ${
-                    values.description.length >= DESCRIPTION_MAX
-                      ? "text-danger-fg"
-                      : "text-fg-muted"
-                  }`}
-                  aria-live="polite"
-                >
-                  {values.description.length}/{DESCRIPTION_MAX}
-                </span>
-              }
-            >
-              <TextArea
-                rows={6}
-                maxLength={DESCRIPTION_MAX}
-                value={values.description}
-                onChange={(e) => set("description", e.target.value)}
-                placeholder="Type out your description here…"
-              />
-            </Field>
-          </Group>
-          <Group title="Event details">
-            {/* Date, with Repeats beside it on the same row (create only). */}
-            <div className={`grid grid-cols-1 items-start gap-4 ${mode === "create" ? "sm:grid-cols-2" : ""}`}>
-              {/* The platform's own calendar, not the browser's. */}
-              <DatePicker
-                label="Date"
-                required
-                value={values.date}
-                error={fieldError("date")}
-                onChange={(v) => set("date", v)}
-              />
-              {mode === "create" && (
-                <Section title="Repeats">
-                  {/* The dropdown fills its half of the row; how many times /
-                      it keeps going wrap under it. */}
-                  <div className="flex flex-wrap items-end gap-4">
-                    {/* The section's "Repeats" is its label; no second one. */}
-                    <Select
-                      aria-label="Repeats"
-                      className="w-full"
-                      value={values.frequency}
-                      onChange={(e) => set("frequency", e.target.value as Frequency)}
-                    >
-                      {FREQUENCIES.map((f) => (
-                        <option key={f.value} value={f.value}>
-                          {f.label}
-                        </option>
-                      ))}
-                    </Select>
-                    {values.frequency !== "once" && !values.repeatForever && (
-                      <TextField
-                        label="How many times"
-                        required
-                        className="min-w-[170px]"
-                        type="number"
-                        min={2}
-                        max={104}
-                        value={values.occurrenceCount}
-                        onChange={(e) => set("occurrenceCount", e.target.value)}
-                        error={fieldError("occurrenceCount")}
-                        placeholder="8"
-                      />
-                    )}
-                    {values.frequency !== "once" && (
-                      // A drop-in that has run every Friday for nine years has no
-                      // session count to give.
-                      <Checkbox
-                        label="It keeps going"
-                        className="min-h-12"
-                        checked={values.repeatForever}
-                        onChange={(e) => set("repeatForever", e.target.checked)}
-                      />
-                    )}
-                  </div>
-                </Section>
+          {/* Event details opens with the description (no section of its own). */}
+          <Group title="Event details" hideTitle>
+            {/* When and where: one box like the switch rows — the Date
+                card (with the times and Repeats in its calendar), a light
+                line, then Location (and its map). */}
+            {/* Date and time, location, description and registration: a card each
+                (the rows draw no edge of their own — `flush` — so the edge
+                is put on each one here), 12px apart. */}
+            <div className="flex flex-col !gap-y-3 [&>*]:rounded-card [&>*]:border [&>*]:border-line-card [&_button]:rounded-card">
+            {/* Date and Time side by side (stacked on a phone): the grid
+                itself draws no edge; each card does. */}
+            <div className="grid !rounded-none !border-0 gap-3 sm:grid-cols-2 [&>*]:rounded-card [&>*]:border [&>*]:border-line-card">
+            {/* Date: a card like Location's — the whole card opens the
+                calendar, with Repeats (create only) under the month. It
+                reads "Add date" until a day is chosen, then the date over
+                how it repeats. */}
+            <div className="field flex flex-col gap-2">
+                  <DatePicker
+                    card
+                    flush
+                    label="Date"
+                    required
+                    placeholder="Choose a day and whether it repeats"
+                    value={values.date}
+                    error={fieldError("date")}
+                    onChange={(v) => set("date", v)}
+                    summary={
+                      mode === "create" ? repeatChoiceLabel(values.frequency, values.date) : null
+                    }
+                    extra={
+                      <div className="flex flex-col gap-2">
+                      {mode === "create" && (
+                        // One menu, like a calendar app's: "Does not repeat"
+                        // first, then each choice named for the date picked
+                        // ("Weekly on Tuesday"). A repeating event keeps going
+                        // — its dates are made up to the server's limit.
+                        <label className="flex items-center justify-between gap-3 px-1">
+                          <span className="flex shrink-0 items-center gap-2 text-sm text-fg">
+                            <Repeat aria-hidden="true" className="shrink-0 text-fg-muted" />
+                            Repeats
+                          </span>
+                          <span className="relative inline-flex min-w-0 items-center rounded hover:bg-surface-subtle">
+                            <select
+                              className="min-w-0 cursor-pointer appearance-none truncate bg-transparent py-1 pl-2 pr-7 text-right text-sm text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-border"
+                              value={values.frequency}
+                              onChange={(e) => {
+                                const next = e.target.value as Frequency;
+                                set("frequency", next);
+                                set("repeatForever", next !== "once");
+                              }}
+                            >
+                              {FREQUENCIES.map((f) => (
+                                <option key={f.value} value={f.value}>
+                                  {repeatChoiceLabel(f.value, values.date)}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown
+                              aria-hidden="true"
+                              className="pointer-events-none absolute right-1.5 shrink-0 text-fg-muted"
+                            />
+                          </span>
+                        </label>
+                      )}
+                      </div>
+                    }
+                  />
+              {fieldError("date") && (
+                <p className="px-4 pb-3 text-base text-danger-fg">{fieldError("date")}</p>
               )}
             </div>
             <div className="field flex flex-col gap-2">
-              <p className="field-label text-lg font-medium text-fg">
-                Time
-                <RequiredMark />
-              </p>
-              <div className="flex items-start gap-2">
-                {/* One menu each, every 15 minutes (as a calendar app) — the
-                    browser's time box let any minute be typed. */}
-                <TimeSelect
-                  label="Start time"
-                  required
-                  value={values.time}
-                  error={fieldError("time")}
-                  onChange={(v) => set("time", v)}
-                />
-                {/* Centred on the boxes (36px), whatever errors show under them. */}
-                <span aria-hidden="true" className="flex h-9 shrink-0 items-center">
-                  <span className="h-px w-3 bg-fg-icon-muted" />
-                </span>
-                <TimeSelect
-                  label="End time"
-                  // The list starts at the start time, with durations.
-                  from={values.time || undefined}
-                  value={values.endTime}
-                  error={fieldError("endTime")}
-                  onChange={(v) => set("endTime", v)}
-                />
-              </div>
+              <TimeCard
+                start={values.time}
+                end={values.endTime}
+                onStart={(v) => set("time", v)}
+                onEnd={(v) => set("endTime", v)}
+                startError={fieldError("time")}
+                endError={fieldError("endTime")}
+              />
+              {(fieldError("time") || fieldError("endTime")) && (
+                <p className="px-4 pb-3 text-base text-danger-fg">{fieldError("time") ?? fieldError("endTime")}</p>
+              )}
+            </div>
             </div>
             {/* Where: one box for an address or a meeting link (what's
                 typed decides the venue), recent locations offered, a map
@@ -831,61 +874,167 @@ export function EventForm({
               value={values.location}
               virtual={values.isVirtual}
               recent={recentPlaces}
+              flush
               error={fieldError("location")}
               onChange={(text, virtual) =>
                 onChange((prev) => ({ ...prev, location: text, isVirtual: virtual }))
               }
             />
-            {/* Registration: one switch. Members sign up here on the
-                platform (the Sign up form), so there's no sign-up link to
-                give any more — a link an event already had is kept as it
-                is. On, it offers an optional attendee limit: a switch, and
-                the number only while it's on (turning it off clears it). */}
-            {/* In a box: each setting a full-width row, its words on the
-                left and its control at the right, a line between rows —
-                registration, attendee limit, cost. */}
-            <div className="field flex flex-col divide-y divide-line-card rounded-card border border-line-card">
-              <Switch
-                labelFirst
-                className="px-4 py-3"
-                label="Registration required"
-                checked={values.requiresSignup}
-                onChange={(next) => {
-                  set("requiresSignup", next);
-                  // A drop-in has no attendee limit.
-                  if (!next) {
-                    setLimitOn(false);
-                    set("capacity", "");
-                  }
-                }}
-              />
-              {values.requiresSignup && (
-                <div className="flex flex-col gap-3 px-4 py-3">
-                  <Switch
-                    labelFirst
-                    label="Attendee limit"
-                    checked={limitOn}
-                    onChange={(next) => {
-                      setLimitOn(next);
-                      if (!next) set("capacity", "");
-                    }}
-                  />
-                  {limitOn && (
-                    <TextField
-                      label="Most people who can come"
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      required
-                      className="max-w-[260px]"
-                      value={values.capacity}
-                      onChange={(e) => set("capacity", e.target.value)}
-                      error={fieldError("capacity")}
-                      placeholder="20"
-                    />
+            {/* Topics (at least one): a card like Description — "Add
+                topics *", or "Topics" over the ones picked; pressing it
+                opens a dialog of the topic chips. */}
+            <div className="field flex flex-col">
+              <button
+                type="button"
+                onClick={() => setTopicsOpen(true)}
+                className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#5b5bd6] ${
+                  fieldError("categories") ? "rounded-card ring-1 ring-danger-border" : ""
+                }`}
+              >
+                <Tag aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-lg font-medium text-fg">
+                    {values.categories.length ? (
+                      "Topics"
+                    ) : (
+                      <>
+                        Add topics
+                        <RequiredMark />
+                      </>
+                    )}
+                  </span>
+                  {values.categories.length > 0 && (
+                    <span className="truncate text-base text-fg-muted">
+                      {values.categories
+                        .map((slug) => categories.find((c) => c.slug === slug)?.label ?? slug)
+                        .join(", ")}
+                    </span>
                   )}
-                </div>
+                </span>
+              </button>
+              {fieldError("categories") && (
+                <p className="px-4 pb-3 text-base text-danger-fg">{fieldError("categories")}</p>
               )}
+              {topicsOpen && (
+                <TopicsModal
+                  categories={categories}
+                  value={values.categories}
+                  onSave={(next) => {
+                    set("categories", next);
+                    setTopicsOpen(false);
+                  }}
+                  onClose={() => setTopicsOpen(false)}
+                />
+              )}
+            </div>
+            {/* Description (optional): a row like the others, its text
+                (two lines) or a placeholder; pressing it opens a dialog to
+                write it in. */}
+            <div className="field flex flex-col">
+              <button
+                type="button"
+                onClick={() => setDescriptionOpen(true)}
+                className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#5b5bd6]"
+              >
+                <AlignLeft aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-lg font-medium text-fg">
+                    {values.description.trim() ? "Description" : "Add description"}
+                  </span>
+                  {/* No placeholder line: "Add description" says it. */}
+                  {values.description.trim() && (
+                    <span className="line-clamp-2 whitespace-pre-line text-base text-fg-muted">
+                      {values.description.trim()}
+                    </span>
+                  )}
+                </span>
+              </button>
+              {fieldError("description") && (
+                <p className="px-4 pb-3 text-base text-danger-fg">{fieldError("description")}</p>
+              )}
+              {descriptionOpen && (
+                <DescriptionModal
+                  value={values.description}
+                  max={DESCRIPTION_MAX}
+                  onSave={(next) => {
+                    set("description", next);
+                    setDescriptionOpen(false);
+                  }}
+                  onClose={() => setDescriptionOpen(false)}
+                />
+              )}
+            </div>
+            {/* Registration: a card like Add date — a + and "Add
+                registration" (or, once set, "Registration required" over
+                where people sign up and the limit). The whole card opens
+                the two-step dialog; it's required only once that's saved,
+                and the dialog's "Remove registration" makes it a drop-in. */}
+            <div className="field flex flex-col">
+              <button
+                type="button"
+                onClick={() => setRegistrationOpen(true)}
+                className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#5b5bd6]"
+              >
+                <ClipboardPen aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                    <span className="text-lg font-medium text-fg">
+                      {values.requiresSignup ? "Registration required" : "Add registration"}
+                    </span>
+                    {/* Not set: a note beside the title, so the card stays one line. */}
+                    {!values.requiresSignup && (
+                      <span className="text-base text-fg-muted">
+                        <span aria-hidden="true">– </span>This event is currently drop-in only
+                      </span>
+                    )}
+                  </span>
+                  {/* Set, what's set under it; not yet, nothing (the title says it). */}
+                  {values.requiresSignup && (
+                  <span className="truncate text-base text-fg-muted">
+                    {[
+                          values.signupWhere === "external" && values.registrationUrl.trim()
+                            ? `Sign up on ${siteOf(values.registrationUrl)}`
+                            : "Sign up on The Belonging Collective",
+                          values.capacity.trim()
+                            ? `${values.capacity.trim()} ${values.capacity.trim() === "1" ? "spot" : "spots"}`
+                            : "No limit",
+                        ].join(" · ")}
+                  </span>
+                  )}
+                </span>
+              </button>
+              {(fieldError("registrationUrl") || fieldError("capacity")) && (
+                <p className="px-4 pb-3 text-base text-danger-fg">
+                  {fieldError("registrationUrl") ?? fieldError("capacity")}
+                </p>
+              )}
+              {registrationOpen && (
+                <RegistrationModal
+                  value={{
+                    capacity: values.capacity,
+                    signupWhere: values.signupWhere,
+                    registrationUrl: values.registrationUrl,
+                  }}
+                  onSave={(next) => {
+                    onChange((prev) => ({ ...prev, ...next, requiresSignup: true }));
+                    setRegistrationOpen(false);
+                  }}
+                  onRemove={
+                    values.requiresSignup
+                      ? () => {
+                          onChange((prev) => ({ ...prev, requiresSignup: false, capacity: "" }));
+                          setRegistrationOpen(false);
+                        }
+                      : undefined
+                  }
+                  onClose={() => setRegistrationOpen(false)}
+                />
+              )}
+            </div>
+            </div>
+            {/* Cost and special access: rows in a box, like the
+                registration settings below. */}
+            <div className="field flex flex-col divide-y divide-line-card rounded-card border border-line-card">
               {/* Cost: one switch, like the rows above — on is Paid, off
                   is Free. Paid is only a label (no payments here): a plain
                   "Paid" unless the event already carries a price of its own. */}
@@ -916,8 +1065,9 @@ export function EventForm({
               </div>
               {/* Special access: a switch; on, a group picker under it
                   (only that group's approved members see the event). Off
-                  is everyone. */}
-              <div className="flex flex-col gap-3 px-4 py-3">
+                  is everyone. On, more room above and below (the console
+                  turns py-3 into 6px; this row holds a picker too). */}
+              <div className={`flex flex-col gap-3 px-4 ${accessOn ? "py-[14px]" : "py-3"}`}>
                 <Switch
                   labelFirst
                   label="Special access"
@@ -930,9 +1080,6 @@ export function EventForm({
                 />
                 {accessOn && (
                   <>
-                    <p className="text-base text-fg-muted">
-                      Only the chosen group&rsquo;s approved members will see this event.
-                    </p>
                     <AccessPicker
                       inline
                       hostId={hostId}
@@ -946,108 +1093,9 @@ export function EventForm({
                 )}
               </div>
             </div>
-            {/* External links (a flyer, a map, the agency's page): a label
-                and an address per row, the first row always there with + to
-                add another beside it, up to LINKS_MAX; later rows have ×. */}
-            <Section title="External links (optional)">
-              <div className="flex flex-col gap-3">
-                {values.links.slice(0, Math.max(linkRows, 1)).map((link, i) => (
-                  <div
-                    key={i}
-                    className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]"
-                  >
-                    {/* The placeholder says which box is the label: "Link 1"
-                        read as "put link 1 here", so addresses ended up in it. */}
-                    <TextField
-                      label={`Link ${i + 1} label`}
-                      className="[&>label]:sr-only"
-                      value={link.label}
-                      onChange={(e) => setLink(i, { label: e.target.value })}
-                      placeholder="Link label, e.g. Flyer"
-                    />
-                    <TextField
-                      label={`Link ${i + 1} address`}
-                      className="[&>label]:sr-only"
-                      // type="text": the browser's url validation rejects
-                      // "yourorg.ca"; the API adds https:// when it's missing.
-                      type="text"
-                      inputMode="url"
-                      value={link.url}
-                      onChange={(e) => setLink(i, { url: e.target.value })}
-                      placeholder="Web address, e.g. yourorg.ca/page"
-                      error={
-                        checkPostingLink(link.url)?.tone === "error"
-                          ? "That doesn't look like a web address."
-                          : null
-                      }
-                    />
-                    {/* The first row adds rows (+) until there are LINKS_MAX;
-                        then it gets an × like the others, so any link can go. */}
-                    {i === 0 && Math.max(linkRows, 1) < LINKS_MAX ? (
-                      (
-                        <Tooltip
-                          text={`Add a link (${LINKS_MAX - Math.max(linkRows, 1)} of ${LINKS_MAX} left)`}
-                          align="end"
-                        >
-                          {(tip) => (
-                            <Button
-                              leadingIcon={<Plus />}
-                              aria-label="Add a link"
-                              aria-describedby={tip}
-                              onClick={() =>
-                                setLinkRows((n) => Math.min(Math.max(n, 1) + 1, LINKS_MAX))
-                              }
-                            />
-                          )}
-                        </Tooltip>
-                      )
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        aria-label={`Remove link ${i + 1}`}
-                        leadingIcon={<X />}
-                        onClick={() => removeLink(i)}
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </Section>
-          </Group>
-          <Group title="Event tags">
-            <Section title="Topics" required>
-              <div role="group" aria-label="Topics" className="flex flex-wrap gap-2">
-                {categories.map((c) => (
-                  <FilterChip
-                    light
-                    key={c.slug}
-                    selected={values.categories.includes(c.slug)}
-                    onClick={() => toggle("categories", c.slug)}
-                  >
-                    <Glyph icon={categoryStyle(c.slug).icon} />
-                    &nbsp;{c.label}
-                  </FilterChip>
-                ))}
-              </div>
-              {fieldError("categories") && (
-                <p className="text-base text-danger-fg">{fieldError("categories")}</p>
-              )}
-            </Section>
-            <Section title="What does it offer?">
-              <div role="group" aria-label="What it offers" className="flex flex-wrap gap-2">
-                {SELECTABLE_TAGS.map(({ slug, label, icon }) => (
-                  <FilterChip
-                    light
-                    key={slug}
-                    selected={values.accessibilityTags.includes(slug)}
-                    onClick={() => toggle("accessibilityTags", slug)}
-                  >
-                    <Glyph icon={icon} />
-                    &nbsp;{label}
-                  </FilterChip>
-                ))}
-              </div>
-            </Section>
+            {/* No External links field any more: links an event already
+                has are carried through unchanged (values.links), and members
+                still see them. */}
           </Group>
         </div>
       </div>

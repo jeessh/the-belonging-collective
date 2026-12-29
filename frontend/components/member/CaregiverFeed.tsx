@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOSED_LABEL, signUpClosed } from "@/lib/signups";
 import {
   memo,
   useEffect,
@@ -508,7 +509,11 @@ function MemberEventCard({
             {/* Save leads (primary, at the very right); the second step
                 is secondary beside it — Mark as going for a drop-in, Sign up
                 for an event that needs it. */}
-            {canSave && onGoing && (
+            {canSave && onGoing && !going && signUpClosed(event) ? (
+              <Button size="md" disabled className="max-sm:flex-1 sm:w-44">
+                {CLOSED_LABEL[signUpClosed(event)!]}
+              </Button>
+            ) : canSave && onGoing && (
               <Button
                 size="md"
                 onClick={() =>
@@ -619,7 +624,7 @@ function MemberEventCard({
           {/* Save is an icon beside Share and Print, in the primary blue (the
               list card has no drag any more). An event that needs registering
               asks first (its name and tooltip say Register). */}
-          {saveIcon && !saved && canSave && (
+          {saveIcon && !saved && canSave && !signUpClosed(event) && (
             <Tooltip text={event.requires_signup ? "Sign up" : "Save event"} align="end">
               {(tip) => (
                 <button

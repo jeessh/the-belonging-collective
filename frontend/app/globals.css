@@ -240,7 +240,8 @@ svg.lucide:not(.console *) :is(path, line, polyline, polygon, circle, ellipse, r
 
 /* An event's name as its page's title (the details page, and the event
    form's editable name): a step below the console's page titles. */
-.console :is(h1, input).event-title:not(.print-target *) { font-size: 28px; line-height: 1.2; }
+/* The span is the title box's hidden sizer (EventForm): it must match. */
+.console :is(h1, input, span).event-title:not(.print-target *) { font-size: 28px; line-height: 1.2; }
 
 /* Tables are body text, rows and headers alike (cells inherit the table's
    size). */
@@ -394,6 +395,33 @@ svg.lucide:not(.console *) :is(path, line, polyline, polygon, circle, ellipse, r
 }
 .tour-arrow { animation: tour-arrow 3.8s linear infinite; }
 .tour-grab { animation: tour-grab 3.8s linear infinite; }
+
+/* The console's outlines match the member app's: one soft 1px #DCDCDC
+   (line-card) for every grey edge and divider — cards, fields, tables,
+   menus, buttons. Hover still darkens to `line`; coloured edges (primary,
+   danger, the active tab) are untouched. */
+.console :is(.border-line, .border-line-active, .border-fg-icon-muted,
+  .border-line\/40, .border-line\/60, .border-line\/70,
+  .lg\:border-line, .xl\:border-line, .max-sm\:border-line):not(.print-target *) {
+  border-color: #dcdcdc;
+}
+.console :is(.divide-line, .divide-line-active) > :not([hidden]) ~ :not([hidden]):not(.print-target *) {
+  border-color: #dcdcdc;
+}
+.console :is(.hover\:border-line:hover, .hover\:border-fg-icon-muted:hover,
+  .focus-within\:border-fg-icon-muted:focus-within):not(.print-target *) {
+  border-color: #bababa;
+}
+
+/* The console's focus ring takes the place of a control's edge rather than
+   ringing it from outside: drawn inset over the 1px border (offset -1px),
+   2px wide, in the usual focus colour — so a focused field reads as its
+   border turning blue, not a second border around it. Covers every
+   focus / focus-visible / focus-within outline in the console. */
+.console :is(:focus, :focus-visible, :focus-within):not(.print-target *) {
+  outline-offset: -1px !important;
+  outline-width: 2px !important;
+}
 
 /* The member's text size (lib/textScale.ts) never reaches the console. */
 .console { --text-scale: 1; }

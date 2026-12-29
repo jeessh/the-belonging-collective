@@ -34,6 +34,7 @@ from fastapi import (
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.api.routes.registrations import mark_signups_full
 from app.api.deps import get_current_user, get_db
 from app.api.routes.attendance import save_event, saved_events, unsave_event
 from app.api.routes.auth import (
@@ -205,6 +206,7 @@ def care_events(
     rows = saved_events(db, member)
     out = [EventOut.model_validate(row) for row in rows]
     holds.annotate(rows, out, member.id)
+    mark_signups_full(db, rows, out)
     return out
 
 

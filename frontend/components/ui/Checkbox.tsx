@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 /**
  * The component sheet's checkbox: a cyan-edged square (3px corners, not
  * the app's 8px, so it reads as a box), filled cyan with a
- * white tick when checked. A real checkbox underneath, so keyboard, forms and
+ * black tick when checked. A real checkbox underneath, so keyboard, forms and
  * screen readers work as usual.
  */
 export function Checkbox({
@@ -39,7 +39,7 @@ export function Checkbox({
         <Check
           aria-hidden="true"
           strokeWidth={3}
-          className={`icon-exempt pointer-events-none absolute text-white opacity-0 peer-checked:opacity-100 ${
+          className={`icon-exempt pointer-events-none absolute text-fg opacity-0 peer-checked:opacity-100 ${
             dense ? "size-3" : "size-3.5"
           }`}
         />

@@ -161,6 +161,8 @@ export type Event = {
   held_until?: string | null;
   /** The attendee limit is reached: a new save goes on the waitlist. */
   is_full?: boolean;
+  /** Sign-ups have reached the attendee limit (the Sign up button says No spots left). */
+  signups_full?: boolean;
   /** The signed-in member's own standing with it. */
   viewer_status?: "saved" | "waitlisted" | "declined" | null;
   /** How many are waiting — its organization and superadmins only. */

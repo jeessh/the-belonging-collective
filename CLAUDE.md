@@ -957,6 +957,17 @@ can open.
   console's field primitives (`Field`, `Select`, `TextArea`, `SearchField`,
   `controlClass`, `RequiredMark`) so a `<select>` or `<textarea>` gets the
   same box as `ui/TextField`; don't restyle a control inline.
+- **Console outlines match the member app's:** every grey edge and divider
+  (cards, fields, tables, menus, secondary buttons) is 1px `line-card`
+  (#DCDCDC) — a `.console` rule in globals.css remaps `border-line`,
+  `border-line-active`, `border-line/NN`, `border-fg-icon-muted` and the
+  `divide-line*` classes; hover still darkens to `line`. Coloured edges
+  (primary, danger, active tab) are untouched. Write the usual classes.
+- **Console focus replaces the edge, not rings it:** a `.console` rule in
+  globals.css draws every focus / focus-visible / focus-within outline 2px
+  and inset (`outline-offset: -1px`, !important), so a focused field's
+  border turns the focus blue instead of gaining a second ring 2–3px
+  outside it. The member app keeps its big 3px outside ring.
 - **One icon for the whole console:** every Lucide icon is 16px with a
   1.5px line (`globals.css`, non-scaling stroke) — buttons, side panel,
   menus, fields, cards, tags, counts. Large illustrations (`size-8` /
@@ -984,6 +995,48 @@ can open.
   `host/DatePicker`** (not the browser's): a box reading "Mon, Dec 28,
   2026" opening a month calendar — chosen day in the cyan, today ringed,
   Today at the foot; arrows / Page Up-Down / Home-End / Enter / Escape.
+  **Date is a card like Location's** (`DatePicker card`: the whole card
+  opens the calendar — "Add date *" over "Choose a day, and whether it
+  repeats" until a day is chosen, then the date over its repeat, e.g.
+  "Fri, Dec 4, 2026" / "Monthly on the 4th" or "Does not repeat"), and **Repeats lives in the calendar popover**
+  (`DatePicker extra`, create only): under the month, one Repeats menu
+  like a calendar app's — "Does not repeat", then choices named for the
+  date (`repeatChoiceLabel` in lib/recurrence: "Weekly on Tuesday", "Every
+  other Tuesday", "Monthly on the 29th", "Annually on December 29") — and
+  Done; with `extra`, picking a day keeps the calendar open. No count or
+  "It keeps going" any more: a repeating event is `repeat_forever` (dates
+  made up to the server's 104). The repeat line is `summary`.
+  **Description is optional now** and the first row of that box: "Add
+  description" over a placeholder (or "Description" over its first two
+  lines); pressing it opens `host/DescriptionModal` (textarea, count
+  bottom right, Save | Cancel; not a `<form>`). The server already allowed
+  an empty description. The box carries `!gap-y-0` (the console spaces
+  `.field`s 16px apart).
+  **Registration is a card after Description, like Add date**: a + and
+  "Add registration" / "Registration is currently not required for this
+  event", or "Registration required" / "Sign up on The Belonging
+  Collective · 20 spots". The whole card opens `host/RegistrationModal` —
+  two steps ("Step N of 2": where people sign up, using `ChoiceCards` with
+  the External website card's underlined link field; then No limit / Set a
+  limit + How many spots); it's required only once saved, and the dialog's
+  "Remove registration" (first step, once required) makes it a drop-in.
+  A divider follows, before Paid event / Special access.
+  (RegistrationModal is gone.)
+  **Order: Date | Time (side by side from `sm`), Location, Description,
+  Registration.** Time is its own card (`host/TimeCard`: "Add time *" /
+  "Start and end time", then "2:30pm – 4:00pm" over the length; a panel
+  with the start / end menus and Done) — the calendar has only Repeats now.
+  **Description, Date, Location and Registration are separate cards**,
+  12px apart (the wrapper puts a `line-card` edge on each; it was one box
+  with lines between): both cards pass `flush` (no edge of their own); Location's map,
+  notes and error sit inside the box, padded; errors show as text.
+  **Start and end times are in the Date card's calendar too** (rows over
+  Repeats, `TimeSelect inline`); the card's second line is "2:30pm –
+  4:00pm · Monthly on the 4th" (`timeRange` + the repeat). The separate
+  Time box below is gone. (Previously:) **Time is one box like the switch rows** (two rows, a light line between:
+  clock + "Start time *" / "End time" on the left, `TimeSelect inline` —
+  the time and a chevron, no box, its list opening right-aligned — at the
+  right; errors under the box; no "Time" label over it).
   **The event form's start / end
   times are `host/TimeSelect`**: one menu each, every 15 minutes, like a
   calendar app — a button ("2:30pm") opening a scrolling listbox with the
@@ -1208,6 +1261,44 @@ can open.
   migration.
 
 ## Signing up on the platform (`event_registrations`)
+- **The details page (`/host/events/[id]`, Details tab) reads back in the
+  form's cards** (`ReadCard` / `ReadRow` in the page — the same look, not
+  buttons): Date ("Wed, Dec 30, 2026" / repeat) | Time ("1:00pm – 3:00pm"
+  / "2 hrs"), Location (name / rest of the address, or "Join with …") and
+  its map, Topics, Description, Registration ("Sign up on kwhab.ca · No
+  limit" or "This event is drop-in only"), the Paid event / Special access
+  box, and — only for older events that have them — Links and "What it
+  offers". The picture stays on the right, square.
+- **No External links field on the form any more**: links an event
+  already has are carried through unchanged and members still see them.
+- **No "What does it offer?" on the form any more** (access-need chips):
+  tags an event already has are carried through unchanged, so members'
+  "What you need" filter and the details' Accessibility chips only show
+  older events' tags. **Topics is a card after Description** ("Add topics
+  *" or "Topics" over the picked labels; Tag icon) opening
+  `host/TopicsModal` (the chips, at least one, Cancel | Save) — there is
+  no Event tags section any more, and the Special access switch has no explanatory note or
+  "Group" label (`AccessPicker inline` hides it visually).
+- **The form's sections: Event details, Event tags.** Registration is a
+  row of the details box now (see below), not a section.
+  Event details opens with the description (no Description heading), then
+  the Date + Location box, a switch box of
+  Paid event (the payments note under it while on) and Special access, then
+  External links last. **Event registration**
+  (same `Group` heading) has **its registration switch on the heading**
+  ("Required" + switch at the right — `Group action`), then a box with
+  the Attendee limit row, and, while registration is on, "Where do
+  people sign up?" as its own block under the box.
+- **Prototype: the organization picks where people sign up.** With
+  Registration required on, the form asks **Where do people sign up?** — two
+  choice cards: *On The Belonging Collective* (our `SignUpForm`, the Sign-ups
+  tab) or *On our own website* (a required **Sign-up page** link, checked by
+  `checkPostingLink`). Stored as `registration_mode` `internal` / `external`
+  + `registration_url` (form value `signupWhere`; no migration). For an
+  external one, every member Sign up goes through `openSignUp` →
+  `RegisterConfirm` ("register on {site}" · Continue) → the site in a new
+  tab → `SaveAfterRegister` on return; `AttendNote` names the site, and the
+  console hides the Sign-ups tab and shows "Where people sign up".
 - **Sign up happens here, not on an agency's site.** On an event that needs
   registering, every Sign up (feed card, list card, event dialog / page)
   opens `member/SignUpForm` over the page: **Name** and **Email** (filled in
@@ -1222,6 +1313,18 @@ can open.
   signed out, this browser's are kept in `lib/protoGoing`'s store. The
   organizer's registration link no longer drives the button — it stays in
   the event's Links. More fields set by the organization are planned.
+- **Location is a card at rest (after Luma's)** — white, 1px `line-card` edge (grey on hover), the
+  pin, "Add event location *" over "In-person location or virtual link";
+  once set, the place's name over the rest of the address (or "Join with
+  Google Meet" over the link). Pressing it swaps in the box below, focused;
+  Enter or leaving it swaps back. Pressed, the card stays and a panel opens
+  under it (Luma's): the box on top, then **Suggestions** — places near
+  what's typed from Photon (`lib/placeSearch`, photon.komoot.io, OSM, no
+  API key, biased to KW, 300ms debounce; a failure just means none) as
+  "Name" over "street, city, ON postcode", stored as one string — then
+  Recent locations, Virtual options ("Add a virtual meeting link") and a
+  note about pasting a link. `splitPlace` splits at the first comma. Its meeting-link dialog isn't a `<form>`
+  either (same nested-form reason as `AttendeeLimitModal`).
 - **Where is one Location box** (`host/LocationField`, like a calendar
   app): "Enter location or virtual link"; what's typed decides the venue
   (a link or "online" → virtual, `looksVirtual`) — no Virtual / In-Person
@@ -1241,12 +1344,27 @@ can open.
   (`ImageDrop frameClassName="aspect-square"`), not sticky — it scrolls
   with the page. The meeting
   link dialog is `Modal size="md"` (512px).
-  The box holds four switch rows (`Switch labelFirst`: words left, switch
-  right): Registration required, Attendee limit (while registering), Paid
+  The box's rows (`Switch labelFirst`: words left, switch right):
+  Registration required — with **Attendee limit** in the same row under it,
+  always shown but disabled until registration is on: no switch, its value
+  ("No limit" / "25 people") and a pencil, opening `host/AttendeeLimitModal`
+  (Save | Cancel, or Remove limit once set; not a `<form>`, since `Modal`
+  isn't portalled and a nested form's Enter published the event) — Paid
   event (the payments note under it while on) and **Special access** (on:
   `AccessPicker inline` — the group picker, "Choose a group", New group /
   Add members; off is everyone). The grey Special access box is gone from
   the form (the picker's boxed form remains for other callers).
+- **No sign-ups on past or sold-out events** (client feedback: old events
+  still allowed sign-ups). `POST /events/{id}/registrations` answers 409
+  once the event is over (its end, or start without one) or its live
+  sign-ups reach `capacity` (counted under a row lock).
+  `EventOut.signups_full` (routes/registrations.mark_signups_full, one
+  grouped query, wherever `holds.annotate` runs) carries the second; the
+  member app's `lib/signups.signUpClosed` → "past" / "full" swaps every Sign
+  up button (feed card, list card, event dialog / page, public page's
+  EventActions) for a disabled "Sign-ups closed" / "No spots left", `openSignUp`
+  refuses with a toast, and All Saved Events doesn't flag them as needing a
+  sign-up.
 - **Saving an event that needs registering asks first** (list cards and
   the event page; `saveOrRemind` in EventsView → `member/SignUpReminder`):
   "Sign up too?" — "{org} asks people to sign up for {event}, so they know
