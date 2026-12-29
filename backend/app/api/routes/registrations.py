@@ -52,6 +52,38 @@ def _live_event(db: Session, event_id: uuid.UUID) -> Event:
     return event
 
 
+def live_count(db: Session, event_id: uuid.UUID) -> int:
+    return (
+        db.query(func.count(EventRegistration.id))
+        .filter(EventRegistration.event_id == event_id, EventRegistration.cancelled_at.is_(None))
+        .scalar()
+        or 0
+    )
+
+
+def mark_signups_full(db: Session, rows: list[Event], out: list) -> None:
+    """Set `signups_full` on each serialized event whose live sign-ups have
+    reached its capacity — one grouped query for the whole page."""
+    ids = [r.id for r in rows if r.requires_signup and r.capacity is not None]
+    if not ids:
+        return
+    counts = dict(
+        db.query(EventRegistration.event_id, func.count(EventRegistration.id))
+        .filter(EventRegistration.event_id.in_(ids), EventRegistration.cancelled_at.is_(None))
+        .group_by(EventRegistration.event_id)
+        .all()
+    )
+    for row, item in zip(rows, out):
+        if row.id in counts or (row.requires_signup and row.capacity is not None):
+            item.signups_full = row.capacity is not None and counts.get(row.id, 0) >= row.capacity
+
+
+def is_over(event: Event, now: datetime) -> bool:
+    """The event has finished (its end, or its start when it has no end)."""
+    last = event.ends_at or event.starts_at
+    return last is not None and last <= now
+
+
 def _live_row(db: Session, event_id: uuid.UUID, email: str) -> EventRegistration | None:
     return (
         db.query(EventRegistration)
@@ -80,6 +112,12 @@ def sign_up(
     # and get Sign up from the page itself.
     if event.access_group_id is not None and user is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Log in to sign up for this event.")
+    # Old and sold-out events take no more sign-ups (client feedback: past
+    # events still let people sign up). The member app hides the button;
+    # this is the rule.
+    now = datetime.now(timezone.utc)
+    if is_over(event, now):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This event has already happened.")
     ip_key = f"{client_key(request)}:signups"
     enforce(db, {ip_key: SIGNUP_LIMIT})
     record(db, ip_key)
@@ -91,6 +129,11 @@ def sign_up(
             existing.user_id = user.id
             db.commit()
         return {"ok": True, "already": True, "id": str(existing.id)}
+    if event.capacity is not None:
+        # Lock the event row so two people can't both take the last spot.
+        db.query(Event).filter(Event.id == event.id).with_for_update().one()
+        if live_count(db, event.id) >= event.capacity:
+            raise HTTPException(status.HTTP_409_CONFLICT, "This event is full.")
     row = EventRegistration(
         event_id=event_id,
         user_id=user.id if user else None,

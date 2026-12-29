@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOSED_LABEL, signUpClosed } from "@/lib/signups";
 import {
   useCallback,
   useEffect,
@@ -1400,11 +1401,25 @@ export function EventsView({
   // anything else (the dialog, a list card, another card) saves in place.
   const detailForRef = useRef(detailFor);
   detailForRef.current = detailFor;
-  // Signing up happens here, on the platform: Sign up opens the form
-  // (`SignUpForm`) wherever it is pressed — feed card, list, dialog, page.
-  // The organizer's own site is no longer where it sends anyone.
+  // Sign up opens our form (`SignUpForm`) wherever it is pressed — feed
+  // card, list, dialog, page — unless the organization takes sign-ups on
+  // its own site (the console's "Where do people sign up?"): then it asks
+  // first (`RegisterConfirm`), opens that page and, back on this tab,
+  // offers to save it too.
   const [signUpFor, setSignUpFor] = useState<Event | null>(null);
-  const openSignUp = useCallback((ev: Event) => setSignUpFor(ev), []);
+  const openSignUp = useCallback((ev: Event) => {
+    // Over or sold out (the buttons say so, but voice / keys could still ask).
+    const closed = signUpClosed(ev);
+    if (closed) {
+      toast.show({
+        title: closed === "past" ? `${ev.title} has already happened` : `${ev.title} has no spots left`,
+        tone: "info",
+      });
+      return;
+    }
+    if (ev.registration_mode === "external" && ev.registration_url) setRegisterFor(ev);
+    else setSignUpFor(ev);
+  }, [toast]);
   // Who's signed up: the member's sign-ups from the server, plus — signed
   // out — the ones made in this browser (lib/protoGoing's store).
   const { goingIds, markGoing } = useProtoGoing();
@@ -2133,7 +2148,7 @@ export function EventsView({
             }}
             onOpen={openDetail}
             onUnsave={(ev) => void unsave(ev)}
-            needsSignUp={(ev) => ev.requires_signup && !goingSet.has(ev.id)}
+            needsSignUp={(ev) => ev.requires_signup && !goingSet.has(ev.id) && !signUpClosed(ev)}
             onSignUp={openSignUp}
             isSignedUp={(ev) => ev.requires_signup && goingSet.has(ev.id)}
             onCancelSignUp={cancelSignUpFor}

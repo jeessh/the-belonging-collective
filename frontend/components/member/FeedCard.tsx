@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOSED_LABEL, signUpClosed } from "@/lib/signups";
 import { memo } from "react";
 import { Bookmark, BookmarkCheck, ClipboardPen, MoveRight } from "lucide-react";
 import { WaitlistAction, waitlistState } from "@/components/member/WaitlistAction";
@@ -141,6 +142,11 @@ export function FeedCardActions({
         onJoin={onJoinWaitlist}
         onLeave={onLeaveWaitlist}
       />
+    ) : register && signUpClosed(event) ? (
+      // Over or sold out: no sign-up, just saying so.
+      <Button variant="secondary" size="lg" className={size} disabled onPointerDown={stop}>
+        {CLOSED_LABEL[signUpClosed(event)!]}
+      </Button>
     ) : register ? (
       // Registering is asked to confirm first (RegisterConfirm);
       // confirming saves it too.

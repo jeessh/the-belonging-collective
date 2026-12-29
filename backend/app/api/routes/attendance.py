@@ -16,6 +16,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from app.api.routes.registrations import mark_signups_full
 from app.api.deps import get_current_host, get_current_user, get_db, get_optional_user
 from app.core import gcal, holds, ical, member_mail
 from app.core.access import is_approved, visible_to_member
@@ -381,6 +382,7 @@ def my_events(
     rows = saved_events(db, user)
     out = [EventOut.model_validate(row) for row in rows]
     holds.annotate(rows, out, user.id)
+    mark_signups_full(db, rows, out)
     return out
 
 
@@ -458,6 +460,7 @@ def shared_list(token: str, db: Session = Depends(get_db)):
     )
     out = [EventOut.model_validate(row) for row in rows]
     holds.annotate(rows, out, None)
+    mark_signups_full(db, rows, out)
     return SharedListOut(first_name=user.first_name, events=out)
 
 

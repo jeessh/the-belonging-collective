@@ -66,7 +66,12 @@ export function AccessPicker({
   const picker = (
       <div className="flex w-full flex-col gap-3">
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="Group" className="min-w-[240px] flex-1 sm:max-w-[420px]">
+            {/* Inline (the event form), no label over it: the switch above
+                says what it's for. Still named for screen readers. */}
+            <Field
+              label="Group"
+              className={`min-w-[240px] flex-1 sm:max-w-[420px] ${inline ? "[&>.field-label]:sr-only" : ""}`}
+            >
               <Select
                 value={mode === "group" ? (groupId ?? "") : ""}
                 onChange={(e) =>

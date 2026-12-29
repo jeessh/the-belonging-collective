@@ -1,12 +1,18 @@
 "use client";
 
-import { meetingUrl } from "@/lib/place";
+import { meetingApp, meetingUrl, shortUrl } from "@/lib/place";
+import { mapEmbedUrl } from "@/lib/share";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
+  Accessibility,
+  AlignLeft,
   ArchiveX,
   CalendarDays,
+  ClipboardPen,
+  Tag,
+  Video,
   Clock,
   MapPin,
   Pencil,
@@ -18,7 +24,7 @@ import {
 } from "lucide-react";
 import { ApiError, api, apiMessage, type Event } from "@/lib/api";
 import { useCategories } from "@/lib/useCategories";
-import { longDate, timeRange } from "@/lib/time";
+import { timeLabel } from "@/components/host/TimeSelect";
 import { repeatLabel } from "@/lib/recurrence";
 import { isDerivedTag, tagIcon, tagLabel } from "@/lib/accessibility";
 import { categoryStyle } from "@/lib/categories";
@@ -144,7 +150,9 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
   const hasWaitlist = owns && event.capacity != null;
   const showWaitlist = hasWaitlist && tab === "waitlist";
   // Sign-ups: an event that needs registering (signed up on the platform).
-  const hasSignups = owns && event.requires_signup;
+  // Only when people sign up here; an outside site keeps its own list.
+  const hasSignups =
+    owns && event.requires_signup && !(event.registration_mode === "external" && event.registration_url);
   const showSignups = hasSignups && tab === "signups";
   const tabs = [
     ["details", "Details"],
@@ -331,120 +339,144 @@ function EventDetails({ id, ctx }: { id: string; ctx: ConsoleContext }) {
           <EventImg event={event} className="h-full w-full object-cover" />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-8 lg:order-1">
-          <Group title="Description">
-            <ReadField label="Brief Description">
-              <p className="whitespace-pre-line">{event.description}</p>
-            </ReadField>
-          </Group>
-
-          <Group title="Event details">
-          <ReadField label="Date">
-            <Line icon={<CalendarDays />}>
-              {longDate(event.starts_at) || "Date to be announced"}
-            </Line>
-          </ReadField>
-          <ReadField label="Time">
-            <Line icon={<Clock />}>
-              {timeRange(event.starts_at, event.ends_at) || "—"}
-            </Line>
-          </ReadField>
-          <ReadField label="Repeats">{repeatLabel(event.recurrence) || "Doesn't repeat"}</ReadField>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-8">
-            <ReadField label="Where">{event.is_virtual ? "Virtual" : "In-Person"}</ReadField>
-            <ReadField label={event.is_virtual ? "Meeting link" : "Address"}>
-              {meetingUrl(event) ? (
-                <Line icon={<Link2 />}>
-                  <a
-                    href={meetingUrl(event)!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="break-all underline underline-offset-2"
-                  >
-                    {event.location}
-                  </a>
-                </Line>
-              ) : (
-                <Line icon={<MapPin />}>
-                  {event.location || (event.is_virtual ? "None" : "Location to be announced")}
-                </Line>
-              )}
-            </ReadField>
+        {/* The edit form's cards, read back (no buttons): Date | Time,
+            Location (and its map), Topics, Description, Registration, then
+            the Paid event / Special access box. */}
+        <div className="flex min-w-0 flex-col gap-3 lg:order-1">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <ReadCard
+              icon={CalendarDays}
+              title={cardDate(event.starts_at) || "Date to be announced"}
+              detail={repeatLabel(event.recurrence) || "Does not repeat"}
+            />
+            <ReadCard
+              icon={Clock}
+              title={cardTime(event.starts_at, event.ends_at) || "No time set"}
+              detail={lengthOf(event.starts_at, event.ends_at) ?? (event.ends_at ? null : "No end time")}
+            />
           </div>
-          {/* As on the form: registration (and its attendee limit) first,
-              then cost. An older event's registration link, if it has one,
-              is shown under it. */}
-          <ReadField label="Registration required">
-            {event.requires_signup ? "Yes" : "No"}
-          </ReadField>
-          {event.requires_signup && (
-            <ReadField label="Attendee limit">
-              {event.capacity != null ? `${event.capacity} people` : "No limit"}
-            </ReadField>
-          )}
-          {event.registration_url && (
-            <ReadField label="Registration link (older events)">
-              <a
-                href={event.registration_url}
-                target="_blank"
-                rel="noreferrer"
-                className="break-all underline underline-offset-4"
-              >
-                {event.registration_url}
-              </a>
-            </ReadField>
-          )}
-          <ReadField label="Cost">{event.is_free ? "Free" : "Paid"}</ReadField>
-          {!event.is_free && event.price_label && event.price_label !== "Paid" && (
-            <ReadField label="Price">{event.price_label}</ReadField>
-          )}
-          <ReadField label="External links">
-            {event.links?.length ? (
-              <ol className="flex list-decimal flex-col gap-1 pl-5">
-                {event.links.map((l) => (
-                  <li key={l.url}>
-                    <a
-                      href={l.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline underline-offset-4"
-                    >
+          {(() => {
+            const link = meetingUrl(event);
+            if (event.is_virtual)
+              return (
+                <ReadCard
+                  icon={Video}
+                  title={link ? (meetingApp(link) ? `Join with ${meetingApp(link)}` : "Join online") : "Virtual event"}
+                  detail={
+                    link ? (
+                      <a href={link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                        {shortUrl(link)}
+                      </a>
+                    ) : (
+                      "No meeting link yet"
+                    )
+                  }
+                />
+              );
+            const place = event.location?.trim() ?? "";
+            const comma = place.indexOf(",");
+            return (
+              <>
+                <ReadCard
+                  icon={MapPin}
+                  title={place ? (comma > 0 ? place.slice(0, comma) : place) : "Location to be announced"}
+                  detail={place ? (comma > 0 ? place.slice(comma + 1).trim() : "Custom address") : null}
+                />
+                {place && (
+                  <iframe
+                    src={mapEmbedUrl(place) ?? undefined}
+                    title={`Map of ${place}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-48 w-full rounded-card border border-line-card"
+                  />
+                )}
+              </>
+            );
+          })()}
+          <ReadCard
+            icon={Tag}
+            title="Topics"
+            detail={
+              (event.categories?.length ? event.categories : [event.category])
+                .filter((slug): slug is string => !!slug)
+                .map(topicLabel)
+                .join(", ") || "None"
+            }
+          />
+          <ReadCard
+            icon={AlignLeft}
+            title="Description"
+            detail={<span className="whitespace-pre-line">{event.description?.trim() || "None"}</span>}
+          />
+          <ReadCard
+            icon={ClipboardPen}
+            title={event.requires_signup ? "Registration required" : "No registration"}
+            detail={
+              event.requires_signup ? (
+                <>
+                  {event.registration_mode === "external" && event.registration_url ? (
+                    <>
+                      Sign up on{" "}
+                      <a
+                        href={event.registration_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline underline-offset-2"
+                      >
+                        {siteOf(event.registration_url)}
+                      </a>
+                    </>
+                  ) : (
+                    "Sign up on The Belonging Collective"
+                  )}
+                  {" · "}
+                  {event.capacity != null ? `${event.capacity} spots` : "No limit"}
+                </>
+              ) : (
+                "This event is drop-in only"
+              )
+            }
+          />
+          <div className="mt-3 flex flex-col divide-y divide-line-card rounded-card border border-line-card">
+            <ReadRow label="Paid event">
+              {event.is_free
+                ? "No"
+                : event.price_label && event.price_label !== "Paid"
+                  ? event.price_label
+                  : "Yes"}
+            </ReadRow>
+            <ReadRow label="Special access">
+              {event.access_group ? event.access_group.name : "No"}
+            </ReadRow>
+          </div>
+          {/* Older events can still carry links and access tags (the form
+              no longer asks); shown when there are any. */}
+          {!!event.links?.length && (
+            <ReadCard
+              icon={Link2}
+              title="Links"
+              detail={
+                <span className="flex flex-col gap-0.5">
+                  {(event.links ?? []).map((l) => (
+                    <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
                       {l.label}
                     </a>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              "None"
-            )}
-          </ReadField>
-          <ReadField label="Special access">
-            {event.access_group ? event.access_group.name : "None — everyone can see it"}
-          </ReadField>
-          </Group>
-
-          <Group title="Event tags">
-            <ReadField label="Topics">
-              <IconList
-                items={(event.categories?.length ? event.categories : [event.category])
-                  .filter((slug): slug is string => !!slug)
-                  .map((slug) => ({
-                    key: slug,
-                    icon: categoryStyle(slug).icon,
-                    label: topicLabel(slug),
-                  }))}
-              />
-            </ReadField>
-            <ReadField label="What does it offer?">
-              <IconList
-                items={event.accessibility_tags
-                  .filter((t) => !isDerivedTag(t))
-                  .map((t) => ({ key: t, icon: tagIcon(t), label: tagLabel(t) }))}
-              />
-            </ReadField>
-          </Group>
-
-
+                  ))}
+                </span>
+              }
+            />
+          )}
+          {event.accessibility_tags.filter((t) => !isDerivedTag(t)).length > 0 && (
+            <ReadCard
+              icon={Accessibility}
+              title="What it offers"
+              detail={event.accessibility_tags
+                .filter((t) => !isDerivedTag(t))
+                .map(tagLabel)
+                .join(", ")}
+            />
+          )}
         </div>
       </article>
 
@@ -487,50 +519,76 @@ function agesLabel(min: number | null | undefined, max: number | null | undefine
   return null;
 }
 
-/**
- * A form field, read back: the form's label over its answer. Unlike the
- * form's own labels (light, since the answers sit in boxes), these are
- * medium weight — with nothing boxing the answer, weight is what tells the
- * label from what it describes.
- */
-function ReadField({ label, children }: { label: string; children: ReactNode }) {
+/** One of the edit form's cards, read back: its icon, a title, and what's
+ *  set under it — the same look, but not a button. */
+function ReadCard({
+  icon: Icon,
+  title,
+  detail,
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  detail?: ReactNode;
+}) {
   return (
-    <div className="field flex min-w-0 flex-col gap-2">
-      <p className="text-base font-medium text-fg">{label}</p>
-      <div className="text-base font-normal text-fg">{children}</div>
+    <div className="flex items-start gap-3 rounded-card border border-line-card px-4 py-3">
+      <Icon aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-lg font-medium text-fg">{title}</p>
+        {detail != null && detail !== "" && <div className="text-base text-fg-muted">{detail}</div>}
+      </div>
     </div>
   );
 }
 
-/** Chosen chips, read back: icon + label each, or "None". */
-function IconList({
-  items,
-}: {
-  items: { key: string; icon: LucideIcon; label: string }[];
-}) {
-  if (!items.length) return <>None</>;
+/** A row of the form's switch box, read back: the words, and the answer at the right. */
+function ReadRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <ul className="flex flex-wrap gap-2">
-      {items.map(({ key, icon, label }) => (
-        <li
-          key={key}
-          className="inline-flex items-center gap-2 rounded-control border border-line px-3 py-1 text-base text-fg"
-        >
-          <Glyph icon={icon} className="text-fg-icon" />
-          {label}
-        </li>
-      ))}
-    </ul>
+    <div className="flex items-center justify-between gap-3 px-4 py-3">
+      <p className="text-lg text-fg">{label}</p>
+      <p className="text-base text-fg-muted">{children}</p>
+    </div>
   );
 }
 
-function Line({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <p className="flex items-center gap-2 text-base text-fg">
-      <span aria-hidden="true" className="info-icon shrink-0 text-fg-icon [&>svg]:size-6">
-        {icon}
-      </span>
-      {children}
-    </p>
-  );
+/** "Fri, Dec 18, 2026" — as the form's Date card reads. */
+function cardDate(iso?: string | null): string | null {
+  if (!iso) return null;
+  return new Date(iso).toLocaleDateString("en-CA", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+/** "8:45am – 10:00am" — as the form's Time card reads. */
+function cardTime(start?: string | null, end?: string | null): string | null {
+  if (!start) return null;
+  const at = (iso: string) => {
+    const d = new Date(iso);
+    return timeLabel(d.getHours() * 60 + d.getMinutes());
+  };
+  return end ? `${at(start)} – ${at(end)}` : at(start);
+}
+
+/** "1 hr 15 mins" between two ISO times, or null. */
+function lengthOf(start?: string | null, end?: string | null): string | null {
+  if (!start || !end) return null;
+  const mins = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000);
+  if (!(mins > 0)) return null;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return [h ? `${h} ${h === 1 ? "hr" : "hrs"}` : "", m ? `${m} ${m === 1 ? "min" : "mins"}` : ""]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** "yourorg.ca" from a sign-up link. */
+function siteOf(url: string): string {
+  try {
+    return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }

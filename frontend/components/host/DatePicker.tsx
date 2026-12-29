@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { RequiredMark } from "@/components/AdminTable";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -38,6 +38,11 @@ export function DatePicker({
   required = false,
   error,
   placeholder = "Choose a date",
+  inline = false,
+  card = false,
+  flush = false,
+  extra,
+  summary,
 }: {
   label: string;
   value: string;
@@ -45,6 +50,21 @@ export function DatePicker({
   required?: boolean;
   error?: string | null;
   placeholder?: string;
+  /** A row's control (the event form's Date row): just the date and a
+   *  chevron, no box or label (the row has them), the calendar opening
+   *  right-aligned. */
+  inline?: boolean;
+  /** A card like the event form's Location (the whole card is the button):
+   *  the calendar icon, "Add date *" over the placeholder until a day is
+   *  chosen, then the date over `summary` (or "Does not repeat"). */
+  card?: boolean;
+  /** The card as a row of a box (no edge or corners of its own). */
+  flush?: boolean;
+  /** More settings under the calendar (the event form's Repeats). With it,
+   *  picking a day keeps the calendar open, and Done closes it. */
+  extra?: ReactNode;
+  /** Said after the date on the button ("Weekly · 8 times"). */
+  summary?: string | null;
 }) {
   const id = useId();
   const selected = parse(value);
@@ -75,10 +95,14 @@ export function DatePicker({
     return () => window.removeEventListener("pointerdown", down);
   }, [open]);
 
-  function pick(d: Date) {
-    onChange(iso(d));
+  function close() {
     setOpen(false);
     button.current?.focus();
+  }
+  function pick(d: Date) {
+    onChange(iso(d));
+    if (extra) setFocus(d);
+    else close();
   }
 
   function onGridKey(e: KeyboardEvent) {
@@ -119,10 +143,13 @@ export function DatePicker({
   const monthTitle = focus.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
 
   return (
-    <div ref={wrap} className="field relative flex min-w-0 flex-col gap-2">
-      <label htmlFor={`${id}-button`} className="field-label text-lg font-medium text-fg">
+    <div ref={wrap} className={inline || card ? "relative" : "field relative flex min-w-0 flex-col gap-2"}>
+      <label
+        htmlFor={`${id}-button`}
+        className={inline || card ? "sr-only" : "field-label text-lg font-medium text-fg"}
+      >
         {label}
-        {required && <RequiredMark />}
+        {required && (inline || card ? " (required)" : <RequiredMark />)}
       </label>
       <button
         ref={button}
@@ -138,23 +165,73 @@ export function DatePicker({
             setOpen(true);
           }
         }}
-        className={`field-box has-icon flex min-h-12 w-full items-center gap-3 rounded border bg-surface px-4 text-left text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#5b5bd6] ${
-          error ? "border-danger-border" : "border-line"
-        }`}
+        className={
+          card
+            ? `flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#5b5bd6] ${
+                flush ? "bg-transparent" : `rounded-card border bg-surface ${error ? "border-danger-border" : "border-line-card"}`
+              }`
+            : inline
+            ? `-my-1 -mr-2 inline-flex items-center gap-2 rounded px-2 py-1 text-base hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-border ${
+                error ? "text-danger-fg" : ""
+              }`
+            : `field-box has-icon flex min-h-12 w-full items-center gap-3 rounded border bg-surface px-4 text-left text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#5b5bd6] ${
+                error ? "border-danger-border" : "border-line"
+              }`
+        }
       >
-        <span aria-hidden="true" className="field-icon shrink-0 text-fg-icon [&>svg]:size-6">
-          <CalendarDays />
-        </span>
-        <span className={shown ? "text-fg" : "text-fg-muted"}>{shown ?? placeholder}</span>
+        {card ? (
+          <>
+            <span aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted [&>svg]:size-5">
+              <CalendarDays />
+            </span>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="truncate text-lg font-medium text-fg">
+                {shown ?? `Add ${label.toLowerCase()}`}
+                {!shown && required && <RequiredMark />}
+              </span>
+              <span className="truncate text-base text-fg-muted">
+                {shown || summary ? (summary ?? "Does not repeat") : placeholder}
+              </span>
+            </span>
+          </>
+        ) : (
+          <>
+            {!inline && (
+              <span aria-hidden="true" className="field-icon shrink-0 text-fg-icon [&>svg]:size-6">
+                <CalendarDays />
+              </span>
+            )}
+            <span className={shown ? "text-fg" : "text-fg-muted"}>
+              {shown ?? placeholder}
+              {summary && <span className="text-fg-muted"> · {summary}</span>}
+            </span>
+          </>
+        )}
+        {inline && <ChevronDown aria-hidden="true" className="shrink-0 text-fg-muted" />}
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label={`Choose ${label.toLowerCase()}`}
-          className="absolute left-0 top-full z-40 mt-1 w-[19rem] rounded-card border border-line bg-surface p-3 shadow-lift"
+          className={`absolute ${inline ? "right-0" : "left-0"} top-full z-40 mt-1 w-[19rem] rounded-card border border-line bg-surface p-3 shadow-lift`}
         >
-          <div className="mb-2 flex items-center justify-between">
+          {/* The month and Today on the left, the arrows together at the
+              right (as a calendar app). */}
+          <div className="mb-2 flex items-center justify-between gap-2 pl-1">
+            <div className="flex items-center gap-2">
+              <p aria-live="polite" className="text-base font-medium text-fg">
+                {monthTitle}
+              </p>
+              <button
+                type="button"
+                onClick={() => pick(new Date())}
+                className="rounded-control border border-line-card px-2 py-0.5 text-sm font-medium text-fg hover:bg-surface-subtle"
+              >
+                Today
+              </button>
+            </div>
+            <div className="flex items-center">
             <button
               type="button"
               aria-label="Previous month"
@@ -163,9 +240,6 @@ export function DatePicker({
             >
               <ChevronLeft aria-hidden="true" />
             </button>
-            <p aria-live="polite" className="text-base font-medium text-fg">
-              {monthTitle}
-            </p>
             <button
               type="button"
               aria-label="Next month"
@@ -174,6 +248,7 @@ export function DatePicker({
             >
               <ChevronRight aria-hidden="true" />
             </button>
+            </div>
           </div>
           <div ref={grid} role="grid" aria-label={monthTitle} onKeyDown={onGridKey}>
             <div role="row" className="grid grid-cols-7">
@@ -226,15 +301,9 @@ export function DatePicker({
               </div>
             ))}
           </div>
-          <div className="mt-2 flex justify-between border-t border-line-card pt-2">
-            <button
-              type="button"
-              onClick={() => pick(new Date())}
-              className="rounded-control px-2 py-1 text-sm font-medium text-fg hover:bg-surface-subtle"
-            >
-              Today
-            </button>
-            {!required && value && (
+          {!required && value && (
+          <div className="mt-1 flex justify-end">
+            {(
               <button
                 type="button"
                 onClick={() => {
@@ -247,9 +316,24 @@ export function DatePicker({
               </button>
             )}
           </div>
+          )}
+          {extra && (
+            <>
+              <div className="mt-2 flex flex-col border-t border-line-card pt-2">{extra}</div>
+              <div className="mt-2 flex justify-end border-t border-line-card pt-2">
+                <button
+                  type="button"
+                  onClick={close}
+                  className="rounded-control px-3 py-1 text-sm font-medium text-fg hover:bg-surface-subtle"
+                >
+                  Done
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
-      {error && <p className="text-base text-danger-fg">{error}</p>}
+      {error && !inline && !card && <p className="text-base text-danger-fg">{error}</p>}
     </div>
   );
 }

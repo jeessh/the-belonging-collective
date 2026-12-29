@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Link2, MapPin, Video } from "lucide-react";
+import { Info, Link2, MapPin, Video } from "lucide-react";
 import { mapEmbedUrl } from "@/lib/share";
-import { meetingApp, meetingUrl } from "@/lib/place";
+import { searchPlaces, type PlaceSuggestion } from "@/lib/placeSearch";
+import { meetingApp, meetingUrl, shortUrl } from "@/lib/place";
 import { RequiredMark } from "@/components/AdminTable";
 import { Modal } from "@/components/Modal";
 import { Button } from "@/components/ui/Button";
@@ -19,7 +20,9 @@ export function looksVirtual(text: string): boolean {
 
 /** "South Campus Hall, Waterloo, Canada" → ["South Campus Hall", "Waterloo, Canada"]. */
 function splitPlace(place: string): [string, string] {
-  const m = /^(.+?)(?:\s*[-–:]\s+|,\s*)(.+)$/.exec(place);
+  // The first comma, so "Library - Main, 85 Queen St" keeps its whole name;
+  // a dash or colon only when there's no comma.
+  const m = /^(.+?),\s*(.+)$/.exec(place) ?? /^(.+?)\s*[-–:]\s+(.+)$/.exec(place);
   return m ? [m[1], m[2]] : [place, ""];
 }
 
@@ -30,6 +33,12 @@ function splitPlace(place: string): [string, string] {
  * meeting link. What's typed decides the venue: a link (or "online") makes
  * it virtual (`onChange(text, virtual)`). An in-person place shows a map of
  * it under the box; a meeting link says what members will see.
+ *
+ * At rest it's a card, not a box to type in (after Luma's): the pin, "Add
+ * event location" and "In-person location or virtual link" under it — or,
+ * once set, the place (name over the rest of the address) or the meeting
+ * ("Join with Google Meet" over its address). Pressing it turns the card
+ * into the box, focused; leaving the box turns it back.
  */
 export function LocationField({
   value,
@@ -37,6 +46,7 @@ export function LocationField({
   onChange,
   recent,
   error,
+  flush = false,
 }: {
   value: string;
   virtual: boolean;
@@ -44,11 +54,20 @@ export function LocationField({
   /** The organization's earlier in-person locations, newest first. */
   recent: string[];
   error?: string | null;
+  /** A row of a box (the event form's Date + Location box): no edge or
+   *  corners of its own; the map and notes sit inside it, padded. */
+  flush?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
+  const card = useRef<HTMLButtonElement>(null);
+  // The card, or the box being typed in.
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    if (editing) input.current?.focus();
+  }, [editing]);
   // "Add a virtual meeting link": a dialog to paste it into.
   const [linkOpen, setLinkOpen] = useState(false);
 
@@ -57,12 +76,39 @@ export function LocationField({
     .filter((p) => p.toLowerCase() !== typed && (!typed || p.toLowerCase().includes(typed)))
     .slice(0, 5);
 
-  // The map follows the address once typing pauses, not on every key.
+  // Places near what's typed (lib/placeSearch), while the panel is open
+  // and it isn't a meeting link; a pause in typing, not every key.
+  const [suggested, setSuggested] = useState<PlaceSuggestion[]>([]);
+  useEffect(() => {
+    if (!editing || virtual || value.trim().length < 3) {
+      setSuggested([]);
+      return;
+    }
+    const ctl = new AbortController();
+    const t = window.setTimeout(() => {
+      void searchPlaces(value, ctl.signal).then((found) => {
+        if (!ctl.signal.aborted)
+          setSuggested(found.filter((f) => f.full.toLowerCase() !== typed));
+      });
+    }, 300);
+    return () => {
+      window.clearTimeout(t);
+      ctl.abort();
+    };
+  }, [value, editing, virtual, typed]);
+  // Every choice in the panel, in order: suggestions, then recent places
+  // (the virtual-link row comes after them, at index places.length).
+  const places = [...suggested.map((p) => p.full), ...matches];
+
+  // The map shows the place last settled on: it stays put while the panel
+  // is open (typing doesn't blank or move it) and follows once it closes —
+  // at once for a picked place (`choose`), after a pause otherwise.
   const [mapFor, setMapFor] = useState(virtual ? "" : value.trim());
   useEffect(() => {
+    if (editing) return;
     const t = window.setTimeout(() => setMapFor(virtual ? "" : value.trim()), 700);
     return () => window.clearTimeout(t);
-  }, [value, virtual]);
+  }, [value, virtual, editing]);
 
   const link = virtual ? meetingUrl({ is_virtual: true, location: value }) : null;
 
@@ -74,6 +120,7 @@ export function LocationField({
     setMapFor(place);
     setOpen(false);
     setActive(-1);
+    setEditing(false);
   }
   function openLink() {
     setOpen(false);
@@ -84,113 +131,222 @@ export function LocationField({
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      setActive((i) => Math.min(matches.length, i + 1));
+      setActive((i) => Math.min(places.length, i + 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((i) => Math.max(-1, i - 1));
     } else if (e.key === "Enter" && open && active >= 0) {
       e.preventDefault();
-      if (matches[active]) choose(matches[active]);
+      if (places[active]) choose(places[active]);
       else openLink();
     } else if (e.key === "Escape") {
       setOpen(false);
+      setEditing(false);
+      window.setTimeout(() => card.current?.focus(), 0);
     }
   }
 
-  const showMenu = open;
-  // Hidden only while the menu is actually over it.
-  const map = mapFor && !showMenu ? mapEmbedUrl(mapFor) : null;
+  const showMenu = editing;
+  // Kept while editing (the panel opens over it).
+  const map = mapFor ? mapEmbedUrl(mapFor) : null;
 
   return (
-    <div className="field relative flex flex-col gap-2">
-      <label htmlFor={`${id}-input`} className="field-label text-lg font-medium text-fg">
-        Location
-        <RequiredMark />
+    // Flush: the edge goes on the card alone (the form's wrapper would put
+    // it round everything), so the map sits below it, outside.
+    <div className={`field relative flex flex-col gap-2 ${flush ? "!gap-y-3 !rounded-none !border-0" : ""}`}>
+      {/* Named for screen readers; the card says it on screen. */}
+      <label htmlFor={`${id}-input`} className="sr-only">
+        Location (required)
       </label>
+      {/* The card, and under it — while it's pressed — a panel (after
+          Luma's): the box to type in on top, then recent locations, the
+          virtual option and a note about pasting a link. */}
       <div
-        className={`field-box has-icon flex min-h-12 items-center gap-3 rounded border bg-surface px-4 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-[#5b5bd6] ${
-          error ? "border-danger-border" : "border-line"
-        }`}
+        className={
+          flush ? `relative rounded-card border ${error ? "border-danger-border" : "border-line-card"}` : "relative"
+        }
       >
-        <span aria-hidden="true" className="field-icon shrink-0 text-fg-icon [&>svg]:size-6">
-          {virtual ? <Video /> : <MapPin />}
-        </span>
-        <input
-          ref={input}
-          id={`${id}-input`}
-          role="combobox"
-          aria-expanded={showMenu}
-          aria-controls={`${id}-menu`}
-          aria-autocomplete="list"
-          aria-activedescendant={active >= 0 ? `${id}-opt-${active}` : undefined}
+        <button
+          ref={card}
+          type="button"
+          aria-label={`Location (required): ${value.trim() || "not set"}`}
           aria-invalid={error ? true : undefined}
-          autoComplete="off"
-          required
-          value={value}
-          placeholder="Enter location or virtual link"
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
-          onChange={(e) => {
-            set(e.target.value);
-            setOpen(true);
-            setActive(-1);
-          }}
-          onKeyDown={onKey}
-          className="min-w-0 flex-1 bg-transparent text-lg text-fg placeholder:text-fg-muted focus-visible:outline-none"
-        />
-      </div>
-
-      {showMenu && (
-        <div
-          id={`${id}-menu`}
-          // Clicks inside don't blur the box first.
-          onPointerDown={(e) => e.preventDefault()}
-          className="absolute left-0 right-0 top-full z-40 mt-1 overflow-hidden rounded-card border border-line bg-surface py-2 shadow-lift"
+          aria-expanded={editing}
+          // While open, a press on the card mustn't blur the box (which
+          // closes it) before the click toggles it.
+          onPointerDown={(e) => editing && e.preventDefault()}
+          onClick={() => setEditing((v) => !v)}
+          className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#5b5bd6] ${
+            flush ? "bg-transparent" : `rounded-card border bg-surface ${error ? "border-danger-border" : "border-line-card"}`
+          }`}
         >
-          {matches.length > 0 && (
-            <>
-              <p className="px-4 pb-1 pt-1 text-sm text-fg-muted">Recent locations</p>
-              <ul role="listbox" aria-label="Recent locations">
-                {matches.map((place, i) => {
-                  const [name, rest] = splitPlace(place);
-                  return (
-                    <li
-                      key={place}
-                      id={`${id}-opt-${i}`}
-                      role="option"
-                      aria-selected={i === active}
-                      onPointerEnter={() => setActive(i)}
-                      onClick={() => choose(place)}
-                      className={`flex cursor-pointer items-start gap-3 px-4 py-2 ${
-                        i === active ? "bg-surface-subtle" : ""
-                      }`}
-                    >
-                      <MapPin aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-base text-fg">{name}</span>
-                        {rest && <span className="truncate text-sm text-fg-muted">{rest}</span>}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
-          <p className="px-4 pb-1 pt-2 text-sm text-fg-muted">Virtual events</p>
-          <button
-            type="button"
-            id={`${id}-opt-${matches.length}`}
-            onPointerEnter={() => setActive(matches.length)}
-            onClick={openLink}
-            className={`flex w-full items-center gap-3 px-4 py-2 text-left text-base text-fg ${
-              active === matches.length ? "bg-surface-subtle" : ""
-            }`}
+          <span aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted [&>svg]:size-5">
+            {virtual ? <Video /> : <MapPin />}
+          </span>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            {(() => {
+              const v = value.trim();
+              if (!v)
+                return (
+                  <>
+                    <span className="text-lg font-medium text-fg">
+                      Add event location
+                      <RequiredMark />
+                    </span>
+                    <span className="text-base text-fg-muted">In-person location or virtual link</span>
+                  </>
+                );
+              if (virtual) {
+                const app = link ? meetingApp(link) : null;
+                return (
+                  <>
+                    <span className="truncate text-lg font-medium text-fg">
+                      {link ? (app ? `Join with ${app}` : "Join online") : v}
+                    </span>
+                    <span className="truncate text-base text-fg-muted">
+                      {link ? shortUrl(link) : "Virtual event"}
+                    </span>
+                  </>
+                );
+              }
+              const [name, rest] = splitPlace(v);
+              return (
+                <>
+                  <span className="truncate text-lg font-medium text-fg">{name}</span>
+                  {/* Typed, not picked from the suggestions: no address line. */}
+                  <span className="truncate text-base text-fg-muted">{rest || "Custom address"}</span>
+                </>
+              );
+            })()}
+          </span>
+        </button>
+        {editing && (
+          <div
+            id={`${id}-menu`}
+            // Clicks inside don't blur the box first (the box itself aside).
+            onPointerDown={(e) => {
+              if (e.target !== input.current) e.preventDefault();
+            }}
+            className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-card border border-line-card bg-surface shadow-lift"
           >
-            <Video aria-hidden="true" className="shrink-0 text-fg-muted" />
-            Add a virtual meeting link
-          </button>
-        </div>
-      )}
+            <div className="border-b border-line-card">
+              <input
+                ref={input}
+                id={`${id}-input`}
+                role="combobox"
+                aria-expanded={showMenu}
+                aria-controls={`${id}-menu`}
+                aria-autocomplete="list"
+                aria-activedescendant={active >= 0 ? `${id}-opt-${active}` : undefined}
+                aria-invalid={error ? true : undefined}
+                autoComplete="off"
+                required
+                value={value}
+                placeholder="Enter location or virtual link"
+                onFocus={() => setOpen(true)}
+                onBlur={() => {
+                  setOpen(false);
+                  setEditing(false);
+                }}
+                onChange={(e) => {
+                  set(e.target.value);
+                  setOpen(true);
+                  setActive(-1);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !(open && active >= 0)) {
+                    // Done typing: back to the card (and never submit the form).
+                    e.preventDefault();
+                    setEditing(false);
+                    window.setTimeout(() => card.current?.focus(), 0);
+                    return;
+                  }
+                  onKey(e);
+                }}
+                className="w-full bg-transparent px-4 py-3 text-lg text-fg placeholder:text-fg-muted focus-visible:outline-none"
+              />
+            </div>
+            <div className="py-2">
+              {suggested.length > 0 && (
+                <>
+                  <p className="px-4 pb-1 pt-1 text-sm text-fg-muted">Suggestions</p>
+                  <ul role="listbox" aria-label="Suggested places">
+                    {suggested.map((place, i) => (
+                      <li
+                        key={place.full}
+                        id={`${id}-opt-${i}`}
+                        role="option"
+                        aria-selected={i === active}
+                        onPointerEnter={() => setActive(i)}
+                        onClick={() => choose(place.full)}
+                        className={`flex cursor-pointer items-start gap-3 px-4 py-2 ${
+                          i === active ? "bg-surface-subtle" : ""
+                        }`}
+                      >
+                        <MapPin aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate text-base text-fg">{place.name}</span>
+                          {place.address && (
+                            <span className="truncate text-sm text-fg-muted">{place.address}</span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {matches.length > 0 && (
+                <>
+                  <p className="px-4 pb-1 pt-1 text-sm text-fg-muted">Recent locations</p>
+                  <ul role="listbox" aria-label="Recent locations">
+                    {matches.map((place, j) => {
+                      const [name, rest] = splitPlace(place);
+                      // After the suggestions, in the keyboard's order.
+                      const i = suggested.length + j;
+                      return (
+                        <li
+                          key={place}
+                          id={`${id}-opt-${i}`}
+                          role="option"
+                          aria-selected={i === active}
+                          onPointerEnter={() => setActive(i)}
+                          onClick={() => choose(place)}
+                          className={`flex cursor-pointer items-start gap-3 px-4 py-2 ${
+                            i === active ? "bg-surface-subtle" : ""
+                          }`}
+                        >
+                          <MapPin aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate text-base text-fg">{name}</span>
+                            {rest && <span className="truncate text-sm text-fg-muted">{rest}</span>}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+              <p className="px-4 pb-1 pt-2 text-sm text-fg-muted">Virtual options</p>
+              <button
+                type="button"
+                id={`${id}-opt-${places.length}`}
+                onPointerEnter={() => setActive(places.length)}
+                onClick={openLink}
+                className={`flex w-full items-center gap-3 px-4 py-2 text-left text-base text-fg ${
+                  active === places.length ? "bg-surface-subtle" : ""
+                }`}
+              >
+                <Video aria-hidden="true" className="shrink-0 text-fg-muted" />
+                Add a virtual meeting link
+              </button>
+            </div>
+            <p className="flex items-center gap-2 px-4 pb-3 pt-1 text-sm text-fg-muted">
+              <Info aria-hidden="true" className="shrink-0" />
+              If you have a virtual event link, you can enter or paste it above.
+            </p>
+          </div>
+        )}
+      </div>
 
       {error && <p className="text-base text-danger-fg">{error}</p>}
 
@@ -217,7 +373,7 @@ export function LocationField({
           initial={virtual ? value : ""}
           onClose={() => {
             setLinkOpen(false);
-            input.current?.focus();
+            card.current?.focus();
           }}
           onSave={(link) => {
             onChange(link, true);
@@ -252,11 +408,14 @@ function MeetingLinkModal({
   }
   return (
     <Modal title="Virtual event link" size="md" snug onClose={onClose}>
-      <form
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          save();
+      {/* Not a <form>: this renders inside the event form, and a nested
+          form's Enter would publish the event. */}
+      <div
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+            e.preventDefault();
+            save();
+          }
         }}
         className="mt-2 flex flex-col gap-5"
       >
@@ -279,12 +438,12 @@ function MeetingLinkModal({
           }}
         />
         <div className="modal-footer flex gap-3 [&>*]:flex-1">
-          <Button type="submit" variant="primary">
+          <Button variant="primary" onClick={save}>
             Add link
           </Button>
           <Button onClick={onClose}>Cancel</Button>
         </div>
-      </form>
+      </div>
     </Modal>
   );
 }

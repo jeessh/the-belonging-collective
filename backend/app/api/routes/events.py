@@ -14,6 +14,7 @@ from fastapi import (
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from app.api.routes.registrations import mark_signups_full
 from app.api.deps import (
     get_current_host,
     get_db,
@@ -188,6 +189,7 @@ def _public_view(
     """
     out = [EventOut.model_validate(row) for row in rows]
     holds.annotate(rows, out, viewer.id if viewer else None)
+    mark_signups_full(db, rows, out)
     if organizer and rows:
         # Who posted each one, for the console's "Posted by …". One query.
         poster_ids = {row.created_by_host_id for row in rows if row.created_by_host_id}

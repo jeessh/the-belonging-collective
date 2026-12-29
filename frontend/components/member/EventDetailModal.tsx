@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOSED_LABEL, signUpClosed } from "@/lib/signups";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Bookmark, BookmarkCheck, Check, ClipboardPen, ExternalLink, Trash2, Users, X } from "lucide-react";
 import type { Event } from "@/lib/api";
@@ -148,6 +149,12 @@ export function EventDetailModal({
             Save event
           </Button>
         )}
+        {!going && signUpClosed(event) ? (
+          // Over or sold out: no sign-up, just saying so.
+          <Button size="lg" disabled className="sm:w-52">
+            {CLOSED_LABEL[signUpClosed(event)!]}
+          </Button>
+        ) : (
         <Button
           size="lg"
           aria-pressed={going}
@@ -175,6 +182,7 @@ export function EventDetailModal({
             "Mark as going"
           )}
         </Button>
+        )}
       </>
       )
     ) : null;
@@ -277,6 +285,10 @@ export function EventDetailModal({
                     Un-Save Event
                   </Button>
                 </>
+              ) : event.requires_signup && signUpClosed(event) ? (
+                <Button variant="secondary" size="lg" disabled>
+                  {CLOSED_LABEL[signUpClosed(event)!]}
+                </Button>
               ) : event.requires_signup ? (
                 // Needs registering: Register, confirmed first (which saves
                 // it and opens the organizer's page when there is one).

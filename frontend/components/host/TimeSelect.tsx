@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Clock } from "lucide-react";
+import { ChevronDown, Clock } from "lucide-react";
 
 /** Minutes between the choices. */
 const STEP = 15;
@@ -25,11 +25,13 @@ export function timeLabel(mins: number): string {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
 }
 
-/** 45 → "45 mins", 60 → "1 hr", 90 → "1.5 hrs". */
+/** 45 → "45 mins", 60 → "1 hr", 90 → "1 hr 30 mins" — no decimals. */
 function durationLabel(mins: number): string {
-  if (mins < 60) return `${mins} mins`;
-  const hrs = mins / 60;
-  return `${Number.isInteger(hrs) ? hrs : hrs.toFixed(hrs * 4 === Math.round(hrs * 4) ? 2 : 1).replace(/0$/, "")} ${hrs === 1 ? "hr" : "hrs"}`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const hrs = h ? `${h} ${h === 1 ? "hr" : "hrs"}` : "";
+  const min = m ? `${m} ${m === 1 ? "min" : "mins"}` : "";
+  return [hrs, min].filter(Boolean).join(" ") || "0 mins";
 }
 
 /**
@@ -50,6 +52,7 @@ export function TimeSelect({
   error,
   from,
   placeholder = "Choose a time",
+  inline = false,
 }: {
   label: string;
   value: string;
@@ -59,6 +62,10 @@ export function TimeSelect({
   /** The start time, for an end time: the list starts there, with durations. */
   from?: string;
   placeholder?: string;
+  /** A row's control (the event form's Time box): just the time and a
+   *  chevron, no box, the list opening to the left; the row shows the
+   *  label and any error. */
+  inline?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -157,7 +164,7 @@ export function TimeSelect({
   const shown = current != null ? timeLabel(current) : null;
 
   return (
-    <div ref={wrap} className="field relative flex min-w-0 flex-1 flex-col gap-2">
+    <div ref={wrap} className={inline ? "relative" : "field relative flex min-w-0 flex-1 flex-col gap-2"}>
       <button
         ref={button}
         type="button"
@@ -168,14 +175,23 @@ export function TimeSelect({
         aria-invalid={error ? true : undefined}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={onKey}
-        className={`field-box has-icon flex min-h-12 w-full items-center gap-3 rounded border bg-surface px-4 text-left text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#5b5bd6] ${
-          error ? "border-danger-border" : "border-line"
-        }`}
+        className={
+          inline
+            ? `-my-1 -mr-2 inline-flex items-center gap-2 rounded px-2 py-1 text-base hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-border ${
+                error ? "text-danger-fg" : ""
+              }`
+            : `field-box has-icon flex min-h-12 w-full items-center gap-3 rounded border bg-surface px-4 text-left text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#5b5bd6] ${
+                error ? "border-danger-border" : "border-line"
+              }`
+        }
       >
-        <span aria-hidden="true" className="field-icon shrink-0 text-fg-icon [&>svg]:size-6">
-          <Clock />
-        </span>
+        {!inline && (
+          <span aria-hidden="true" className="field-icon shrink-0 text-fg-icon [&>svg]:size-6">
+            <Clock />
+          </span>
+        )}
         <span className={shown ? "text-fg" : "text-fg-muted"}>{shown ?? placeholder}</span>
+        {inline && <ChevronDown aria-hidden="true" className="shrink-0 text-fg-muted" />}
       </button>
       {open && (
         <ul
@@ -185,7 +201,7 @@ export function TimeSelect({
           aria-label={label}
           aria-activedescendant={`${id}-opt-${active}`}
           tabIndex={-1}
-          className="absolute left-0 top-full z-40 mt-1 max-h-60 w-max min-w-full overflow-y-auto rounded-card border border-line bg-surface py-1 shadow-lift"
+          className={`absolute ${inline ? "right-0" : "left-0"} top-full z-40 mt-1 max-h-60 w-max min-w-full overflow-y-auto rounded-card border border-line bg-surface py-1 shadow-lift`}
         >
           {options.map((o, i) => (
             <li
@@ -205,7 +221,7 @@ export function TimeSelect({
           ))}
         </ul>
       )}
-      {error && <p className="text-base text-danger-fg">{error}</p>}
+      {error && !inline && <p className="text-base text-danger-fg">{error}</p>}
     </div>
   );
 }
