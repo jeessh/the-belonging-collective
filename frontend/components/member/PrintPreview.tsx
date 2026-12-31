@@ -81,8 +81,7 @@ export function PrintPreview({
     <div ref={sheet} aria-hidden="true" className="print-target print-sheet">
       <header className="print-sheet-head">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/kwhab-logo.png" alt="" className="h-9 w-auto" />
-        <span className="text-lg font-medium">The Belonging Collective</span>
+        <img src="/tbc-logo.png" alt="The Belonging Collective" className="h-8 w-auto" />
         <span className="ml-auto text-base text-fg-muted">
           Printed {longDate(new Date().toISOString())}
         </span>
