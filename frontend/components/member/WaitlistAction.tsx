@@ -10,12 +10,9 @@ import { Button } from "@/components/ui/Button";
  * "Leave waitlist"; declined, a disabled "Not able to join". Returns null
  * when the usual Save / Register applies — the caller draws those.
  */
-export function waitlistState(event: Event): "join" | "waiting" | "declined" | null {
-  if (event.viewer_status === "waitlisted") return "waiting";
-  if (event.viewer_status === "declined") return "declined";
-  if (event.is_full && event.viewer_status !== "saved") return "join";
-  return null;
-}
+// Lives in lib/waitlist (callable from server components); re-exported here.
+import { waitlistState } from "@/lib/waitlist";
+export { waitlistState };
 
 export function WaitlistAction({
   event,

@@ -521,8 +521,14 @@ can open.
   on a white tile over the picture's corner** (`Modal closeTile`), taking
   no room, so the columns keep their spacing (`showClose={false}` hides it
   altogether, unused).
-- The public `/events/[id]` page puts "See more programs" **under the
-  card**, on the page, not inside it.
+- **The public `/events/[id]` page is laid out like the in-app event page**
+  (EventDetailModal's `EventPage`), minus the saved panel: white, the
+  feed's margins and width, "← Back to events" (to `/`) with Share / Print
+  (`EventTools outlined`) on its row, then `EventDetails pictureRight
+  actionsInHeader` — no card around it, no "See more programs". It renders
+  on the server, so anything `EventDetails` calls must not come from a
+  `"use client"` file: `waitlistState` lives in `lib/waitlist` (re-exported
+  by `WaitlistAction`) because `AttendNote` calling it there 500'd the page.
 - **Keyboard: Tab follows what's on screen.** Every control is a real
   `button` / `a` / field (no clickable divs), each with a visible focus
   outline; dialogs trap Tab inside them. Where the layout reorders things,
@@ -1066,6 +1072,15 @@ can open.
   page itself, not just the nav entry. The API refuses regardless.
 
 ### Shared
+- **The brand is The Belonging Collective's own logo** (Option 2: the
+  blue five-petal mark + the name), replacing KW Habilitation's logo
+  everywhere it was: `components/Brand.tsx` (public / console / sign-in
+  headers — the mark, `public/tbc-mark.png`, beside the name as real text
+  in Helvetica Neue, 20/24px, so it's sharp and sizeable), the printouts (`PrintSheets`, `PrintPreview`), the emails'
+  header (`core/mail.py`) — all `public/tbc-logo.png`, one transparent
+  image — and the browser tab (`app/icon.png`, the mark alone). Both were
+  cut from a 390px screenshot, so they're soft on Retina; swap in an SVG
+  export when there is one. `public/kwhab-logo.png` is no longer used.
 - **Every corner is 8px.** `tailwind.config.ts` resolves `rounded`,
   `rounded-sm` … `rounded-3xl` and the named `control` / `field` / `card`
   radii all to 8px, and the branded emails (`core/mail.py`) match.

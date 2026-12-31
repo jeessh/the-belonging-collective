@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackButton } from "@/components/ui/BackButton";
 import { PublicHeader } from "@/components/PublicHeader";
 import { notFound } from "next/navigation";
 import { EventActions } from "@/components/EventActions";
@@ -99,44 +99,43 @@ export default async function EventPage({ params }: Params) {
   };
 
   return (
-    <div className="min-h-dvh bg-surface-subtle text-fg">
+    // The event as a page, the way it opens inside the platform (the feed's
+    // event page): white, full width with the feed's margins, "← Back to
+    // events" with Share / Print on its row, the picture on the right and
+    // the buttons in the header — just without the saved panel.
+    <div className="min-h-dvh bg-surface text-fg">
       <PublicHeader />
-      <main className="px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-[calc(1012px+12rem)] flex-col gap-6 px-4 pb-12 pt-4 sm:px-6 sm:pt-6 lg:px-16 lg:pt-9 xl:px-24">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-
-        <article className="mx-auto w-full max-w-[960px] rounded-card border border-line bg-surface p-6 sm:p-10">
+        <div className="flex items-center justify-between gap-3">
+          <BackButton label="Back to events" href="/" />
+          <div className="[&_button]:!min-h-10 [&_button]:!px-4 [&_button]:!py-1.5 [&_button]:!text-lg [&_button_svg]:!size-5">
+            <EventTools event={event} outlined printOnPhone={false} />
+          </div>
+        </div>
+        <article>
           <EventDetails
             event={event}
             titleAs="h1"
+            pictureRight
+            actionsInHeader
             going={
               <LiveGoingCount
                 eventId={event.id}
                 signInHref={`/signup?next=${encodeURIComponent(`/events/${event.id}`)}`}
               />
             }
-            tools={<EventTools event={event} />}
             hint={external ? hostnameOf(event.registration_url) : undefined}
             actions={
-              // useSearchParams needs a boundary.
               <Suspense fallback={null}>
                 <EventActions event={event} />
               </Suspense>
             }
           />
         </article>
-
-        {/* Under the card, on the page itself: a way on to the rest. */}
-        <p className="mt-6 text-center text-lg">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center text-fg underline underline-offset-4"
-          >
-            See more programs
-          </Link>
-        </p>
       </main>
     </div>
   );

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Event } from "@/lib/api";
 import { accessStateOf } from "@/components/member/AccessAction";
-import { waitlistState } from "@/components/member/WaitlistAction";
+import { waitlistState } from "@/lib/waitlist";
 
 /**
  * Experiment (the event as a page): a short label over the Save / Register

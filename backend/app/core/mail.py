@@ -150,14 +150,14 @@ def render_html(
     if button and not placed:
         blocks.append(_button(*button))
 
-    logo = html.escape(f"{settings.FRONTEND_ORIGIN}/kwhab-logo.png", quote=True)
+    logo = html.escape(f"{settings.FRONTEND_ORIGIN}/tbc-logo.png", quote=True)
     home = html.escape(settings.FRONTEND_ORIGIN, quote=True)
     return f"""<!doctype html>
 <html lang="en">
 <body style="margin:0;padding:24px 12px;background:{PAGE};font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid {LINE};border-radius:8px;overflow:hidden">
     <div style="background:{BAND};border-bottom:1px solid {BUTTON_EDGE};padding:16px;text-align:center">
-      <img src="{logo}" alt="KW Habilitation" height="40" style="display:inline-block;height:40px;width:auto;border:0">
+      <img src="{logo}" alt="The Belonging Collective" height="32" style="display:inline-block;height:32px;width:auto;border:0">
     </div>
     <div style="padding:28px">
       {''.join(blocks)}

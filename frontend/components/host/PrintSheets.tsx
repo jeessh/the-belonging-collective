@@ -63,8 +63,7 @@ function Footer() {
       className="mt-auto flex items-center justify-center gap-4 border-t border-line pt-3 text-fg-muted"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/kwhab-logo.png" alt="KW Habilitation" className="h-[0.45in] w-auto" />
-      <span>The Belonging Collective</span>
+      <img src="/tbc-logo.png" alt="The Belonging Collective" className="h-[0.4in] w-auto" />
     </div>
   );
 }

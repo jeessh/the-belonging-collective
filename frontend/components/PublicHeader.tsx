@@ -10,7 +10,7 @@ import { buttonClass } from "@/components/ui/Button";
 export function PublicHeader() {
   return (
     <header className="border-b border-line-card bg-surface">
-      <div className="mx-auto flex w-full max-w-[960px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <div className="flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Link
           href="/"
           className="flex min-w-0 items-center gap-3 text-fg"
