@@ -7,6 +7,7 @@ on the event's details page. Nothing is deleted — cancelling sets
 `cancelled_at` — and one live sign-up per email per event.
 """
 
+import logging
 import uuid
 from datetime import datetime, timezone
 from typing import Annotated
@@ -14,6 +15,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, StringConstraints
 from sqlalchemy import func
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_host, get_current_user, get_db, get_optional_user
@@ -22,6 +24,8 @@ from app.models.event import Event
 from app.models.host import Host, org_id_of
 from app.models.registration import EventRegistration
 from app.models.user import User
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(tags=["registrations"])
 
@@ -67,12 +71,21 @@ def mark_signups_full(db: Session, rows: list[Event], out: list) -> None:
     ids = [r.id for r in rows if r.requires_signup and r.capacity is not None]
     if not ids:
         return
-    counts = dict(
-        db.query(EventRegistration.event_id, func.count(EventRegistration.id))
-        .filter(EventRegistration.event_id.in_(ids), EventRegistration.cancelled_at.is_(None))
-        .group_by(EventRegistration.event_id)
-        .all()
-    )
+    # In a savepoint, so a database that hasn't run migration 0030 yet (no
+    # `event_registrations` table) loses only this flag, not the whole list:
+    # without it the failed query aborts the transaction and every event
+    # route 500s.
+    try:
+        with db.begin_nested():
+            counts = dict(
+                db.query(EventRegistration.event_id, func.count(EventRegistration.id))
+                .filter(EventRegistration.event_id.in_(ids), EventRegistration.cancelled_at.is_(None))
+                .group_by(EventRegistration.event_id)
+                .all()
+            )
+    except ProgrammingError:
+        log.warning("event_registrations is missing; run `alembic upgrade head`")
+        return
     for row, item in zip(rows, out):
         if row.id in counts or (row.requires_signup and row.capacity is not None):
             item.signups_full = row.capacity is not None and counts.get(row.id, 0) >= row.capacity
